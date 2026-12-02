@@ -58,10 +58,10 @@ const matA = SimpleMat4.create();
 const matB = SimpleMat4.create();
 
 Deno.bench("rotate old", { group: "SimpleMat4.rotate", baseline: true }, () => {
-    sink += rotateOld(matA, 0.01, axis).data[0];
+    sink = (sink + (rotateOld(matA, 0.01, axis).data[0])) | 0;
 });
 Deno.bench("rotate new", { group: "SimpleMat4.rotate" }, () => {
-    sink += matB.rotate(0.01, axis).data[0];
+    sink = (sink + (matB.rotate(0.01, axis).data[0])) | 0;
 });
 
 const scaled = SimpleMat4.fromScale({ x: 2, y: 3, z: 4 });

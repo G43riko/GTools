@@ -1,5 +1,4 @@
 import type { Pair, ReadonlyMinMax2D, ReadonlySimpleVector2 } from "@g43/types";
-import { assertExists } from "@std/assert";
 import { Vector2 } from "@g43/math";
 
 export interface SpatialHashGridFastClient {
@@ -118,7 +117,9 @@ export class SpatialHashGridFast {
     }
 
     public remove(client: SpatialHashGridFastClient): void {
-        assertExists(client.indices);
+        if (!client.indices) {
+            throw new Error("Client is not inserted in the grid");
+        }
 
         const [i1, i2] = client.indices;
 

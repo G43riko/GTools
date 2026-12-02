@@ -45,6 +45,17 @@ describe("TypedArrayHolder", () => {
         expect(typedArrayHolder.getData()).toEqual(new Int32Array([6, 7, 8, 9, 10]));
     });
 
+    it("should throw when lengths differ", () => {
+        expect(() => typedArrayHolder.overrideData([1, 2])).toThrow(RangeError);
+        expect(() => typedArrayHolder.setData(new TypedArrayHolder(new Int32Array(2)))).toThrow(RangeError);
+    });
+
+    it("should reset all items with cleanUp", () => {
+        typedArrayHolder.cleanUp();
+        expect(typedArrayHolder.toReadonlyArray()).toEqual([0, 0, 0, 0, 0]);
+        expect(typedArrayHolder.length).toBe(5);
+    });
+
     it("should correctly set item at a given index with a value", () => {
         typedArrayHolder.set(2, 15);
         expect(typedArrayHolder.getData()).toEqual(new Int32Array([1, 2, 15, 4, 5]));

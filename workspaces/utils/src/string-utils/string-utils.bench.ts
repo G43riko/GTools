@@ -19,8 +19,8 @@ const longB = "0123456789abcdeF".repeat(64);
 // Short and long inputs are mixed in one iteration: benchmarking them in separate groups makes the
 // result depend on group order because of JIT tier-up (on-stack replacement) of the long loop.
 Deno.bench("hamming old (mixed)", { group: "hamming", baseline: true }, () => {
-    sink += hammingOld(shortA, shortB) + hammingOld(longA, longB);
+    sink = (sink + (hammingOld(shortA, shortB) + hammingOld(longA, longB))) | 0;
 });
 Deno.bench("hamming new (mixed)", { group: "hamming" }, () => {
-    sink += hamming(shortA, shortB) + hamming(longA, longB);
+    sink = (sink + (hamming(shortA, shortB) + hamming(longA, longB))) | 0;
 });

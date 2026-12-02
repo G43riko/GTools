@@ -37,14 +37,14 @@ for (const [holder, name] of holders) {
     Deno.bench(`${name}.get`, { group: "holder.get" }, () => {
         for (let x = 0; x < size.x; x++) {
             for (let y = 0; y < size.y; y++) {
-                sink += holder.get(x, y) ?? 0;
+                sink = (sink + (holder.get(x, y) ?? 0)) | 0;
             }
         }
     });
 
     Deno.bench(`${name}.forEach`, { group: "holder.forEach" }, () => {
         holder.forEach((item) => {
-            sink += item;
+            sink = (sink + item) | 0;
         });
     });
 }
@@ -69,12 +69,12 @@ function forEachOld(data: readonly number[], w: number, callback: (item: number,
 
 Deno.bench("Grid2ArrayHolder.forEach old", { group: "Grid2ArrayHolder.forEach", baseline: true }, () => {
     forEachOld(rawData, width, (item, x, y) => {
-        sink += item + x + y;
+        sink = (sink + (item + x + y)) | 0;
     });
 });
 Deno.bench("Grid2ArrayHolder.forEach new", { group: "Grid2ArrayHolder.forEach" }, () => {
     arrayHolder.forEach((item, x, y) => {
-        sink += item + x + y;
+        sink = (sink + (item + x + y)) | 0;
     });
 });
 
@@ -146,19 +146,19 @@ Deno.bench("Grid2ArrayHolder.expandConditionally old", {
     group: "Grid2ArrayHolder.expandConditionally",
     baseline: true,
 }, () => {
-    sink += expandConditionallyOld(rawData, width, 0, lessThan90).length;
+    sink = (sink + (expandConditionallyOld(rawData, width, 0, lessThan90).length)) | 0;
 });
 Deno.bench("Grid2ArrayHolder.expandConditionally new", { group: "Grid2ArrayHolder.expandConditionally" }, () => {
-    sink += arrayHolder.expandConditionally(0, 0, lessThan90).length;
+    sink = (sink + (arrayHolder.expandConditionally(0, 0, lessThan90).length)) | 0;
 });
 
 const is99 = (item: number) => item === 99;
 const center = (width / 2) * width + width / 2;
 Deno.bench("Grid2ArrayHolder.getNearest old", { group: "Grid2ArrayHolder.getNearest", baseline: true }, () => {
-    sink += getNearestOld(rawData, width, center, is99).length;
+    sink = (sink + (getNearestOld(rawData, width, center, is99).length)) | 0;
 });
 Deno.bench("Grid2ArrayHolder.getNearest new", { group: "Grid2ArrayHolder.getNearest" }, () => {
-    sink += arrayHolder.getNearest(width / 2, width / 2, is99).length;
+    sink = (sink + (arrayHolder.getNearest(width / 2, width / 2, is99).length)) | 0;
 });
 
 function getAroundDataOld(x: number, y: number, radius: number): Grid2Block<number>[] {
@@ -177,10 +177,10 @@ function getAroundDataOld(x: number, y: number, radius: number): Grid2Block<numb
 }
 
 Deno.bench("Grid2ArrayHolder.getAroundData old", { group: "Grid2ArrayHolder.getAroundData", baseline: true }, () => {
-    sink += getAroundDataOld(100, 100, 10).length;
+    sink = (sink + (getAroundDataOld(100, 100, 10).length)) | 0;
 });
 Deno.bench("Grid2ArrayHolder.getAroundData new", { group: "Grid2ArrayHolder.getAroundData" }, () => {
-    sink += arrayHolder.getAroundData(100, 100, 10).length;
+    sink = (sink + (arrayHolder.getAroundData(100, 100, 10).length)) | 0;
 });
 
 // Grid2ObjectHolder.get used to allocate (and insert) an empty row for every read.
@@ -196,14 +196,14 @@ for (let x = 0; x < 64; x++) {
 Deno.bench("Grid2ObjectHolder.get old", { group: "Grid2ObjectHolder.get", baseline: true }, () => {
     for (let x = 0; x < 128; x++) {
         for (let y = 0; y < 64; y++) {
-            sink += getOrSetProperty(objectData, x, {})[y] ?? 0;
+            sink = (sink + (getOrSetProperty(objectData, x, {})[y] ?? 0)) | 0;
         }
     }
 });
 Deno.bench("Grid2ObjectHolder.get new", { group: "Grid2ObjectHolder.get" }, () => {
     for (let x = 0; x < 128; x++) {
         for (let y = 0; y < 64; y++) {
-            sink += objectHolder.get(x, y) ?? 0;
+            sink = (sink + (objectHolder.get(x, y) ?? 0)) | 0;
         }
     }
 });
@@ -219,13 +219,13 @@ for (let x = 0; x < 64; x++) {
 }
 Deno.bench("Grid2StringHolder.get+length old", { group: "Grid2StringHolder", baseline: true }, () => {
     for (let x = 0; x < 64; x++) {
-        sink += stringObject[`${x}_${x}`]?.value ?? 0;
+        sink = (sink + (stringObject[`${x}_${x}`]?.value ?? 0)) | 0;
     }
-    sink += Object.keys(stringObject).length;
+    sink = (sink + (Object.keys(stringObject).length)) | 0;
 });
 Deno.bench("Grid2StringHolder.get+length new", { group: "Grid2StringHolder" }, () => {
     for (let x = 0; x < 64; x++) {
-        sink += stringHolder.get(x, x) ?? 0;
+        sink = (sink + (stringHolder.get(x, x) ?? 0)) | 0;
     }
-    sink += stringHolder.length;
+    sink = (sink + (stringHolder.length)) | 0;
 });

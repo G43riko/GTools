@@ -35,7 +35,7 @@ function iterateAround2DOld(
 /** Prevents the JIT from eliminating benchmarked code as dead. */
 export let sink = 0;
 const callback = (x: number, y: number) => {
-    sink += x + y;
+    sink = (sink + (x + y)) | 0;
 };
 
 for (const size of [100, 1000]) {

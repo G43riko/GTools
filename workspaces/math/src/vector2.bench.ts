@@ -43,8 +43,8 @@ Deno.bench("center new", { group: "Vector2.center" }, () => {
 const v1 = { x: 2, y: 3 };
 const v2 = { x: 4, y: 5 };
 Deno.bench("dist (Math.hypot)", { group: "Vector2.dist" }, () => {
-    distHypot(v1, v2);
+    sink = (sink + distHypot(v1, v2)) | 0;
 });
 Deno.bench("dist current (Math.sqrt)", { group: "Vector2.dist", baseline: true }, () => {
-    Vector2.dist(v1, v2);
+    sink = (sink + Vector2.dist(v1, v2)) | 0;
 });

@@ -1,6 +1,5 @@
 import type { Pair, ReadonlyMinMax2D, ReadonlySimpleVector2 } from "@g43/types";
 import type { NearestItem } from "./nearest-item.ts";
-import { assertExists } from "@std/assert";
 
 export interface SpatialHashGridClient {
     readonly position: ReadonlySimpleVector2;
@@ -98,7 +97,9 @@ export class SpatialHashGrid implements NearestItem<SpatialHashGridClient> {
     }
 
     public remove(client: SpatialHashGridClient): void {
-        assertExists(client.indices);
+        if (!client.indices) {
+            throw new Error("Client is not inserted in the grid");
+        }
 
         const [i1, i2] = client.indices;
 

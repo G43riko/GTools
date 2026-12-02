@@ -40,11 +40,11 @@ export let sink = 0;
 
 Deno.bench("calcCrow old", { group: "geo-utils.calcCrow", baseline: true }, () => {
     for (let i = 0; i < 100; i++) {
-        for (const [lat1, lon1, lat2, lon2] of pairs) sink += calcCrowOld(lat1, lon1, lat2, lon2);
+        for (const [lat1, lon1, lat2, lon2] of pairs) sink = (sink + (calcCrowOld(lat1, lon1, lat2, lon2))) | 0;
     }
 });
 Deno.bench("calcCrow new", { group: "geo-utils.calcCrow" }, () => {
     for (let i = 0; i < 100; i++) {
-        for (const [lat1, lon1, lat2, lon2] of pairs) sink += calcCrow(lat1, lon1, lat2, lon2);
+        for (const [lat1, lon1, lat2, lon2] of pairs) sink = (sink + (calcCrow(lat1, lon1, lat2, lon2))) | 0;
     }
 });
