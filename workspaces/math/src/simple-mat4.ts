@@ -2,6 +2,7 @@ import type { ReadonlySimpleVector3, ReadonlyTrinity, SimpleVector3 } from "@g43
 import { Quaternion } from "./quaternion.ts";
 import { SimpleVector } from "./simple-vector.ts";
 
+/** Raw storage of a {@link SimpleMat4}: 16 numbers in column-major order. */
 export type mat4type = number[];
 
 /**
@@ -10,10 +11,16 @@ export type mat4type = number[];
  * @see https://glmatrix.net/docs/mat4.js.html
  * @see https://github.com/fynnfluegge/oreon-engine/blob/master/oreonengine/oe-core/src/main/java/org/oreon/core/math/Matrix4f.java
  *
+ * 4×4 matrix stored in column-major order (OpenGL / glMatrix convention):
+ *
+ * ```text
  * 00 04 08 12
  * 01 05 09 13
  * 02 06 10 14
- * 03 07 11 14
+ * 03 07 11 15
+ * ```
+ *
+ * Indices 12, 13 and 14 hold the translation.
  */
 export class SimpleMat4 {
     public readonly data: mat4type;
@@ -111,9 +118,10 @@ export class SimpleMat4 {
         const m32 = this.data[9];
         const m33 = this.data[10];
 
-        out.x = Math.hypot(m11, m12, m13);
-        out.y = Math.hypot(m21, m22, m23);
-        out.z = Math.hypot(m31, m32, m33);
+        // `Math.sqrt` of a sum is several times faster than the variadic `Math.hypot` (see simple-mat4.bench.ts).
+        out.x = Math.sqrt(m11 * m11 + m12 * m12 + m13 * m13);
+        out.y = Math.sqrt(m21 * m21 + m22 * m22 + m23 * m23);
+        out.z = Math.sqrt(m31 * m31 + m32 * m32 + m33 * m33);
 
         return out;
     }
@@ -533,21 +541,34 @@ export class SimpleMat4 {
         const f21 = yz * oneminusc - xs;
         const f22 = z * z * oneminusc + c;
 
-        const res = SimpleMat4.create();
-        res.setItem(0, 0, this.get(0, 0) * f00 + this.get(1, 0) * f01 + this.get(2, 0) * f02);
-        res.setItem(0, 1, this.get(0, 1) * f00 + this.get(1, 1) * f01 + this.get(2, 1) * f02);
-        res.setItem(0, 2, this.get(0, 2) * f00 + this.get(1, 2) * f01 + this.get(2, 2) * f02);
-        res.setItem(0, 3, this.get(0, 3) * f00 + this.get(1, 3) * f01 + this.get(2, 3) * f02);
-        res.setItem(1, 0, this.get(0, 0) * f10 + this.get(1, 0) * f11 + this.get(2, 0) * f12);
-        res.setItem(1, 1, this.get(0, 1) * f10 + this.get(1, 1) * f11 + this.get(2, 1) * f12);
-        res.setItem(1, 2, this.get(0, 2) * f10 + this.get(1, 2) * f11 + this.get(2, 2) * f12);
-        res.setItem(1, 3, this.get(0, 3) * f10 + this.get(1, 3) * f11 + this.get(2, 3) * f12);
-        res.setItem(2, 0, this.get(0, 0) * f20 + this.get(1, 0) * f21 + this.get(2, 0) * f22);
-        res.setItem(2, 1, this.get(0, 1) * f20 + this.get(1, 1) * f21 + this.get(2, 1) * f22);
-        res.setItem(2, 2, this.get(0, 2) * f20 + this.get(1, 2) * f21 + this.get(2, 2) * f22);
-        res.setItem(2, 3, this.get(0, 3) * f20 + this.get(1, 3) * f21 + this.get(2, 3) * f22);
+        // Computed in place from cached locals: no temporary matrix, no `get`/`setItem` calls and the
+        // translation column (12..15) is preserved (see simple-mat4.bench.ts).
+        const m = this.data;
+        const a00 = m[0];
+        const a01 = m[1];
+        const a02 = m[2];
+        const a03 = m[3];
+        const a10 = m[4];
+        const a11 = m[5];
+        const a12 = m[6];
+        const a13 = m[7];
+        const a20 = m[8];
+        const a21 = m[9];
+        const a22 = m[10];
+        const a23 = m[11];
 
-        res.data.forEach((item, index) => this.data[index] = item);
+        m[0] = a00 * f00 + a10 * f01 + a20 * f02;
+        m[1] = a01 * f00 + a11 * f01 + a21 * f02;
+        m[2] = a02 * f00 + a12 * f01 + a22 * f02;
+        m[3] = a03 * f00 + a13 * f01 + a23 * f02;
+        m[4] = a00 * f10 + a10 * f11 + a20 * f12;
+        m[5] = a01 * f10 + a11 * f11 + a21 * f12;
+        m[6] = a02 * f10 + a12 * f11 + a22 * f12;
+        m[7] = a03 * f10 + a13 * f11 + a23 * f12;
+        m[8] = a00 * f20 + a10 * f21 + a20 * f22;
+        m[9] = a01 * f20 + a11 * f21 + a21 * f22;
+        m[10] = a02 * f20 + a12 * f21 + a22 * f22;
+        m[11] = a03 * f20 + a13 * f21 + a23 * f22;
 
         return this;
     }
@@ -566,7 +587,7 @@ export class SimpleMat4 {
         axis: SimpleVector3,
         result: T = SimpleMat4.create() as unknown as T,
     ): T | null {
-        let len = Math.hypot(axis.x, axis.y, axis.z);
+        let len = Math.sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
         if (len < Number.EPSILON) {
             return null;
         }

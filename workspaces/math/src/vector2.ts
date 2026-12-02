@@ -214,14 +214,15 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         points: readonly ReadonlySimpleVector2[],
         result: T = new Vector2() as unknown as T,
     ): T {
-        result.x = 0;
-        result.y = 0;
-        points.forEach((point) => {
-            result.x += point.x;
-            result.y += point.y;
-        });
-        result.x /= points.length;
-        result.y /= points.length;
+        // Accumulate in locals instead of writing `result` fields on every step (see vector2.bench.ts).
+        let x = 0;
+        let y = 0;
+        for (let i = 0; i < points.length; i++) {
+            x += points[i].x;
+            y += points[i].y;
+        }
+        result.x = x / points.length;
+        result.y = y / points.length;
 
         return result;
     }
