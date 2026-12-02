@@ -1,83 +1,137 @@
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import type { GridBlockItemFilter } from "../grid-filters.ts";
 import type { Grid2Block, Grid2Holder } from "./grid2-holder.ts";
-import { getOrSetProperty } from "@g43/utils";
+import { getGrid2Area, getGrid2AroundData, getGrid2RandomBlock } from "./grid2-holder-utils.ts";
 
+/**
+ * Sparse, unbounded 2D grid stored as nested plain objects (`data[x][y]`).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const grid = new Grid2ObjectHolder<string>();
+ * grid.set(1, 1, "a");
+ * assertEquals(grid.get(1, 1), "a");
+ * assertEquals(grid.get(5, 5), undefined);
+ * ```
+ */
 export class Grid2ObjectHolder<T> implements Grid2Holder<T> {
-    private data: { [x: number]: { [y: number]: T } } = {};
+    private data: { [x: number]: { [y: number]: T } | undefined } = {};
     private _length = 0;
 
+    /** Number of stored cells. */
     public get length(): number {
         return this._length;
     }
 
-    public get(x: number, y: number): T {
-        const row = getOrSetProperty(this.data, x, {});
-
-        return row[y];
+    /** Returns the value at `(x, y)` or `undefined`. Reading never creates rows. */
+    public get(x: number, y: number): T | undefined {
+        return this.data[x]?.[y];
     }
 
+    /** Returns the value at `(x, y)`; when missing (or falsy), creates it with `valueProvider` and stores it. */
     public getOrSet(x: number, y: number, valueProvider: () => T): T {
-        const row = getOrSetProperty(this.data, x, {});
-
-        if (row[y]) {
-            return row[y];
+        const row = this.getOrCreateRow(x);
+        const existing = row[y];
+        if (existing) {
+            return existing;
         }
 
         const value = valueProvider();
+        if (existing === undefined) {
+            this._length++;
+        }
         row[y] = value;
 
         return value;
     }
 
+    /** Swaps the values of two cells (missing cells are treated as `undefined`). */
     public swap(ax: number, ay: number, bx: number, by: number): void {
-        const tmp = this.data[ax][ay];
-        this.data[ax][ay] = this.data[bx][by];
-        this.data[bx][by] = tmp;
+        const a = this.get(ax, ay);
+        const b = this.get(bx, by);
+        this.setOrRemove(ax, ay, b);
+        this.setOrRemove(bx, by, a);
     }
 
+    /** Removes the cell at `(x, y)`. */
     public remove(x: number, y: number): void {
-        const row = getOrSetProperty(this.data, x, {});
-        if (row[y]) {
-            this._length--;
+        const row = this.data[x];
+        if (row === undefined || row[y] === undefined) {
+            return;
         }
         delete row[y];
+        this._length--;
     }
 
+    /** Removes all cells. */
     public clear(): void {
         this.data = {};
         this._length = 0;
     }
 
-    public forEach(callback: (item: T, x: number, y: number) => void): boolean {
-        Object.entries(this.data).forEach(([x, chunkRows]) => {
-            Object.entries(chunkRows).forEach(([y, chunk]) => {
-                callback(chunk, +x, +y);
-            });
-        });
+    /**
+     * Iterates over all stored cells.
+     *
+     * @param callback - Return `false` to stop the iteration.
+     * @returns `false` when the iteration was stopped, otherwise `true`.
+     */
+    public forEach(callback: (item: T, x: number, y: number) => unknown): boolean {
+        for (const x in this.data) {
+            const row = this.data[x] as { [y: number]: T };
+            const xNumber = +x;
+            for (const y in row) {
+                if (callback(row[y], xNumber, +y) === false) {
+                    return false;
+                }
+            }
+        }
 
         return true;
     }
 
+    /** Stores `value` at `(x, y)`. */
     public set(x: number, y: number, value: T): void {
-        const row = getOrSetProperty(this.data, x, {});
+        const row = this.getOrCreateRow(x);
 
-        if (typeof row[y] === "undefined") {
+        if (row[y] === undefined) {
             this._length++;
         }
 
         row[y] = value;
     }
 
-    public getArea(_position: ReadonlySimpleVector2, _size: ReadonlySimpleVector2): T[] {
-        throw new Error("Not implemented");
+    /** Returns stored items of the given area (row-major order). */
+    public getArea(position: ReadonlySimpleVector2, size: ReadonlySimpleVector2): T[] {
+        return getGrid2Area(this, position, size);
     }
 
-    public getAroundData(_x: number, _y: number, _size?: number): Grid2Block<T>[] {
-        throw new Error("Not implemented");
+    /** Returns stored cells within euclidean distance `size` of `(x, y)`. */
+    public getAroundData(x: number, y: number, size = 1): Grid2Block<T>[] {
+        return getGrid2AroundData(this, x, y, size);
     }
 
-    public getRandomBlock(_filter?: GridBlockItemFilter<T>): Grid2Block<T> | undefined {
-        throw new Error("Not implemented");
+    /** Returns a uniformly random stored block passing `filter`. */
+    public getRandomBlock(filter?: GridBlockItemFilter<T>): Grid2Block<T> | undefined {
+        return getGrid2RandomBlock(this, filter);
+    }
+
+    private getOrCreateRow(x: number): { [y: number]: T } {
+        let row = this.data[x];
+        if (row === undefined) {
+            row = {};
+            this.data[x] = row;
+        }
+
+        return row;
+    }
+
+    private setOrRemove(x: number, y: number, value: T | undefined): void {
+        if (value === undefined) {
+            this.remove(x, y);
+        } else {
+            this.set(x, y, value);
+        }
     }
 }
