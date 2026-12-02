@@ -147,7 +147,7 @@ describe("Collisions2d", () => {
         });
     });
 
-    describe.skip("circe-rect", () => {
+    describe("circle-rect", () => {
         it("It should test inside circle", () => {
             expect(circleRect2dCollision(1, 1, 5, 0, 0, 10, 10)).toBeTruthy();
             expect(circleRect2dCollision(1, 9, 5, 0, 0, 10, 10)).toBeTruthy();

@@ -1,15 +1,76 @@
 import { SimpleVector, Vector3 } from "@g43/math";
 import type { MinMax3D, ReadonlySimpleVector3, SimpleVector3 } from "@g43/types";
+import { collision3dLineRectangle } from "./collisions-3d.ts";
 
 /**
  * @see https://github.com/BennyQBD/3DGameProgrammingTutorial/blob/master/src/math/intersects.hpp
  */
 
+/** Line given by a point and a direction. */
+export interface Line3dIntersection {
+    /** A point on the line. */
+    readonly point: ReadonlySimpleVector3;
+    /** Direction of the line (`normalA × normalB`, not normalized). */
+    readonly direction: ReadonlySimpleVector3;
+}
+
 /**
+ * Computes the line where two planes intersect. Planes are given in the form `normal · x + d = 0`
+ * (the same form as `Plane3D.normal` / `Plane3D.d`).
+ *
+ * @param normalA - Normal of the first plane (does not have to be normalized).
+ * @param dA - Offset of the first plane.
+ * @param normalB - Normal of the second plane.
+ * @param dB - Offset of the second plane.
+ * @param epsilon - Planes whose normals' cross product is shorter than this are treated as parallel.
+ * @returns The intersection line, or `undefined` for parallel (or identical) planes.
+ *
  * @see https://github.com/BennyQBD/3DGameProgrammingTutorial/blob/master/src/math/plane.cpp
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * // plane z = 0 and plane x = 2 meet in the line x = 2, z = 0 (along Y)
+ * const line = intersection3dPlane3dPlane({ x: 0, y: 0, z: 1 }, 0, { x: 1, y: 0, z: 0 }, -2);
+ * assertEquals(line?.point, { x: 2, y: 0, z: 0 });
+ * assertEquals(line?.direction, { x: 0, y: 1, z: 0 });
+ * assertEquals(intersection3dPlane3dPlane({ x: 0, y: 0, z: 1 }, 0, { x: 0, y: 0, z: 2 }, 3), undefined);
+ * ```
  */
-export function intersection3dPlane3dPlane(): unknown {
-    throw new Error("Not implemented");
+export function intersection3dPlane3dPlane(
+    normalA: ReadonlySimpleVector3,
+    dA: number,
+    normalB: ReadonlySimpleVector3,
+    dB: number,
+    epsilon = 1e-12,
+): Line3dIntersection | undefined {
+    const direction = {
+        x: normalA.y * normalB.z - normalA.z * normalB.y,
+        y: normalA.z * normalB.x - normalA.x * normalB.z,
+        z: normalA.x * normalB.y - normalA.y * normalB.x,
+    };
+    const directionLengthSq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    if (directionLengthSq < epsilon) {
+        return undefined;
+    }
+
+    // point = c1 * normalA + c2 * normalB, with normal · point = -d for both planes
+    const aa = normalA.x * normalA.x + normalA.y * normalA.y + normalA.z * normalA.z;
+    const bb = normalB.x * normalB.x + normalB.y * normalB.y + normalB.z * normalB.z;
+    const ab = normalA.x * normalB.x + normalA.y * normalB.y + normalA.z * normalB.z;
+    const determinant = aa * bb - ab * ab;
+    const c1 = (-dA * bb + dB * ab) / determinant;
+    const c2 = (-dB * aa + dA * ab) / determinant;
+
+    return {
+        point: {
+            x: c1 * normalA.x + c2 * normalB.x,
+            y: c1 * normalA.y + c2 * normalB.y,
+            z: c1 * normalA.z + c2 * normalB.z,
+        },
+        direction,
+    };
 }
 
 /**
@@ -64,14 +125,17 @@ export function intersection3dLineSphere(
 }
 
 /**
- * TODO: move this to collisions-3d file
+ * Checks whether the infinite line through `R1` and `R2` crosses the rectangle with corner `S1`
+ * and edges `S1 → S2`, `S1 → S3`.
  *
- * @param R1 - point 1 of vector
- * @param R2 - point 2 of vector
- * @param S1
- * @param S2
- * @param S3
- * @param limit
+ * @deprecated Use the allocation-free {@link collision3dLineRectangle} instead.
+ *
+ * @param R1 - First point of the line.
+ * @param R2 - Second point of the line.
+ * @param S1 - Corner of the rectangle.
+ * @param S2 - End of the first edge.
+ * @param S3 - End of the second edge.
+ * @param limit - Parallel tolerance.
  */
 export function intersection3dVectorSquare_2(
     R1: SimpleVector3,
@@ -81,26 +145,24 @@ export function intersection3dVectorSquare_2(
     S3: SimpleVector3,
     limit = 1e-6,
 ): boolean {
-    const dS21 = Vector3.sub(S2, S1);
-    const dS31 = Vector3.sub(S3, S1);
-    const squareNormal = dS21.cross(dS31);
-
-    const dR = Vector3.sub(R1, R2);
-
-    const ndotdR = squareNormal.dot(dR);
-
-    if (Math.abs(ndotdR) < limit) {
-        return false;
-    }
-
-    const t = -squareNormal.dot(Vector3.sub(R1, S1)) / ndotdR;
-    const M = Vector3.sub(R1, dR.mulNum(t));
-
-    const dMS1 = M.sub(S1);
-    const u = dMS1.dot(dS21);
-    const v = dMS1.dot(dS31);
-
-    return (u >= 0 && u <= dS21.dot(dS21) && v >= 0 && v <= dS31.dot(dS31));
+    return collision3dLineRectangle(
+        R1.x,
+        R1.y,
+        R1.z,
+        R2.x,
+        R2.y,
+        R2.z,
+        S1.x,
+        S1.y,
+        S1.z,
+        S2.x,
+        S2.y,
+        S2.z,
+        S3.x,
+        S3.y,
+        S3.z,
+        limit,
+    );
 }
 
 export function cylinderLine(
@@ -250,23 +312,10 @@ export function intersection3dLineMinMax(
 }
 
 /**
- * TODO: move this to collisions-3d file
+ * Checks whether the infinite line through `r1` and `r2` crosses the rectangle with corner `s1`
+ * and edges `s1 → s2`, `s1 → s3`.
  *
- * @param r1x
- * @param r1y
- * @param r1z
- * @param r2x
- * @param r2y
- * @param r2z
- * @param s1x
- * @param s1y
- * @param s1z
- * @param s2x
- * @param s2y
- * @param s2z
- * @param s3x
- * @param s3y
- * @param s3z
+ * @deprecated Use {@link collision3dLineRectangle} (same arguments) instead.
  */
 export function intersection3dVectorSquare(
     r1x: number,
@@ -285,13 +334,7 @@ export function intersection3dVectorSquare(
     s3y: number,
     s3z: number,
 ): boolean {
-    return intersection3dVectorSquare_2(
-        new Vector3(r1x, r1y, r1z),
-        new Vector3(r2x, r2y, r2z),
-        new Vector3(s1x, s1y, s1z),
-        new Vector3(s2x, s2y, s2z),
-        new Vector3(s3x, s3y, s3z),
-    );
+    return collision3dLineRectangle(r1x, r1y, r1z, r2x, r2y, r2z, s1x, s1y, s1z, s2x, s2y, s2z, s3x, s3y, s3z);
 }
 
 /**

@@ -4,7 +4,6 @@ import { getClosestPointOnLine } from "./closest-3d.ts";
 import { circleCircle2dCollision, circleRect2dCollision } from "./collisions-2d.ts";
 import { distance2dPointPoint } from "./distances-2d.ts";
 import { pointLine3dDistance, pointPoint3dDistance } from "./distances-3d.ts";
-import { intersection3dVectorSquare } from "./intersects-3d.ts";
 
 export function collision3dSphereSphere(
     ax: number,
@@ -223,7 +222,7 @@ export function collision3dLineBox(
     bSizeY: number,
     bSizeZ: number,
 ): boolean {
-    return intersection3dVectorSquare(
+    return collision3dLineRectangle(
         a1x,
         a1y,
         a1z,
@@ -240,7 +239,7 @@ export function collision3dLineBox(
         bPosY + bSizeY,
         bPosZ - bSizeZ,
     ) ||
-        intersection3dVectorSquare(
+        collision3dLineRectangle(
             a1x,
             a1y,
             a1z,
@@ -257,7 +256,7 @@ export function collision3dLineBox(
             bPosY - bSizeY,
             bPosZ + bSizeZ,
         ) ||
-        intersection3dVectorSquare(
+        collision3dLineRectangle(
             a1x,
             a1y,
             a1z,
@@ -274,7 +273,7 @@ export function collision3dLineBox(
             bPosY + bSizeY,
             bPosZ - bSizeZ,
         ) ||
-        intersection3dVectorSquare(
+        collision3dLineRectangle(
             a1x,
             a1y,
             a1z,
@@ -291,7 +290,7 @@ export function collision3dLineBox(
             bPosY + bSizeY,
             bPosZ - bSizeZ,
         ) ||
-        intersection3dVectorSquare(
+        collision3dLineRectangle(
             a1x,
             a1y,
             a1z,
@@ -308,7 +307,7 @@ export function collision3dLineBox(
             bPosY + bSizeY,
             bPosZ - bSizeZ,
         ) ||
-        intersection3dVectorSquare(
+        collision3dLineRectangle(
             a1x,
             a1y,
             a1z,
@@ -530,7 +529,8 @@ export function collision3dBoxCylinder(
     bRadius: number,
     bHeight: number,
 ): boolean {
-    if (ay < by + bHeight || ay + aSizeY > by) {
+    // vertical overlap of [ay, ay + aSizeY] and [by, by + bHeight]
+    if (ay > by + bHeight || ay + aSizeY < by) {
         return false;
     }
 
@@ -558,7 +558,8 @@ export function collision3dBoxMinMaxCylinder(
     bRadius: number,
     bHeight: number,
 ): boolean {
-    if (minY < by + bHeight || maxY > by) {
+    // vertical overlap of [minY, maxY] and [by, by + bHeight]
+    if (minY > by + bHeight || maxY < by) {
         return false;
     }
 
@@ -625,4 +626,76 @@ export function collision3dSphereBoxMinMax(
     radius2 -= func(params.setData(minZ, maxZ, centerZ));
 
     return radius2 >= 0;
+}
+
+/**
+ * Checks whether the infinite line through `r1` and `r2` crosses the rectangle with corner `s1`
+ * and edges `s1 → s2` and `s1 → s3` (the edges are expected to be perpendicular).
+ *
+ * Allocation-free replacement of the former `intersection3dVectorSquare`.
+ *
+ * @param limit - Lines whose direction is closer than this to the rectangle plane count as parallel (no collision).
+ * @returns `true` when the line crosses the rectangle (edges inclusive).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * // line along Z through the origin vs. a 10×10 square in the XY plane
+ * assertEquals(collision3dLineRectangle(0, 0, -5, 0, 0, 5, -5, -5, 0, 5, -5, 0, -5, 5, 0), true);
+ * assertEquals(collision3dLineRectangle(10, 0, -5, 10, 0, 5, -5, -5, 0, 5, -5, 0, -5, 5, 0), false);
+ * ```
+ */
+export function collision3dLineRectangle(
+    r1x: number,
+    r1y: number,
+    r1z: number,
+    r2x: number,
+    r2y: number,
+    r2z: number,
+    s1x: number,
+    s1y: number,
+    s1z: number,
+    s2x: number,
+    s2y: number,
+    s2z: number,
+    s3x: number,
+    s3y: number,
+    s3z: number,
+    limit = 1e-6,
+): boolean {
+    // rectangle edges
+    const e1x = s2x - s1x;
+    const e1y = s2y - s1y;
+    const e1z = s2z - s1z;
+    const e2x = s3x - s1x;
+    const e2y = s3y - s1y;
+    const e2z = s3z - s1z;
+
+    // plane normal = e1 × e2
+    const nx = e1y * e2z - e1z * e2y;
+    const ny = e1z * e2x - e1x * e2z;
+    const nz = e1x * e2y - e1y * e2x;
+
+    const dx = r1x - r2x;
+    const dy = r1y - r2y;
+    const dz = r1z - r2z;
+    const nDotD = nx * dx + ny * dy + nz * dz;
+    if (nDotD < limit && nDotD > -limit) {
+        return false;
+    }
+
+    const t = -(nx * (r1x - s1x) + ny * (r1y - s1y) + nz * (r1z - s1z)) / nDotD;
+    // intersection with the plane, relative to s1
+    const mx = r1x - dx * t - s1x;
+    const my = r1y - dy * t - s1y;
+    const mz = r1z - dz * t - s1z;
+
+    const u = mx * e1x + my * e1y + mz * e1z;
+    if (u < 0 || u > e1x * e1x + e1y * e1y + e1z * e1z) {
+        return false;
+    }
+    const v = mx * e2x + my * e2y + mz * e2z;
+
+    return v >= 0 && v <= e2x * e2x + e2y * e2y + e2z * e2z;
 }

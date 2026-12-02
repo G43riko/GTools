@@ -2,6 +2,25 @@ import { SimpleVector } from "@g43/math";
 import type { Pair, ReadonlyPair, SimpleVector2 } from "@g43/types";
 import { distance2dPointPoint } from "./distances-2d.ts";
 
+/**
+ * Checks whether a circle collides with (or touches) an axis-aligned rectangle.
+ *
+ * @param cPosX - Center X of the circle.
+ * @param cPosY - Center Y of the circle.
+ * @param cRadius - Radius of the circle.
+ * @param rPosX - Left (minimal X) of the rectangle.
+ * @param rPosY - Top (minimal Y) of the rectangle.
+ * @param rSizeX - Width of the rectangle.
+ * @param rSizeY - Height of the rectangle.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(circleRect2dCollision(-5, 5, 5, 0, 0, 10, 10), true); // touching the left side
+ * assertEquals(circleRect2dCollision(-5, -5, 5, 0, 0, 10, 10), false); // close to the corner
+ * ```
+ */
 export function circleRect2dCollision(
     cPosX: number,
     cPosY: number,
@@ -11,27 +30,19 @@ export function circleRect2dCollision(
     rSizeX: number,
     rSizeY: number,
 ): boolean {
-    const circleDistanceX = Math.abs(cPosX - rPosX);
-    const circleDistanceY = Math.abs(cPosY - rPosY);
-
-    if (circleDistanceX > rSizeX / 2 + cRadius) {
+    // distance from the circle center to the closest point of the rectangle, with early exits per axis
+    const maxX = rPosX + rSizeX;
+    const dx = cPosX < rPosX ? rPosX - cPosX : cPosX > maxX ? cPosX - maxX : 0;
+    if (dx > cRadius) {
         return false;
     }
-    if (circleDistanceY > rSizeY / 2 + cRadius) {
+    const maxY = rPosY + rSizeY;
+    const dy = cPosY < rPosY ? rPosY - cPosY : cPosY > maxY ? cPosY - maxY : 0;
+    if (dy > cRadius) {
         return false;
     }
 
-    if (circleDistanceX <= rSizeX / 2) {
-        return true;
-    }
-    if (circleDistanceY <= rSizeY / 2) {
-        return true;
-    }
-
-    const cornerDistanceSQ = (circleDistanceX - rPosX / 2) ** 2 +
-        (circleDistanceY - rPosY / 2) ** 2;
-
-    return cornerDistanceSQ <= cRadius ** 2;
+    return dx * dx + dy * dy <= cRadius * cRadius;
 }
 
 /**

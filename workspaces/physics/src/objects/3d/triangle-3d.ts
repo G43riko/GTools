@@ -1,7 +1,7 @@
 import { Vector3 } from "@g43/math";
 import type { MinMax3D, ReadonlySimpleVector3 } from "@g43/types";
 import type { Object3D } from "./object-3d.ts";
-import type { Plane3D } from "./plane-3d.ts";
+import { Plane3D } from "./plane-3d.ts";
 
 /**
  * @see https://github.com/mrdoob/three.js/blob/dev/src/math/Triangle.js
@@ -66,12 +66,80 @@ export class Triangle3D implements Object3D {
         return Triangle3D.area(this.pointA, this.pointB, this.pointC);
     }
 
+    /** Returns the plane the triangle lies in. */
     public getPlane(): Plane3D {
-        throw new Error("Not implemented");
+        return Plane3D.fromTriangle(this);
     }
 
-    public collideWithMinMax(_minMax: MinMax3D): boolean {
-        throw new Error("Not implemented");
+    /**
+     * Checks whether the triangle intersects (or touches) the axis-aligned box.
+     *
+     * Separating axis test with the 13 axes of Akenine-Möller (box normals, triangle normal, edge crosses).
+     *
+     * @see https://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/code/tribox3.txt
+     *
+     * @example
+     * ```ts
+     * import { assertEquals } from "@std/assert";
+     *
+     * const triangle = new Triangle3D({ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 0, y: 4, z: 0 });
+     * assertEquals(triangle.collideWithMinMax({ min: { x: 1, y: 1, z: -1 }, max: { x: 2, y: 2, z: 1 } }), true);
+     * assertEquals(triangle.collideWithMinMax({ min: { x: 3, y: 3, z: -1 }, max: { x: 4, y: 4, z: 1 } }), false);
+     * ```
+     */
+    public collideWithMinMax(minMax: MinMax3D): boolean {
+        // box center and half sizes
+        const cx = (minMax.min.x + minMax.max.x) / 2;
+        const cy = (minMax.min.y + minMax.max.y) / 2;
+        const cz = (minMax.min.z + minMax.max.z) / 2;
+        const hx = (minMax.max.x - minMax.min.x) / 2;
+        const hy = (minMax.max.y - minMax.min.y) / 2;
+        const hz = (minMax.max.z - minMax.min.z) / 2;
+
+        // triangle relative to the box center
+        const v0x = this.pointA.x - cx, v0y = this.pointA.y - cy, v0z = this.pointA.z - cz;
+        const v1x = this.pointB.x - cx, v1y = this.pointB.y - cy, v1z = this.pointB.z - cz;
+        const v2x = this.pointC.x - cx, v2y = this.pointC.y - cy, v2z = this.pointC.z - cz;
+
+        // 1) box normals (AABB of the triangle vs. the box)
+        if (
+            Math.min(v0x, v1x, v2x) > hx || Math.max(v0x, v1x, v2x) < -hx ||
+            Math.min(v0y, v1y, v2y) > hy || Math.max(v0y, v1y, v2y) < -hy ||
+            Math.min(v0z, v1z, v2z) > hz || Math.max(v0z, v1z, v2z) < -hz
+        ) {
+            return false;
+        }
+
+        const edges = [
+            [v1x - v0x, v1y - v0y, v1z - v0z],
+            [v2x - v1x, v2y - v1y, v2z - v1z],
+            [v0x - v2x, v0y - v2y, v0z - v2z],
+        ];
+
+        // 2) the 9 axes `boxAxis × edge`
+        const separatedOn = (ax: number, ay: number, az: number): boolean => {
+            const p0 = ax * v0x + ay * v0y + az * v0z;
+            const p1 = ax * v1x + ay * v1y + az * v1z;
+            const p2 = ax * v2x + ay * v2y + az * v2z;
+            const r = hx * Math.abs(ax) + hy * Math.abs(ay) + hz * Math.abs(az);
+
+            return Math.min(p0, p1, p2) > r || Math.max(p0, p1, p2) < -r;
+        };
+        for (const [ex, ey, ez] of edges) {
+            if (
+                separatedOn(0, -ez, ey) || // X × edge
+                separatedOn(ez, 0, -ex) || // Y × edge
+                separatedOn(-ey, ex, 0) // Z × edge
+            ) {
+                return false;
+            }
+        }
+
+        // 3) triangle normal
+        const [e0x, e0y, e0z] = edges[0];
+        const [e1x, e1y, e1z] = edges[1];
+
+        return !separatedOn(e0y * e1z - e0z * e1y, e0z * e1x - e0x * e1z, e0x * e1y - e0y * e1x);
     }
 
     public toMinMax(): MinMax3D {

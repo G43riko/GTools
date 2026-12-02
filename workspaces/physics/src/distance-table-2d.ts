@@ -10,11 +10,14 @@ import type { Line2D } from "./objects/2d/line-2d.ts";
 
 export class DistanceTable2d {
     /**
-     * TODO: use {@link distance2dPointLineNew}
-     * @see distance2dPointLine
-     * @param point
-     * @param line
-     * @param signed
+     * Distance of a point from the infinite line through `line.pointA` and `line.pointB`.
+     *
+     * Same formula as `distance2dPointLineNew`, but reuses the cached `line.length` instead of computing a square root.
+     * For the distance to the line *segment* use `distance2dPointLine`.
+     *
+     * @param point - Measured point.
+     * @param line - The line.
+     * @param signed - When `true`, the sign tells on which side of the line the point is.
      */
     public static pointLine(point: ReadonlySimpleVector2, line: Line2D, signed = false): number {
         const dy = line.pointB.y - line.pointA.y;

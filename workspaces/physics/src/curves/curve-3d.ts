@@ -3,7 +3,17 @@ import type { ReadonlySimpleVector3 } from "@g43/types";
 import { clamp } from "@g43/utils";
 import { Curve } from "./curve.ts";
 
+/** Base class of 3D curves. */
 export abstract class Curve3D extends Curve<ReadonlySimpleVector3> {
+    protected distance(a: ReadonlySimpleVector3, b: ReadonlySimpleVector3): number {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dz = b.z - a.z;
+
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** Linear interpolation of two points. */
     protected lerp(vec1: ReadonlySimpleVector3, vec2: ReadonlySimpleVector3, value: number): ReadonlySimpleVector3 {
         const dirX = vec2.x - vec1.x;
         const dirY = vec2.y - vec1.y;
@@ -36,8 +46,8 @@ export abstract class Curve3D extends Curve<ReadonlySimpleVector3> {
             t2 = 1;
         }
 
-        const pt1 = this.getPointAtArc(t1);
-        const pt2 = this.getPointAtArc(t2);
+        const pt1 = this.getPointAt(t1);
+        const pt2 = this.getPointAt(t2);
 
         const tangent = optionalTarget || ((Vector3.isVector(pt1)) ? new Vector3() : new Vector2());
 
@@ -46,12 +56,9 @@ export abstract class Curve3D extends Curve<ReadonlySimpleVector3> {
         return tangent as Vector3;
     }
 
+    /** Returns a unit tangent at the arc-length parameter `u`. */
     private getTangentAt(u: number, optionalTarget?: Vector3): Vector3 {
-        // TODO: this should be used
-        // const t = this.getUtoTmapping(u);
-        // return this.getTangent(t, optionalTarget);
-
-        return this.getTangent(u, optionalTarget);
+        return this.getTangent(this.getUtoTmapping(u), optionalTarget);
     }
 
     /**

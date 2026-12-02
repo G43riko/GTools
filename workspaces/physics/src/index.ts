@@ -19,6 +19,7 @@ export * from "./objects/2d/capsule-2d.ts";
 export * from "./objects/2d/line-2d.ts";
 export * from "./objects/2d/ray-2d.ts";
 export * from "./objects/2d/triangle-2d.ts";
+export * from "./objects/2d/polygon-2d.ts";
 export * from "./objects/object-2d-convertors.ts";
 
 export * from "./objects/3d/box.ts";
@@ -36,6 +37,7 @@ export * from "./intersects-3d.ts";
 export * from "./bounding-boxes/aabb.ts";
 export * from "./bounding-boxes/aabb2.ts";
 export * from "./bounding-boxes/aabb3.ts";
+export * from "./bounding-boxes/obb3.ts";
 
 export * from "./curves/line-curve-2d.ts";
 export * from "./curves/cubic-bezier-curve-2d.ts";
