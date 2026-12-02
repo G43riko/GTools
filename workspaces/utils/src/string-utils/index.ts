@@ -49,10 +49,14 @@ export function hamming(hash1: string, hash2: string): number {
     if (hash1.length !== hash2.length) {
         throw new Error("Strings must be of equal length to compute Hamming distance");
     }
-    return [...hash1].reduce(
-        (acc, bit, i) => acc + (bit !== hash2[i] ? 1 : 0),
-        0,
-    );
+    // Indexed char-code loop instead of spreading into an array and reducing (see string-utils.bench.ts).
+    let distance = 0;
+    const length = hash1.length;
+    for (let i = 0; i < length; i++) {
+        distance += hash1.charCodeAt(i) !== hash2.charCodeAt(i) ? 1 : 0;
+    }
+
+    return distance;
 }
 
 /**

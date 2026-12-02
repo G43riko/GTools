@@ -68,7 +68,7 @@ describe("createFilter", () => {
         expect(filter(items[2])).toBe(true);
     });
 
-    it.skip("ENUM operator fails when custom filter missing", () => {
+    it("ENUM operator fails when custom filter missing", () => {
         expect(() => createFilter("unknownFilter")).toThrow(
             "'unknownFilter' is not a custom filter",
         );
