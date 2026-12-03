@@ -1,5 +1,6 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
+import { FooterType, SortOrder } from "./table-maker-config.ts";
 
 /**
  * table-maker.test.ts
@@ -9,9 +10,7 @@ import { describe, it } from "@std/testing/bdd";
  * - FooterType and SortOrder are exported from './table-maker-config'
  * - If your filenames/paths differ, update the imports below.
  */
-
 import { TableMaker } from "./table-maker.ts";
-import { FooterType, SortOrder } from "./table-maker-config.ts";
 
 type Person = {
     name: string;

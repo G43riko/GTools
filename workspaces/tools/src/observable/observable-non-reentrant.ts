@@ -1,5 +1,5 @@
-import { Observable } from "./observable.ts";
 import type { Listener, Observer } from "./observable-types.ts";
+import { Observable } from "./observable.ts";
 
 /** Observable that ignores notifications sent while it is already notifying. */
 export class ObservableNonReentrant<T> extends Observable<T> {

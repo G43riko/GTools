@@ -1,6 +1,6 @@
 import type { SimpleVector2 } from "@g43/types";
-import type { GridBlockItemFilter } from "./grid-filters.ts";
 import type { Grid2Holder } from "./2d/grid2-holder.ts";
+import type { GridBlockItemFilter } from "./grid-filters.ts";
 
 /** Access to a grid cell and its neighbours. */
 export class Grid2BlockAccessor<T> {

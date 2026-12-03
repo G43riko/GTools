@@ -1,5 +1,5 @@
-import type { ReadonlySimpleVector2 } from "@g43/types";
 import { Grid2ArrayHolder, type Grid2Holder, Random } from "@g43/tools";
+import type { ReadonlySimpleVector2 } from "@g43/types";
 
 /**
  * Creates a grid of `gridSize` cells of size `jitterSize`; each cell gets a random point within the circle inscribed

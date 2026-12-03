@@ -1,6 +1,6 @@
+import { type Circle, DrawingObjectType, PositionAble } from "@g43/drawing";
 import type { Color } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
-import { type Circle, DrawingObjectType, PositionAble } from "@g43/drawing";
 import { SvgElementFactory } from "./svg-element-factory.ts";
 
 /**

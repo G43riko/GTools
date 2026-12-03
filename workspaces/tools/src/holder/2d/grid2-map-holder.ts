@@ -1,7 +1,7 @@
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import type { GridBlockItemFilter } from "../grid-filters.ts";
-import type { Grid2Block, Grid2Holder } from "./grid2-holder.ts";
 import { getGrid2Area, getGrid2AroundData, getGrid2RandomBlock } from "./grid2-holder-utils.ts";
+import type { Grid2Block, Grid2Holder } from "./grid2-holder.ts";
 
 /**
  * Dense, fixed-size 2D grid stored as an array of columns (`data[x][y]`).

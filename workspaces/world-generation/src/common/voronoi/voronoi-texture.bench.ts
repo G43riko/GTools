@@ -1,5 +1,5 @@
-import { VoronoiTexture } from "./voronoi-texture.ts";
 import { generateVoronoiDataOld } from "./voronoi-texture.baseline.ts";
+import { VoronoiTexture } from "./voronoi-texture.ts";
 
 /** Prevents the JIT from eliminating benchmarked code as dead. */
 export let sink = 0;

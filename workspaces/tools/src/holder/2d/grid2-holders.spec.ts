@@ -1,8 +1,8 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { Grid2ArrayHolder } from "./grid2-array-holder.ts";
-import type { Grid2Holder } from "./grid2-holder.ts";
 import { Grid2HashMapHolder } from "./grid2-hash-map-holder.ts";
+import type { Grid2Holder } from "./grid2-holder.ts";
 import { Grid2MapHolder } from "./grid2-map-holder.ts";
 import { Grid2ObjectHolder } from "./grid2-object-holder.ts";
 import { Grid2ObjectMapHolder } from "./grid2-object-map-holder.ts";

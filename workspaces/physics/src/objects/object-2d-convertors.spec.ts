@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { convertMinMaxToPosSize2D, convertPosSizeToMinMax2D } from "./object-2d-convertors.ts";
 import { convertMinMaxToPosSize3D, convertPosSizeToMinMax3D } from "./object-3d-convertors.ts";
 

@@ -1,5 +1,5 @@
-import { Color } from "@g43/tools";
 import { SvgElementProxy, SvgPolygonElementFactory } from "@g43/svg";
+import { Color } from "@g43/tools";
 import type { VoronoiDataHolder } from "../../common/voronoi/voronoi-data.ts";
 
 /** Renders a {@link VoronoiDataHolder} as SVG. */

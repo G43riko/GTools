@@ -1,21 +1,21 @@
-import { assert, assertEquals, assertThrows } from "@std/assert";
-import { describe, it } from "@std/testing/bdd";
 import { CanvasDrawer } from "@g43/canvas";
 import { SimpleVector } from "@g43/math";
 import { Color } from "@g43/tools";
-import { DelaunatorHolder } from "../common/delaunator-holder.ts";
+import { assert, assertEquals, assertThrows } from "@std/assert";
+import { describe, it } from "@std/testing/bdd";
 import { DelaunatorHolderRenderer } from "../common/delaunator-holder-renderer.ts";
-import { JitterGrid } from "../common/jitter-grid.ts";
+import { DelaunatorHolder } from "../common/delaunator-holder.ts";
 import { JitterCanvasRendererGrid } from "../common/jitter-grid-canvas-renderer.ts";
+import { JitterGrid } from "../common/jitter-grid.ts";
 import { AbstractStaticMapGenerator } from "../common/static-map-generator.ts";
-import { Voronoi } from "../common/voronoi/voronoi.ts";
 import { VoronoiTexture } from "../common/voronoi/voronoi-texture.ts";
+import { Voronoi } from "../common/voronoi/voronoi.ts";
 import { StaticWorldCanvasRenderer } from "../static-world-canvas-renderer.ts";
 import { StaticWorldGenerator } from "../static-world-generator.ts";
 import { StaticMapRenderer } from "./canvas/static-map-renderer.ts";
 import { VoronoiCanvasRenderer } from "./canvas/voronoi-canvas-renderer.ts";
-import { VoronoiDataCanvasRenderer } from "./canvas/voronoi-data-canvas-renderer.ts";
 import { VoronoiDataCanvasRendererOld } from "./canvas/voronoi-data-canvas-renderer.baseline.ts";
+import { VoronoiDataCanvasRenderer } from "./canvas/voronoi-data-canvas-renderer.ts";
 import { VoronoiSvgRenderer } from "./svg/voronoi-svg-renderer.ts";
 
 type Call = [name: string, ...args: unknown[]];

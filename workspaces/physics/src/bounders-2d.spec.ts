@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { fixPosSize, fixSphere, fixXYWH } from "./bounders-2d.ts";
 import { Circle } from "./objects/2d/circle.ts";
 

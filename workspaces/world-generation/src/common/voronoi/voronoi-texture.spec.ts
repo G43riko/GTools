@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { VoronoiTexture } from "./voronoi-texture.ts";
 import { generateVoronoiDataOld } from "./voronoi-texture.baseline.ts";
+import { VoronoiTexture } from "./voronoi-texture.ts";
 
 Deno.test("VoronoiTexture.generateVoronoiData matches the previous implementation", () => {
     for (const [width, height, numPoints, seed] of [[64, 32, 10, 1], [40, 40, 1, 7], [50, 30, 25, 3]]) {

@@ -1,7 +1,7 @@
 import { DrawingObjectType, type Polygon2d } from "@g43/drawing";
+import type { ReadonlySimpleVector2 } from "@g43/types";
 import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
 import { SvgPolylineElementFactory } from "./svg-polyline-element-factory.ts";
-import type { ReadonlySimpleVector2 } from "@g43/types";
 
 /** Builder of closed polygons (rendered as an SVG `<path>` ending with `Z`). */
 export class SvgPolygonElementFactory extends SvgPathElementFactory {

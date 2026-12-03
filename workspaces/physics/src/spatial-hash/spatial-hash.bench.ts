@@ -1,5 +1,5 @@
-import { type SpatialHashEntity, StaticSpatialHash } from "./spatial-hash.ts";
 import { StaticSpatialHashOld } from "./spatial-hash.baseline.ts";
+import { type SpatialHashEntity, StaticSpatialHash } from "./spatial-hash.ts";
 
 /** Prevents the JIT from eliminating benchmarked code as dead. */
 export let sink = 0;

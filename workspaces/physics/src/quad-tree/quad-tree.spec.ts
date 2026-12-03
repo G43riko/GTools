@@ -1,16 +1,9 @@
+import { SimpleVector } from "@g43/math";
+import type { MinMax2D, SimpleVector2 } from "@g43/types";
+import { assertEquals } from "@std/assert";
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import { SimpleVector } from "@g43/math";
-import { QuadBox, QuadTree } from "./quad-tree.ts";
-import { assertEquals } from "@std/assert";
-import {
-    QuadBoxWithRect,
-    type QuadTreeEntry,
-    QuadTreeWithPoint,
-    QuadTreeWithPointProvider,
-    QuadTreeWithRect,
-} from "./quad-tree.ts";
-import type { MinMax2D, SimpleVector2 } from "@g43/types";
+import { QuadBox, QuadBoxWithRect, QuadTree, type QuadTreeEntry, QuadTreeWithPoint, QuadTreeWithPointProvider, QuadTreeWithRect } from "./quad-tree.ts";
 
 describe("Quad tree", () => {
     it("Basic testing", () => {

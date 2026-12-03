@@ -1,7 +1,7 @@
-import type { Color } from "@g43/tools";
-import type { AbstractStaticMapGenerator } from "../../common/static-map-generator.ts";
-import type { ReadonlySimpleVector2 } from "@g43/types";
 import { SimpleVector } from "@g43/math";
+import type { Color } from "@g43/tools";
+import type { ReadonlySimpleVector2 } from "@g43/types";
+import type { AbstractStaticMapGenerator } from "../../common/static-map-generator.ts";
 
 /** Maps a tile value to its color; tiles without a color are not drawn. */
 export type ColorProvider<T> = (value: T) => Color | undefined;

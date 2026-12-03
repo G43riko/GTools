@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { ArcCurve } from "./arc-curve.ts";
 import { CubicBezierCurve2D } from "./cubic-bezier-curve-2d.ts";
 import { CubicBezierCurve3D } from "./cubic-bezier-curve-3d.ts";

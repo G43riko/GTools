@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { insertionSort, insertionSortRange } from "./insertion-sort.ts";
 import { mergeSort } from "./merge-sort.ts";
 import { quickSort } from "./quick-sort.ts";

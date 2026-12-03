@@ -1,6 +1,6 @@
+import type { CanvasDrawer } from "@g43/canvas";
 import type { Color } from "@g43/tools";
 import type { JitterGrid } from "./jitter-grid.ts";
-import type { CanvasDrawer } from "@g43/canvas";
 
 /** Debug renderer of a {@link JitterGrid}. */
 export class JitterCanvasRendererGrid {

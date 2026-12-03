@@ -1,6 +1,6 @@
-import { describe, it } from "@std/testing/bdd";
 import type { Grid2Holder } from "@g43/tools";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { JitterGrid, JitterGridGeneric } from "./jitter-grid.ts";
 import { MapLandGenerator } from "./map-land-generator-factory.ts";
 import { PointSelectorFactory } from "./point-selector-factory.ts";

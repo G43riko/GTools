@@ -1,20 +1,14 @@
-import { describe, it } from "@std/testing/bdd";
-import { expect } from "@std/expect";
-import {
-    type DrawerPolyline,
-    DrawingObjectType,
-    type Ellipse,
-    type LinearGradient,
-    type Polygon2d,
-} from "@g43/drawing";
+import { type DrawerPolyline, DrawingObjectType, type Ellipse, type LinearGradient, type Polygon2d, } from "@g43/drawing";
 import { Color } from "@g43/tools";
+import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
+import { SvgPieDiagram } from "../diagrams/svg-pie-diagram.ts";
 import { SvgArcElementFactory } from "./svg-arc-element-factory.ts";
 import { SvgGradientFactory } from "./svg-gradient-factory.ts";
 import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
 import { SvgPolygonElementFactory } from "./svg-polygon-element-factory.ts";
 import { SvgPolylineElementFactory } from "./svg-polyline-element-factory.ts";
 import { SvgTextElementFactory } from "./svg-text-element-factory.ts";
-import { SvgPieDiagram } from "../diagrams/svg-pie-diagram.ts";
 
 const attribute = (svg: string, name: string) => svg.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 

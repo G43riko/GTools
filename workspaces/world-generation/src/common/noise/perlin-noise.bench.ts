@@ -1,6 +1,6 @@
 import { makeNoise2D } from "./make-noise-2d.ts";
-import { PerlinNoise } from "./perlin-noise.ts";
 import { PerlinNoiseOld } from "./perlin-noise.baseline.ts";
+import { PerlinNoise } from "./perlin-noise.ts";
 
 /** Prevents the JIT from eliminating benchmarked code as dead. */
 export let sink = 0;

@@ -1,8 +1,8 @@
 import { Color } from "@g43/tools";
+import type { SimpleVector2 } from "@g43/types";
 import { SvgRectElementFactory } from "../factories/svg-rect-element-factory.ts";
 import { SvgElementProxy } from "../proxy/svg-element-proxy.ts";
 import { SvgDiagram } from "./svg-diagram.ts";
-import type { SimpleVector2 } from "@g43/types";
 
 /** Constant value or a function of the data item. */
 export type DiagramProvider<PropType, DataType> = PropType | ((data: DataType, index: number) => PropType);

@@ -1,10 +1,10 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import type { GraphCellId, GraphVertexId } from "./graph-holder.ts";
+import { describe, it } from "@std/testing/bdd";
+import Delaunator from "delaunator";
 import { DelaunatorHolder } from "./delaunator-holder.ts";
+import type { GraphCellId, GraphVertexId } from "./graph-holder.ts";
 import { JitterGrid } from "./jitter-grid.ts";
 import { Voronoi } from "./voronoi/voronoi.ts";
-import Delaunator from "delaunator";
 
 // a square with a point in the middle: 4 triangles around vertex 4
 const square = () => new DelaunatorHolder(new Delaunator([0, 0, 10, 0, 10, 10, 0, 10, 5, 5]));

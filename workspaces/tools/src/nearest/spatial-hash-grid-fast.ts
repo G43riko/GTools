@@ -1,5 +1,5 @@
-import type { Pair, ReadonlyMinMax2D, ReadonlySimpleVector2 } from "@g43/types";
 import { Vector2 } from "@g43/math";
+import type { Pair, ReadonlyMinMax2D, ReadonlySimpleVector2 } from "@g43/types";
 
 /** Entry of {@link SpatialHashGridFast}. */
 export interface SpatialHashGridFastClient {

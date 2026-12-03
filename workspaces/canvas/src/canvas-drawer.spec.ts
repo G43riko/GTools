@@ -1,6 +1,6 @@
+import { Color } from "@g43/tools";
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { Color } from "@g43/tools";
 import { CanvasDrawer } from "./canvas-drawer.ts";
 import { renderAdvancedPolygonAtPosition } from "./canvas-shape-utils.ts";
 import { DrawerUtils } from "./drawer-utils.ts";

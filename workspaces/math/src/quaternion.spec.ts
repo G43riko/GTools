@@ -1,7 +1,7 @@
 import { assertAlmostEquals, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { Quaternion } from "./quaternion.ts";
 import { Mat4 } from "./mat4.ts";
+import { Quaternion } from "./quaternion.ts";
 
 describe("Quaternion", () => {
     describe("fromEuler", () => {

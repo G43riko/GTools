@@ -1,13 +1,4 @@
-import type {
-    ReadonlySimpleVector2,
-    ReadonlySimpleVector3,
-    ReadonlySimpleVector4,
-    ReadonlySimpleVectorXZ,
-    SimpleVector2,
-    SimpleVector3,
-    SimpleVector4,
-    SimpleVectorXZ,
-} from "@g43/types";
+import type { ReadonlySimpleVector2, ReadonlySimpleVector3, ReadonlySimpleVector4, ReadonlySimpleVectorXZ, SimpleVector2, SimpleVector3, SimpleVector4, SimpleVectorXZ, } from "@g43/types";
 
 /** Factories and helpers for plain `{ x, y, z, w }` vector objects. */
 export class SimpleVector {

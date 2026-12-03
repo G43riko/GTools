@@ -1,17 +1,5 @@
-import type {
-    MinMax2D,
-    ReadonlyMinMax2D,
-    ReadonlyMinMaxFlat2D,
-    ReadonlyPosSize2D,
-    ReadonlySimpleVector2,
-} from "@g43/types";
-import {
-    circleRect2dCollision,
-    minMaxMinMax2dCollision,
-    pointCircle2dCollision,
-    pointRectMinMax2dCollision,
-    rectRect2dCollision,
-} from "./collisions-2d.ts";
+import type { MinMax2D, ReadonlyMinMax2D, ReadonlyMinMaxFlat2D, ReadonlyPosSize2D, ReadonlySimpleVector2, } from "@g43/types";
+import { circleRect2dCollision, minMaxMinMax2dCollision, pointCircle2dCollision, pointRectMinMax2dCollision, rectRect2dCollision, } from "./collisions-2d.ts";
 import type { Circle } from "./objects/2d/circle.ts";
 
 /**

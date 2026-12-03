@@ -1,11 +1,6 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import {
-    intersection2dCircleMinMax,
-    intersection2dLineLine,
-    intersection2dRectCenterRay,
-    intersectionCircleCircle,
-} from "./intersects-2d.ts";
+import { intersection2dCircleMinMax, intersection2dLineLine, intersection2dRectCenterRay, intersectionCircleCircle, } from "./intersects-2d.ts";
 
 describe("Intersections2d", () => {
     describe("line-line", () => {

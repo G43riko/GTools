@@ -1,6 +1,6 @@
-import { describe, it } from "@std/testing/bdd";
-import { expect } from "@std/expect";
 import type { ReadonlySimpleVector3 } from "@g43/types";
+import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { RayCaster } from "./raycaster.ts";
 import { VoxelRayCaster } from "./voxel-ray-caster.ts";
 import { VoxelRayData } from "./voxel-ray-data.ts";

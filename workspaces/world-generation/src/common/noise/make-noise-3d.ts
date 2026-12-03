@@ -1,6 +1,6 @@
 // @ts-nocheck skipped becasue of dirty code
-import { shuffleSeed } from "./noise-utils.ts";
 import * as constants_1 from "./noise-constants.ts";
+import { shuffleSeed } from "./noise-utils.ts";
 
 function contribution3D(multiplier: number, xsb: number, ysb: number, zsb: number) {
     return {

@@ -1,5 +1,5 @@
-import type { ReadonlyPair, ReadonlySimpleVector2 } from "@g43/types";
 import { SimpleVector, Vector2 } from "@g43/math";
+import type { ReadonlyPair, ReadonlySimpleVector2 } from "@g43/types";
 
 /** Raw Voronoi diagram data (cells and vertices). */
 export interface VoronoiData {

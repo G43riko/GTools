@@ -1,5 +1,5 @@
-import type { ReadonlySimpleVector2 } from "@g43/types";
 import { DrawingObjectType, type Ellipse, PositionAble, SizeAble } from "@g43/drawing";
+import type { ReadonlySimpleVector2 } from "@g43/types";
 import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
 
 /**

@@ -1,6 +1,6 @@
+import { Color } from "@g43/tools";
 import { assertAlmostEquals, assertEquals, assertNotStrictEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { Color } from "@g43/tools";
 import { AdvancedPolygon2d } from "./advanced-polygon-2d.ts";
 import { Polygon2dFactory } from "./polygon-2d-factory.ts";
 

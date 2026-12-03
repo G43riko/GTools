@@ -1,7 +1,7 @@
-import type { Color } from "@g43/tools";
 import { DrawingObjectType, type Gradient, type Text } from "@g43/drawing";
-import { SvgElementFactory } from "./svg-element-factory.ts";
+import type { Color } from "@g43/tools";
 import type { PartiallyRequired, ReadonlySimpleVector2 } from "@g43/types";
+import { SvgElementFactory } from "./svg-element-factory.ts";
 
 /**
  * Builder of SVG `<text>` elements.

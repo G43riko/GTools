@@ -1,5 +1,5 @@
-import type { ReadonlySimpleVector2 } from "@g43/types";
 import { getValueFromProvider, type ValueProvider } from "@g43/core";
+import type { ReadonlySimpleVector2 } from "@g43/types";
 import type { GridBlockItemFilter } from "../grid-filters.ts";
 import type { Grid2Block, Grid2Holder } from "./grid2-holder.ts";
 

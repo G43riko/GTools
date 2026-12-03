@@ -1,11 +1,6 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import {
-    SpatialHashBucket,
-    type SpatialHashEntity,
-    StaticSpatialHash,
-    StaticSpatialHashWithSmallObjects,
-} from "./spatial-hash.ts";
+import { describe, it } from "@std/testing/bdd";
+import { SpatialHashBucket, type SpatialHashEntity, StaticSpatialHash, StaticSpatialHashWithSmallObjects, } from "./spatial-hash.ts";
 
 const overlaps = (a: SpatialHashEntity, b: SpatialHashEntity) => Math.hypot(a.x - b.x, a.y - b.y) <= a.r + b.r;
 

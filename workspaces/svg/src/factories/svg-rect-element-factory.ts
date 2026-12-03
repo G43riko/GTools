@@ -1,7 +1,7 @@
-import type { Color } from "@g43/tools";
 import { DrawingObjectType, type Gradient, PositionAble, type Rectangle, SizeAble } from "@g43/drawing";
-import { SvgElementFactory } from "./svg-element-factory.ts";
+import type { Color } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
+import { SvgElementFactory } from "./svg-element-factory.ts";
 
 /** Builds `<rect>` elements. */
 export class SvgRectElementFactory extends SvgElementFactory {

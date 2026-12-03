@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
+import type { BiomeGenerator } from "./biome-generators/biome-generator.ts";
 import { generateBiomeMapFor } from "./biome-generators/biome-generator.ts";
 import { ChunkRandomBiomeGenerator } from "./biome-generators/chunk-random-biome-generator.ts";
 import { ConstantBiomeGenerator } from "./biome-generators/constant-biome-generator.ts";
@@ -8,7 +9,6 @@ import { BiomeMinMaxTerrainHeightGenerator } from "./height-generators/biome-min
 import { ConstantTerrainHeightGenerator } from "./height-generators/constant-terrain-height-generator.ts";
 import { PerlinTerrainHeightGenerator } from "./height-generators/perlin-terrain-height-generator.ts";
 import { RandomTerrainHeightGenerator } from "./height-generators/random-terrain-height-generator.ts";
-import type { BiomeGenerator } from "./biome-generators/biome-generator.ts";
 
 describe("biome generators", () => {
     it("ConstantBiomeGenerator", () => {

@@ -1,7 +1,7 @@
 import { Color } from "@g43/tools";
 import type { ReadonlyPair, ReadonlySimpleVector2, RoundData, TextOptionsInterface } from "@g43/types";
-import type { Drawer } from "./drawer.ts";
 import { type ColorType, DrawerUtils, type SizeType } from "./drawer-utils.ts";
+import type { Drawer } from "./drawer.ts";
 import { StaticCanvasDrawer } from "./static-canvas-drawer.ts";
 
 type TextAlignOptions = Pick<TextOptionsInterface, "horizontalAlign" | "verticalAlign">;

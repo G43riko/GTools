@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { Mat4 } from "./mat4.ts";
 import { Vector3 } from "./vector3.ts";
 

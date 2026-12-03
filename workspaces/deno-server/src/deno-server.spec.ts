@@ -1,13 +1,7 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { createRequestHandler, createServer } from "./g43-server.ts";
-import {
-    createErrorResponse,
-    createRedirectResponse,
-    createSuccessResponse,
-    createUnathorizedResponse,
-    createUnauthorizedResponse,
-} from "./response-utils.ts";
+import { createErrorResponse, createRedirectResponse, createSuccessResponse, createUnathorizedResponse, createUnauthorizedResponse, } from "./response-utils.ts";
 
 describe("response-utils", () => {
     it("redirect", async () => {

@@ -1,5 +1,5 @@
-import type { ReadonlySimpleVector3 } from "@g43/types";
 import { SimpleVector } from "@g43/math";
+import type { ReadonlySimpleVector3 } from "@g43/types";
 import { Curve3D } from "./curve-3d.ts";
 import { QuadraticBezier } from "./interpolations.ts";
 

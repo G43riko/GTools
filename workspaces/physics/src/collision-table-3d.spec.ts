@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { CollisionTable3d } from "./collision-table-3d.ts";
 import { IntersectionTable3d } from "./intersection-table-3d.ts";
 import { Box } from "./objects/3d/box.ts";

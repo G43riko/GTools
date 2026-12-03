@@ -1,7 +1,7 @@
 import { Random } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
-import type { VoronoiTextureData } from "./voronoi-texture-data.ts";
 import { randomInt } from "@g43/utils";
+import type { VoronoiTextureData } from "./voronoi-texture-data.ts";
 
 /**
  * Places `numPoints` Voronoi centers inside a `width × height` texture.

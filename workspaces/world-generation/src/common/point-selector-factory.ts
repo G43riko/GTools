@@ -1,6 +1,6 @@
+import { SimpleVector } from "@g43/math";
 import { Random } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
-import { SimpleVector } from "@g43/math";
 import { JitterGrid } from "./jitter-grid.ts";
 
 /**

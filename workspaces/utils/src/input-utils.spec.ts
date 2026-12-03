@@ -1,7 +1,6 @@
-import { describe, it } from "@std/testing/bdd";
-import { expect } from "@std/expect";
-
 import { Button, Keys, PointerType } from "@g43/enums";
+import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import {
     compareEventButton,
     compareEventKey,

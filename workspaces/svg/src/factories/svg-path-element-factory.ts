@@ -1,5 +1,5 @@
-import type { Color } from "@g43/tools";
 import { DrawingObjectType, type Gradient } from "@g43/drawing";
+import type { Color } from "@g43/tools";
 import { SvgElementFactory } from "./svg-element-factory.ts";
 
 /** Builder of SVG `<path>` elements (fill, stroke and path length; subclasses set the path data). */

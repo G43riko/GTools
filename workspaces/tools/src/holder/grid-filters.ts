@@ -1,5 +1,5 @@
-import type { Grid2BlockAccessor } from "./grid2-block-accessor.ts";
 import type { Grid2Block } from "./2d/grid2-holder.ts";
+import type { Grid2BlockAccessor } from "./grid2-block-accessor.ts";
 
 /** Predicate on a grid value. */
 export type GridBlockItemFilter<T> = (item: T) => boolean;

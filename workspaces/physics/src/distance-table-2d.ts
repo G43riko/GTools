@@ -1,10 +1,5 @@
 import type { ReadonlySimpleVector2 } from "@g43/types";
-import {
-    distance2dCircleCircle,
-    distance2dPointCircle,
-    distance2dPointPoint,
-    distance2dPointPointSqr,
-} from "./distances-2d.ts";
+import { distance2dCircleCircle, distance2dPointCircle, distance2dPointPoint, distance2dPointPointSqr, } from "./distances-2d.ts";
 import type { Circle } from "./objects/2d/circle.ts";
 import type { Line2D } from "./objects/2d/line-2d.ts";
 

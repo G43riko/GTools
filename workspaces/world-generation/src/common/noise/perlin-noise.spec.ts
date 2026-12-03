@@ -2,8 +2,8 @@ import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { makeNoise2D } from "./make-noise-2d.ts";
 import { makeNoise3D } from "./make-noise-3d.ts";
-import { PerlinNoise } from "./perlin-noise.ts";
 import { PerlinNoiseOld } from "./perlin-noise.baseline.ts";
+import { PerlinNoise } from "./perlin-noise.ts";
 
 describe("PerlinNoise", () => {
     const noise2 = makeNoise2D(11);

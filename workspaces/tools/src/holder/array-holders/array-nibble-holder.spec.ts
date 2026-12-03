@@ -1,5 +1,5 @@
-import { beforeEach, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { beforeEach, describe, it } from "@std/testing/bdd";
 import { ArrayNibbleHolder, type NibbleType } from "./array-nibble-holder.ts";
 
 describe("ArrayNibbleHolder", () => {

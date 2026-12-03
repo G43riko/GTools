@@ -1,17 +1,11 @@
 import { assertEquals } from "@std/assert";
 import { expect } from "@std/expect";
-import {
-    fuzzySearch,
-    fuzzySearchCaseSensitive,
-    hamming,
-    occurrences,
-    removeAccentedCharacters,
-    truncate,
-} from "./index.ts";
 import { describe, it } from "node:test";
 import { MockData } from "../mocks/mock-data.ts";
+import { fuzzySearch, fuzzySearchCaseSensitive, hamming, occurrences, removeAccentedCharacters, truncate, } from "./index.ts";
 import { jaroWinkler } from "./jaro-winkler.ts";
 import { levenshtein } from "./levenshtein.ts";
+
 describe("StringUtils", () => {
     it("occurrences", () => {
         assertEquals(occurrences("I am the most expensive and the best IDE on the world", "the"), 3);

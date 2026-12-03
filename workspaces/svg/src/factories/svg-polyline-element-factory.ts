@@ -1,7 +1,8 @@
-import type { Color } from "@g43/tools";
 import { type DrawerPolyline, DrawingObjectType } from "@g43/drawing";
-import { SvgElementFactory } from "./svg-element-factory.ts";
+import type { Color } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
+import { SvgElementFactory } from "./svg-element-factory.ts";
+
 /** Builder of open polylines (rendered as an unfilled SVG `<path>`). */
 export class SvgPolylineElementFactory extends SvgElementFactory {
     /** Discriminator of the object type. */

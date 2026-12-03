@@ -1,5 +1,6 @@
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import { IteratorUtils } from "@g43/utils";
+
 /** Provides a tile for every map position. */
 export interface StaticMapGenerator<T> {
     /** Returns the tile at the position. */

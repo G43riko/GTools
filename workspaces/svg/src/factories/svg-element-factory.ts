@@ -1,6 +1,6 @@
+import { type DrawingObject, type DrawingObjectType, Gradient } from "@g43/drawing";
 import { Color } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
-import { type DrawingObject, type DrawingObjectType, Gradient } from "@g43/drawing";
 import { SvgElementProxy, type SvgElementProxyAttribute } from "../proxy/svg-element-proxy.ts";
 import { SvgGradientFactory } from "./svg-gradient-factory.ts";
 

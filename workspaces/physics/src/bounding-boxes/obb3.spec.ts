@@ -1,5 +1,5 @@
-import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import type { MinMax3D, ReadonlySimpleVector3 } from "@g43/types";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { Obb3, type Obb3Axes } from "./obb3.ts";
 
 function rotationAxes(angleZ: number, angleY: number): Obb3Axes {

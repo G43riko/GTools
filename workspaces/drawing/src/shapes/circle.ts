@@ -1,7 +1,7 @@
+import type { DrawingObject } from "../drawing-object.ts";
 import type { FillAble } from "../interfaces/fillable.ts";
 import type { PositionAble } from "../interfaces/positionable.ts";
 import type { StrokeAble } from "../interfaces/strokeable.ts";
-import type { DrawingObject } from "../drawing-object.ts";
 
 /** Circle given by its center position and radius. */
 export interface Circle extends DrawingObject, PositionAble, FillAble, StrokeAble {

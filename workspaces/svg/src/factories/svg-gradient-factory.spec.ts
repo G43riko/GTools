@@ -1,7 +1,7 @@
-import { assert, assertEquals, assertThrows } from "@std/assert";
-import { describe, it } from "@std/testing/bdd";
 import type { Gradient, LinearGradient, RadialGradient } from "@g43/drawing";
 import { Color } from "@g43/tools";
+import { assert, assertEquals, assertThrows } from "@std/assert";
+import { describe, it } from "@std/testing/bdd";
 import { SvgGradientFactory } from "./svg-gradient-factory.ts";
 
 describe("SvgGradientFactory", () => {

@@ -1,5 +1,5 @@
-import type { Color } from "@g43/tools";
 import { type Gradient, LinearGradient, RadialGradient } from "@g43/drawing";
+import type { Color } from "@g43/tools";
 
 let idCounter = 0;
 

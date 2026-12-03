@@ -1,6 +1,6 @@
-import { describe, it } from "@std/testing/bdd";
-import { expect } from "@std/expect";
 import { SimpleVector } from "@g43/math";
+import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { Ellipsoid } from "./ellipsoid.ts";
 import { Sphere } from "./sphere.ts";
 

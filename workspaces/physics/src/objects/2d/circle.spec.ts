@@ -1,5 +1,5 @@
-import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
+import { describe, it } from "@std/testing/bdd";
 import { Sphere } from "../3d/sphere.ts";
 import { Circle } from "./circle.ts";
 import { Ray2D, RayCast2D, RaycastResult, RayMode } from "./ray-2d.ts";

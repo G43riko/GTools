@@ -1,16 +1,6 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
-import {
-    canvasToImage,
-    getAverageColorFromImage,
-    imageAsPromise,
-    imageToCanvas,
-    imageToContext,
-    loadImage,
-    loadImageAnd,
-    pixelizeImage,
-    serializeImage,
-} from "./image-utils.ts";
+import { canvasToImage, getAverageColorFromImage, imageAsPromise, imageToCanvas, imageToContext, loadImage, loadImageAnd, pixelizeImage, serializeImage, } from "./image-utils.ts";
 
 type Call = [name: string, ...args: unknown[]];
 

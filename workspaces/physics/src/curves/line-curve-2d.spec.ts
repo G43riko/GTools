@@ -1,6 +1,6 @@
+import { SimpleVector } from "@g43/math";
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import { SimpleVector } from "@g43/math";
 import { LineCurve2d } from "./line-curve-2d.ts";
 
 describe("LineCurve2D", () => {

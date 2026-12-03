@@ -1,7 +1,7 @@
-import { assert, assertEquals, assertThrows } from "@std/assert";
-import { describe, it } from "@std/testing/bdd";
 import { type Circle, type DrawingObject, DrawingObjectType, type Rectangle } from "@g43/drawing";
 import { Color } from "@g43/tools";
+import { assert, assertEquals, assertThrows } from "@std/assert";
+import { describe, it } from "@std/testing/bdd";
 import { SvgCircleElementFactory } from "./factories/svg-circle-element-factory.ts";
 import { PaintSvgDrawer } from "./svg-drawer.ts";
 import { SvgHolder } from "./svg-holder.ts";

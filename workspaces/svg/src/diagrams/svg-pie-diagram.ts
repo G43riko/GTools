@@ -1,9 +1,9 @@
 import { Color } from "@g43/tools";
+
+import type { SimpleVector2 } from "@g43/types";
 import { SvgArcElementFactory } from "../factories/svg-arc-element-factory.ts";
 import { SvgElementProxy } from "../proxy/svg-element-proxy.ts";
 import { SvgDiagram } from "./svg-diagram.ts";
-
-import type { SimpleVector2 } from "@g43/types";
 
 /**
  * Pie (or donut, with an inner radius) chart rendered into an SVG `<g>` element.

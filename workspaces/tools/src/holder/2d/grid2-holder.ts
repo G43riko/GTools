@@ -1,5 +1,5 @@
-import type { ReadonlySimpleVector2, SimpleVector2 } from "@g43/types";
 import type { ValueProvider } from "@g43/core";
+import type { ReadonlySimpleVector2, SimpleVector2 } from "@g43/types";
 import type { GridBlockItemFilter } from "../grid-filters.ts";
 
 /** A grid cell value together with its coordinates. */

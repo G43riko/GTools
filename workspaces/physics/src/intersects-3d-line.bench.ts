@@ -1,5 +1,5 @@
-import { cylinderLine, intersection3dLineMinMax } from "./intersects-3d.ts";
 import { cylinderLineOld, intersection3dLineMinMaxOld } from "./intersects-3d.baseline.ts";
+import { cylinderLine, intersection3dLineMinMax } from "./intersects-3d.ts";
 
 /** Prevents the JIT from eliminating benchmarked code as dead. */
 export let sink = 0;

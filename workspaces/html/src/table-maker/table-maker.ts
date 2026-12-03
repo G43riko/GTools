@@ -1,6 +1,5 @@
-import { type ColumnConfig, FooterType, SortOrder, type TableConfig } from "./table-maker-config.ts";
-
 import { escapeHtml } from "../escape-html.ts";
+import { type ColumnConfig, FooterType, SortOrder, type TableConfig } from "./table-maker-config.ts";
 
 /** Class of every table rendered by {@link TableMaker} (without tailwind). */
 export const TABLE_CLASS = "g43-table";
