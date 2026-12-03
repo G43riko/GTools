@@ -6,11 +6,16 @@ import type { Curve2D } from "./curve-2d.ts";
  */
 export class CurveDrawer {
     private readonly context: CanvasRenderingContext2D;
+    /** Point color. */
     public pointColor = "blue";
+    /** Line color. */
     public lineColor = "green";
+    /** Line width. */
     public lineWidth = 2;
+    /** Point size. */
     public pointSize = 5;
 
+    /** Creates a new `CurveDrawer`. */
     public constructor(
         context: CanvasRenderingContext2D,
     ) {
@@ -60,6 +65,7 @@ export class CurveDrawer {
         this.renderPoints(curve, context);
     }
 
+    /** Renders direct point. */
     private renderDirectPoint(
         context: CanvasRenderingContext2D,
         point: ReadonlySimpleVector2 | undefined,

@@ -117,6 +117,7 @@ export class Grid2ObjectHolder<T> implements Grid2Holder<T> {
         return getGrid2RandomBlock(this, filter);
     }
 
+    /** Returns the or create row. */
     private getOrCreateRow(x: number): { [y: number]: T } {
         let row = this.data[x];
         if (row === undefined) {
@@ -127,6 +128,7 @@ export class Grid2ObjectHolder<T> implements Grid2Holder<T> {
         return row;
     }
 
+    /** Sets the or remove. */
     private setOrRemove(x: number, y: number, value: T | undefined): void {
         if (value === undefined) {
             this.remove(x, y);

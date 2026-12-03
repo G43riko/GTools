@@ -21,6 +21,7 @@ export class LineCurve2d extends Curve2D {
     /** Cumulative lengths: `cumulative[i]` is the distance from the first point to `points[i]`. */
     private cumulative?: Float64Array;
 
+    /** Returns the cumulative. */
     private getCumulative(): Float64Array {
         if (this.cumulative) {
             return this.cumulative;

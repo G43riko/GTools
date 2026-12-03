@@ -74,6 +74,8 @@ export function intersection3dPlane3dPlane(
 }
 
 /**
+ * Intersection points of a line and a sphere.
+ *
  * @see  https://stackoverflow.com/questions/41727704/function-to-find-point-of-intersection-between-a-ray-and-a-sphere-javascript
  */
 export function intersection3dLineSphere(
@@ -419,6 +421,7 @@ export function intersection3dPlaneLineIntersectionAdvanced(
     return unitLineDirection.mulNum(t).add(linePoint);
 }
 
+/** Intersection of a plane and a line. */
 export function intersection3dPlaneLine(
     planePointX: number,
     planePointY: number,

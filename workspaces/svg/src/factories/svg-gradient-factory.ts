@@ -28,12 +28,14 @@ export class SvgGradientFactory {
         throw new Error("Unsupported gradient: expected a linear or radial gradient");
     }
 
+    /** Creates stops. */
     private static createStops(gradient: Gradient): string {
         return gradient.steps.map((step) =>
             `<stop offset="${step.value}" stop-color="${SvgGradientFactory.getColor(step.color)}" />`
         ).join("");
     }
 
+    /** Creates radial gradient. */
     private static createRadialGradient(gradient: RadialGradient, id: string): string {
         const { startCenter, startRadius, endCenter, endRadius } = gradient;
 
@@ -42,6 +44,7 @@ export class SvgGradientFactory {
         }</radialGradient>`;
     }
 
+    /** Returns the color. */
     private static getColor(color: string | Color): string {
         if (typeof color === "string") {
             return color;
@@ -50,6 +53,7 @@ export class SvgGradientFactory {
         return color.hex;
     }
 
+    /** Creates linear gradient. */
     private static createLinearGradient(gradient: LinearGradient, id: string): string {
         const startX = gradient.startPoint.x ?? 0;
         const startY = gradient.startPoint.y ?? 0;

@@ -27,6 +27,8 @@ function isCanvasGradient(value: unknown): value is CanvasGradient {
  */
 export class CanvasDrawer implements Drawer {
     /**
+     * Creates a drawer for the 2D context of a canvas, optionally resizing the canvas first.
+     *
      * @param canvas - Canvas to draw on.
      * @param size - Optional new canvas size.
      * @returns Drawer of the canvas.
@@ -46,6 +48,7 @@ export class CanvasDrawer implements Drawer {
     }
     /** Creates a new detached canvas (requires a DOM). */
     public static createFromSize(size: number): CanvasDrawer;
+    /** Creates a new detached canvas (requires a DOM). */
     public static createFromSize(x: number, y: number): CanvasDrawer;
     public static createFromSize(x: number, y = x): CanvasDrawer {
         const canvas = document.createElement("canvas");
@@ -75,7 +78,11 @@ export class CanvasDrawer implements Drawer {
     /** Wrapped context. */
     public readonly context: CanvasRenderingContext2D;
 
-    /** @param context - Context to draw on. */
+    /**
+     * Creates a new {@link CanvasDrawer}.
+     *
+     * @param context - Context to draw on.
+     */
     public constructor(
         context: CanvasRenderingContext2D,
     ) {
@@ -419,6 +426,7 @@ export class CanvasDrawer implements Drawer {
         this.fillRotatedText(text, x, y, -DrawerUtils.PI05, maxWidth);
     }
 
+    /** Fills rotated text. */
     private fillRotatedText(text: string, x: number, y: number, angle?: number, maxWidth?: number): void {
         StaticCanvasDrawer.fillRotatedText(this.context, text, x, y, angle, maxWidth);
     }
@@ -810,6 +818,7 @@ export class CanvasDrawer implements Drawer {
         StaticCanvasDrawer.drawLine(this.context, x1, y1, x2, y2, width, color);
     }
 
+    /** Makes grid. */
     private makeGrid(blocks: ReadonlySimpleVector2, blockSize: SizeType, offset?: ReadonlySimpleVector2): void {
         const [blockWidth, blockHeight] = DrawerUtils.extractSize(blockSize);
         const mapSize = {
@@ -950,7 +959,11 @@ export class CanvasDrawer implements Drawer {
         StaticCanvasDrawer.clear(this.context, resetTransform, color);
     }
 
-    /** @returns Data URL of the canvas content. */
+    /**
+     * Returns data URL of the canvas content.
+     *
+     * @returns Data URL of the canvas content.
+     */
     public toUrl(format = "image/png"): string {
         return this.context.canvas.toDataURL(format);
     }

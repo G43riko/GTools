@@ -17,13 +17,7 @@ export type VoronoiCenterGenerator = (
  * Generates seamlessly tileable Voronoi textures.
  */
 export class VoronoiTexture {
-    /**
-     * @param width
-     * @param height
-     * @param numPoints
-     * @param seed
-     * @returns
-     */
+    /** Uniformly distributed seeded points inside `width × height`. */
     private static generatePoints(
         width: number,
         height: number,
@@ -144,6 +138,7 @@ export class VoronoiTexture {
         return { maxDist, points, numPoints, centers, size: { x: width, y: height } };
     }
 
+    /** Creates index data from voronoi data. */
     public static createIndexDataFromVoronoiData(
         data: VoronoiTextureData,
     ): number[][] {
@@ -160,6 +155,7 @@ export class VoronoiTexture {
         return result;
     }
 
+    /** Returns the cell vertices. */
     public static getCellVertices(
         data: VoronoiTextureData,
         vertices: [center: ReadonlySimpleVector2, indices: number[]][],
@@ -191,6 +187,7 @@ export class VoronoiTexture {
         return result;
     }
 
+    /** Finds cell vertices (pixels where 3 or more cells meet) in a cell index map. */
     public static determineVerticesFromIndexData(
         data: number[][],
     ): [center: ReadonlySimpleVector2, indices: number[]][] {

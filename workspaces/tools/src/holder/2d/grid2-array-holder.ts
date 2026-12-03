@@ -42,6 +42,8 @@ export class Grid2ArrayHolder<T> implements Grid2Holder<T> {
     public readonly data: readonly T[];
 
     /**
+     * Creates a new {@link Grid2ArrayHolder}.
+     *
      * @param size - Width and height of the grid.
      * @param _data - Row-major data of length `size.x * size.y` (used directly, not copied).
      */
@@ -171,10 +173,12 @@ export class Grid2ArrayHolder<T> implements Grid2Holder<T> {
         this._data[this.getIndex(x, y)] = undefined as unknown as T;
     }
 
+    /** Returns the index. */
     private getIndex(x: number, y: number): number {
         return getMapIndex(x, y, this.size.x);
     }
 
+    /** Returns the coordinates. */
     private getCoordinates(index: number): ReadonlySimpleVector2 {
         return getCoordinates(index, this.size.x);
     }
@@ -386,12 +390,15 @@ export class Grid2ArrayHolder<T> implements Grid2Holder<T> {
         return this.getAreaInternally(position, size, "block");
     }
 
+    /** Returns the area internally. */
     private getAreaInternally(
         position: ReadonlySimpleVector2,
         size: ReadonlySimpleVector2,
         select: "indices",
     ): number[];
+    /** Returns the area internally. */
     private getAreaInternally(position: ReadonlySimpleVector2, size: ReadonlySimpleVector2, select: "data"): T[];
+    /** Returns the area internally. */
     private getAreaInternally(
         position: ReadonlySimpleVector2,
         size: ReadonlySimpleVector2,

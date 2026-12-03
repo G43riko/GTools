@@ -8,9 +8,13 @@ import { SvgElementProxy } from "./proxy/svg-element-proxy.ts";
 
 /** Factory creators passed to {@link SvgHolder.add}. */
 export interface SvgHolderFactories {
+    /** Rect. */
     readonly rect: () => SvgRectElementFactory;
+    /** Circle. */
     readonly circle: () => SvgCircleElementFactory;
+    /** Path. */
     readonly path: () => SvgPathElementFactory;
+    /** Arc. */
     readonly arc: () => SvgArcElementFactory;
 }
 
@@ -40,6 +44,8 @@ const svgHolderAddParameter: SvgHolderFactories = Object.freeze(
  */
 export class SvgHolder {
     /**
+     * Creates a holder of a new empty `<svg>` element.
+     *
      * @param size - Optional `width` and `height` attributes.
      * @returns New holder of an empty `<svg>`.
      */
@@ -55,12 +61,20 @@ export class SvgHolder {
     /** Root element. */
     public readonly svg: SvgElementProxy;
 
-    /** @param svg - Root `<svg>` element. */
+    /**
+     * Creates a new {@link SvgHolder}.
+     *
+     * @param svg - Root `<svg>` element.
+     */
     public constructor(svg: SvgElementProxy) {
         this.svg = svg;
     }
 
-    /** @returns The SVG markup. */
+    /**
+     * Returns the SVG markup.
+     *
+     * @returns The SVG markup.
+     */
     public toString(): string {
         return this.svg.outerHTML;
     }

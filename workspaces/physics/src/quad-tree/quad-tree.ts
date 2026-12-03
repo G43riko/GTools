@@ -22,6 +22,8 @@ export class QuadBox {
     public readonly high: ReadonlySimpleVector2;
 
     /**
+     * Creates a new {@link QuadBox}.
+     *
      * @param low - Minimal corner.
      * @param high - Maximal corner.
      */
@@ -91,6 +93,8 @@ export abstract class AbstractPointQuadTree<Entry, Self extends AbstractPointQua
     protected readonly max: number;
 
     /**
+     * Creates a new {@link AbstractPointQuadTree}.
+     *
      * @param box - Area covered by the tree.
      * @param max - Maximal number of points in one leaf.
      */
@@ -162,6 +166,7 @@ export abstract class AbstractPointQuadTree<Entry, Self extends AbstractPointQua
         return this.insertIntoChildren(entry, point);
     }
 
+    /** Inserts into children. */
     private insertIntoChildren(entry: Entry, point: ReadonlySimpleVector2): Self | undefined {
         const children = this.children as [Self, Self, Self, Self];
         for (let i = 0; i < 4; i++) {
@@ -174,6 +179,7 @@ export abstract class AbstractPointQuadTree<Entry, Self extends AbstractPointQua
         return undefined;
     }
 
+    /** Splits the node into 4 children and moves its items into them. */
     private subdivide(): void {
         const boxes = this.box.split();
         this.children = [
@@ -307,6 +313,8 @@ export abstract class AbstractPointQuadTree<Entry, Self extends AbstractPointQua
  */
 export class QuadTreeWithPoint<T extends ReadonlySimpleVector2> extends AbstractPointQuadTree<T, QuadTreeWithPoint<T>> {
     /**
+     * Creates a new {@link QuadTreeWithPoint}.
+     *
      * @param box - Area covered by the tree.
      * @param max - Maximal number of points in one leaf.
      */
@@ -314,10 +322,12 @@ export class QuadTreeWithPoint<T extends ReadonlySimpleVector2> extends Abstract
         super(box, max);
     }
 
+    /** Returns a point. */
     protected getPoint(entry: T): ReadonlySimpleVector2 {
         return entry;
     }
 
+    /** Creates a child node. */
     protected createChild(box: QuadBox): QuadTreeWithPoint<T> {
         return new QuadTreeWithPoint<T>(box, this.max);
     }
@@ -362,6 +372,8 @@ export interface QuadTreeEntry<T> {
  */
 export class QuadTree<T> extends AbstractPointQuadTree<QuadTreeEntry<T>, QuadTree<T>> {
     /**
+     * Creates a new {@link QuadTree}.
+     *
      * @param box - Area covered by the tree.
      * @param max - Maximal number of points in one leaf.
      */
@@ -369,10 +381,12 @@ export class QuadTree<T> extends AbstractPointQuadTree<QuadTreeEntry<T>, QuadTre
         super(box, max);
     }
 
+    /** Returns a point. */
     protected getPoint(entry: QuadTreeEntry<T>): ReadonlySimpleVector2 {
         return entry.point;
     }
 
+    /** Creates a child node. */
     protected createChild(box: QuadBox): QuadTree<T> {
         return new QuadTree<T>(box, this.max);
     }
@@ -416,6 +430,8 @@ export class QuadTreeWithPointProvider<T> extends AbstractPointQuadTree<T, QuadT
     public pointProvider: (item: T) => ReadonlySimpleVector2;
 
     /**
+     * Creates a new {@link QuadTreeWithPointProvider}.
+     *
      * @param box - Area covered by the tree.
      * @param pointProvider - Returns the position of an item.
      * @param max - Maximal number of points in one leaf.
@@ -425,10 +441,12 @@ export class QuadTreeWithPointProvider<T> extends AbstractPointQuadTree<T, QuadT
         this.pointProvider = pointProvider;
     }
 
+    /** Returns a point. */
     protected getPoint(entry: T): ReadonlySimpleVector2 {
         return this.pointProvider(entry);
     }
 
+    /** Creates a child node. */
     protected createChild(box: QuadBox): QuadTreeWithPointProvider<T> {
         return new QuadTreeWithPointProvider<T>(box, this.pointProvider, this.max);
     }
@@ -459,6 +477,8 @@ export class QuadBoxWithRect extends QuadBox {
     public readonly center: ReadonlySimpleVector2;
 
     /**
+     * Creates a new {@link QuadBoxWithRect}.
+     *
      * @param low - Minimal corner.
      * @param high - Maximal corner.
      */
@@ -558,6 +578,8 @@ export class QuadTreeWithRect<T extends MinMax2D> {
     private readonly root: QuadTreeWithRect<T>;
 
     /**
+     * Creates a new {@link QuadTreeWithRect}.
+     *
      * @param box - Area covered by the tree.
      * @param maxDepth - Maximal depth of the tree.
      * @param parent - Parent node (internal).
@@ -710,6 +732,7 @@ export class QuadTreeWithRect<T extends MinMax2D> {
         return true;
     }
 
+    /** Returns the children. */
     private getChildren(quarter: QuadQuarter): QuadTreeWithRect<T> {
         if (!this.children) {
             const boxes = this.box.split();
@@ -724,6 +747,7 @@ export class QuadTreeWithRect<T extends MinMax2D> {
         return this.children[QUARTER_INDEX[quarter]];
     }
 
+    /** Adds internally. */
     private addInternally(box: T): QuadTreeWithRect<T> {
         if (!this.box.overlapsMinMax(box)) {
             throw new Error("Box outside of range");

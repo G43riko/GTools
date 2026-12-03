@@ -3,8 +3,11 @@ import { Color, GMap } from "@g43/tools";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import type { DelaunatorHolder } from "./delaunator-holder.ts";
 
+/** Branded index of a graph vertex. */
 export type GraphVertexId = number & { readonly __graphVertexId: unique symbol };
+/** Branded index of a graph (half-)edge. */
 export type GraphEdgeId = number & { readonly __graphEdgeId: unique symbol };
+/** Branded index of a graph cell. */
 export type GraphCellId = number & { readonly __graphCellId: unique symbol };
 
 /**
@@ -156,6 +159,7 @@ export class GraphHolder {
         ] as [cellA: GraphCellId, cellB: GraphCellId]);
     }
 
+    /** Creates an instance from delaunator holder old. */
     public static fromDelaunatorHolderOld(holder: DelaunatorHolder): GraphHolder {
         const edges: [from: GraphVertexId, to: GraphVertexId][] = [];
         const cellBorders: GraphEdgeId[][] = [];
@@ -217,6 +221,7 @@ export class GraphHolder {
         // return new GraphHolder(holder.vertices, edges, cellBorders);
     }
 
+    /** Renders the content. */
     public render(drawer: CanvasDrawer): void {
         this.cellBorders.forEach((edges, cellIndex) => {
             drawer.fillPath(
@@ -231,6 +236,8 @@ export class GraphHolder {
     }
 
     /**
+     * Creates a graph from vertices, `[from, to]` edges and per-cell edge indices.
+     *
      * @param vertices
      * @param edges - [from, to] from, to are indices of vertices
      * @param cells - array of indices of edges for each cell

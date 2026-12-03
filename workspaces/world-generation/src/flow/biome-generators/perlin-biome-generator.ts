@@ -4,6 +4,7 @@ import type { BiomeGenerator } from "./biome-generator.ts";
 
 /** Biome band of {@link PerlinBiomeGenerator}. */
 export interface PerlinBiomeLevel<BIOME> {
+    /** Biome used for this noise level. */
     readonly biome: BIOME;
     /** Upper noise value (in `-1..1`) of the band. */
     readonly endLevel: number;
@@ -18,6 +19,8 @@ export class PerlinBiomeGenerator<BIOME extends string | number> implements Biom
     readonly #data: readonly PerlinBiomeLevel<BIOME>[];
 
     /**
+     * Creates a new {@link PerlinBiomeGenerator}.
+     *
      * @param seed - Noise seed.
      * @param data - Biome bands (not modified; a sorted copy is kept). Must not be empty.
      * @param frequency - Noise frequency.
@@ -38,7 +41,7 @@ export class PerlinBiomeGenerator<BIOME extends string | number> implements Biom
         this.#provider = PerlinNoise.createDynamicProvider2(makeNoise2D(seed), { frequency, octaves });
     }
 
-    /** @inheritdoc */
+    /** Biome of the noise level at `(x, z)`. */
     public getBiomeFor(x: number, z: number): BIOME {
         const val = this.#provider(x, z);
         for (const item of this.#data) {

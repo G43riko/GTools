@@ -12,13 +12,17 @@ import { type MapHolderCell, StaticWorldHolder } from "./static-world-holder.ts"
 
 /** Minimal cell description: index of a Voronoi cell. */
 export interface MapAccessorCell {
+    /** Index. */
     readonly index: number;
 }
 
 /** Read access to cells of a generated map. */
 export interface MapAccessor<Cell extends MapAccessorCell> {
+    /** Iterates each cell. */
     forEachCell(callback: (cell: Cell) => void): void;
+    /** Iterates each adjacent cells. */
     forEachAdjacentCells(cellOrIndex: MapAccessorCell | number, callback: (cell: Cell) => void): void;
+    /** Iterates each cell vertices. */
     forEachCellVertices(cellOrIndex: MapAccessorCell | number, callback: (vertex: ReadonlySimpleVector2) => void): void;
 }
 
@@ -50,9 +54,17 @@ export interface StaticWorldGeneratorOptions<Biome extends string = string> {
     readonly heighMapFrequency?: number;
     /** Octaves of the height noise (default `1`). */
     readonly heighMapOctaves?: number;
-    /** @default 0 */
+    /**
+     * Minimal terrain height.
+     *
+     * @default 0
+     */
     readonly minHeight?: number;
-    /** @default 100 */
+    /**
+     * Maximal terrain height.
+     *
+     * @default 100
+     */
     readonly maxHeight?: number;
     /** Available biomes (must not be empty). */
     readonly biomes: Biome[];
@@ -83,6 +95,7 @@ export class StaticWorldGenerator<Cell extends MapAccessorCell, Biome extends st
     private readonly voronoi: VoronoiDataHolder;
     private readonly heightMap: (x: number, y: number) => number;
 
+    /** Creates a new `StaticWorldGenerator`. */
     public constructor(
         options: StaticWorldGeneratorOptions<Biome>,
     ) {
@@ -105,6 +118,7 @@ export class StaticWorldGenerator<Cell extends MapAccessorCell, Biome extends st
         this.heightMap = PerlinNoise.createDynamicProvider2(makeNoise2D(this.seed + 13874), { frequency, octaves });
     }
 
+    /** Generates cells. */
     private generateCells<HolderCell extends MapHolderCell>(
         biomeIndexProvider: (cellIndex: number, centerHeight: number) => number = () =>
             this.random.nextIntBetween(0, this.options.biomes.length),
@@ -141,6 +155,8 @@ export class StaticWorldGenerator<Cell extends MapAccessorCell, Biome extends st
     }
 
     /**
+     * Noise based height of a cell.
+     *
      * @param cellOrIndex - Cell or its index.
      * @returns Height of the cell center, between `minHeight` and `maxHeight`.
      */
@@ -161,6 +177,7 @@ export class StaticWorldGenerator<Cell extends MapAccessorCell, Biome extends st
         return normalizedHeight * (maxHeight - minHeight) + minHeight;
     }
 
+    /** Biome at the index; throws for invalid indices. */
     private requireBiome(index: number): Biome {
         const biome = this.options.biomes[index];
         if (!biome) {
@@ -186,6 +203,8 @@ export class StaticWorldGenerator<Cell extends MapAccessorCell, Biome extends st
     }
 
     /**
+     * Index of the biome band containing a height.
+     *
      * @param height - Height between `minHeight` and `maxHeight`.
      * @returns Index of the biome band containing the height.
      */

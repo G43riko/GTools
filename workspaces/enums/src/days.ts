@@ -20,4 +20,5 @@ export const Days = {
     /** Sunday */
     SUN: "SUN",
 };
+/** Day of the week. */
 export type Days = (typeof Days)[keyof typeof Days];

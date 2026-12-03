@@ -36,14 +36,17 @@ import type { Vector } from "./vector.ts";
 export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
     public x: number;
     public y: number;
+    /** Creates a zero vector. */
     public static createEmpty(): Vector2 {
         return new Vector2(0, 0);
     }
 
+    /** Creates a copy of a vector. */
     public static fromVec(vec: ReadonlySimpleVector2): Vector2 {
         return new Vector2(vec.x, vec.y);
     }
 
+    /** Creates a new `Vector2`. */
     public constructor(
         x = 0,
         y = 0,
@@ -52,6 +55,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         this.y = y;
     }
 
+    /** Returns a read only view of this vector. */
     public toReadonlyProxy(): ReadonlySimpleVector2 {
         // deno-lint-ignore no-this-alias
         const vec = this;
@@ -64,6 +68,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
             },
         };
     }
+    /** Returns a perpendicular vector. */
     public perpendicular(): Vector2 {
         return new Vector2(this.y, -this.x);
     }
@@ -121,6 +126,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return new Vector2(Math.cos(angle), Math.sin(angle));
     }
 
+    /** Cross product. */
     public cross(vector: ReadonlySimpleVector2): number {
         return Vector2.cross(this, vector);
     }
@@ -149,6 +155,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return Vector2.rotate(angle, this, anchor);
     }
 
+    /** Returns a readable string representation. */
     public toString(): string {
         return Vector2.toString(this);
     }
@@ -164,6 +171,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return String(vector);
     }
 
+    /** Length of the vector. */
     public static sizeOf<T extends SimpleVector2>(
         points: readonly ReadonlySimpleVector2[],
         result: T = new Vector2() as unknown as T,
@@ -210,6 +218,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
 
         return result;
     }
+    /** Returns the average of the points. */
     public static center<T extends SimpleVector2>(
         points: readonly ReadonlySimpleVector2[],
         result: T = new Vector2() as unknown as T,
@@ -227,31 +236,43 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** New zero vector. */
     public static get ZERO(): Vector2 {
         return new Vector2(0, 0);
     }
 
+    /** New unit vector pointing up. */
     public static get UP(): Vector2 {
         return new Vector2(0, 1);
     }
 
+    /** New unit vector pointing left. */
     public static get LEFT(): Vector2 {
         return new Vector2(-1, 0);
     }
 
+    /** New unit vector pointing down. */
     public static get DOWN(): Vector2 {
         return new Vector2(0, -1);
     }
 
+    /** New unit vector pointing right. */
     public static get RIGHT(): Vector2 {
         return new Vector2(1, 0);
     }
 
+    /** New vector with all components set to 1. */
     public static get ONE(): Vector2 {
         return new Vector2(1, 1);
     }
 
+    /**
+     * Get the absolute value of this vector's components.
+     */
     public getAbs(): Vector2;
+    /**
+     * Get the absolute value of this vector's components.
+     */
     public getAbs<Vec extends SimpleVector2>(result: Vec): Vec;
     /**
      * Get the absolute value of this vector's components.
@@ -331,7 +352,13 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return vecA.x === vecB.x && vecA.y === vecB.y;
     }
 
+    /**
+     * Subtract two vectors.
+     */
     public static sub(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2): Vector2;
+    /**
+     * Subtract two vectors.
+     */
     public static sub<T extends SimpleVector2>(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2, result?: T): T;
 
     /**
@@ -366,15 +393,55 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return vecA.x * vecB.x + vecA.y * vecB.y;
     }
 
+    /** Squared length of the vector (cheaper than `size`). */
     public static sizeSQ(vector: ReadonlySimpleVector2): number {
         return vector.x * vector.x + vector.y * vector.y;
     }
 
+    /** Length of the vector. */
     public static size(vec: ReadonlySimpleVector2): number {
         return Math.sqrt(Vector2.sizeSQ(vec));
     }
 
+    /**
+     * Linear interpolation between `start` (ratio `0`) and `end` (ratio `1`).
+     *
+     * @example
+     * ```ts
+     *  import { assertEquals } from "jsr:@std/assert";
+     *
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0) }, { x: 0, y: 0 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.25) }, { x: 2.5, y: 2.5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.5) }, { x: 5, y: 5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.75) }, { x: 7.5, y: 7.5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 1) }, { x: 10, y: 10 });
+     * ```
+     * @param start
+     * @param end
+     * @param ratio
+     * @param result
+     * @returns
+     */
     public static lerp(start: ReadonlySimpleVector2, end: ReadonlySimpleVector2, ratio: number): Vector2;
+    /**
+     * Linear interpolation between `start` (ratio `0`) and `end` (ratio `1`).
+     *
+     * @example
+     * ```ts
+     *  import { assertEquals } from "jsr:@std/assert";
+     *
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0) }, { x: 0, y: 0 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.25) }, { x: 2.5, y: 2.5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.5) }, { x: 5, y: 5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 0.75) }, { x: 7.5, y: 7.5 });
+     *  assertEquals({ ...Vector2.lerp({ x: 0, y: 0 }, { x: 10, y: 10 }, 1) }, { x: 10, y: 10 });
+     * ```
+     * @param start
+     * @param end
+     * @param ratio
+     * @param result
+     * @returns
+     */
     public static lerp<T extends SimpleVector2>(
         start: ReadonlySimpleVector2,
         end: ReadonlySimpleVector2,
@@ -410,7 +477,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** Returns the vector with absolute components. */
     public static getAbs(vec: ReadonlySimpleVector2): Vector2;
+    /** Returns the vector with absolute components. */
     public static getAbs<T extends SimpleVector2>(vec: ReadonlySimpleVector2, result?: T): T;
     public static getAbs<T extends SimpleVector2>(
         vec: ReadonlySimpleVector2,
@@ -422,6 +491,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** Creates an instance from the given values. */
     public static from(valA: number, valB = valA): Vector2 {
         return new Vector2(valA, valB);
     }
@@ -438,6 +508,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return Math.acos(cos);
     }
 
+    /** Whether this is visible. */
     public static isVisible(
         obsX: number,
         obsY: number,
@@ -452,6 +523,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
                 ) <= cutOff;
     }
 
+    /** Creates outline min max. */
     public static createOutlineMinMax(points: readonly ReadonlySimpleVector2[]): ReadonlyMinMax2D {
         const min = {
             x: Infinity,
@@ -480,6 +552,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return { min, max };
     }
 
+    /** Angle of the line from the first to the second point in radians. */
     public static angleBetweenPoints(
         obsX: number,
         obsY: number,
@@ -497,6 +570,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         );
     }
 
+    /** Type guard: whether the value has numeric vector components. */
     public static isVector(vec: unknown): vec is SimpleVector2 {
         return (
             vec !== null &&
@@ -508,7 +582,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         );
     }
 
+    /** Component-wise sum. */
     public static sum(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2): Vector2;
+    /** Component-wise sum. */
     public static sum<T extends SimpleVector2>(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2, result?: T): T;
     public static sum<T extends SimpleVector2>(
         vecA: ReadonlySimpleVector2,
@@ -521,7 +597,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** Component-wise minimum. */
     public static min(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2): Vector2;
+    /** Component-wise minimum. */
     public static min<Vec extends SimpleVector2>(
         vecA: ReadonlySimpleVector2,
         vecB: ReadonlySimpleVector2,
@@ -535,7 +613,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result.setData(Math.min(vecA.x, vecB.x), Math.min(vecA.y, vecB.y));
     }
 
+    /** Component-wise maximum. */
     public static max(vecA: ReadonlySimpleVector2, vecB: ReadonlySimpleVector2): Vector2;
+    /** Component-wise maximum. */
     public static max<Vec extends SimpleVector2>(
         vecA: ReadonlySimpleVector2,
         vecB: ReadonlySimpleVector2,
@@ -556,6 +636,8 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
     }
 
     /**
+     * Squared distance of two vectors.
+     *
      * @param vecA
      * @param vecB
      * @returns
@@ -571,31 +653,46 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return (vecA.x - vecB.x) ** 2 + (vecA.y - vecB.y) ** 2;
     }
 
+    /** Whether all components are zero. */
     public isZero(): boolean {
         return this.x === 0 && this.y === 0;
     }
 
+    /** Returns a copy. */
     public clone(): Vector2 {
         return new Vector2(this.x, this.y);
     }
 
+    /** Returns the normalized (unit length) vector. */
     public getNormalized(): Vector2;
+    /** Returns the normalized (unit length) vector. */
     public getNormalized<Vec extends SimpleVector2>(result: Vec): Vec;
     public getNormalized(result: Vector2 = this.clone()): Vector2 {
         return Vector2.normalize(this, result);
     }
 
+    /** Returns the negated vector. */
     public getInverted(): Vector2;
+    /** Returns the negated vector. */
     public getInverted<Vec extends SimpleVector2>(result: Vec): Vec;
     public getInverted(result: Vector2 = this.clone()): Vector2 {
         return Vector2.invert(this, result);
     }
 
+    /**
+     * Normalize a vector.
+     */
     public normalize(): this {
         return Vector2.normalize(this, this);
     }
 
+    /**
+     * Normalize a vector.
+     */
     public static normalize<T extends SimpleVector2>(vec: T): T;
+    /**
+     * Normalize a vector.
+     */
     public static normalize<T extends SimpleVector2>(vec: SimpleVector2, result: T): T;
     /**
      * Normalize a vector.
@@ -613,7 +710,13 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /**
+     * Invert a vector.
+     */
     public static invert(vec: ReadonlySimpleVector2): Vector2;
+    /**
+     * Invert a vector.
+     */
     public static invert<T extends SimpleVector2>(vec: ReadonlySimpleVector2, result?: T): T;
     /**
      * Invert a vector.
@@ -625,7 +728,13 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /**
+     * Multiply a vector by a scalar.
+     */
     public static mulNum(vecA: ReadonlySimpleVector2, val: number): Vector2;
+    /**
+     * Multiply a vector by a scalar.
+     */
     public static mulNum<T extends SimpleVector2>(vecA: ReadonlySimpleVector2, val: number, result?: T): T;
     public static mulNum<T extends SimpleVector2>(
         vecA: ReadonlySimpleVector2,
@@ -638,7 +747,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** Adds a number to every component. */
     public static sumNum(vecA: ReadonlySimpleVector2, val: number): Vector2;
+    /** Adds a number to every component. */
     public static sumNum<T extends SimpleVector2>(vecA: ReadonlySimpleVector2, val: number, result?: T): T;
     public static sumNum<T extends SimpleVector2>(
         vecA: ReadonlySimpleVector2,
@@ -651,6 +762,7 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return result;
     }
 
+    /** Multiplies the components by the given numbers. */
     public mulNums(x: number, y: number): this {
         this.x *= x;
         this.y *= y;
@@ -664,10 +776,12 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return this.mulNums(value, value);
     }
 
+    /** Multiplies component-wise. */
     public mul(value: ReadonlySimpleVector2): this {
         return this.mulNums(value.x, value.y);
     }
 
+    /** Adds the given numbers to the components. */
     public addNums(x: number, y: number): this {
         this.x += x;
         this.y += y;
@@ -681,10 +795,12 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return this.addNums(value, value);
     }
 
+    /** Adds a vector component-wise. */
     public add(value: ReadonlySimpleVector2): this {
         return this.addNums(value.x, value.y);
     }
 
+    /** Subtracts the given numbers from the components. */
     public subNums(x: number, y: number): this {
         this.x -= x;
         this.y -= y;
@@ -692,14 +808,17 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return this;
     }
 
+    /** Subtracts a number from every component. */
     public subNum(value: number): this {
         return this.subNums(value, value);
     }
 
+    /** Subtracts a vector component-wise. */
     public sub(value: ReadonlySimpleVector2): this {
         return this.subNums(value.x, value.y);
     }
 
+    /** Divides the components by the given numbers. */
     public divNums(x: number, y: number): this {
         this.x /= x;
         this.y /= y;
@@ -707,10 +826,12 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return this;
     }
 
+    /** Divides every component by a number. */
     public divNum(value: number): this {
         return this.divNums(value, value);
     }
 
+    /** Divides component-wise. */
     public div(value: ReadonlySimpleVector2): this {
         return this.divNums(value.x, value.y);
     }
@@ -731,7 +852,9 @@ export class Vector2 implements SimpleVector2, Vector<SimpleVector2, Vector2> {
         return this.setData(vec.x, vec.y);
     }
 
+    /** Cross product of a scalar and a vector. */
     public static crossNum(num: number, vec: ReadonlySimpleVector2): Vector2;
+    /** Cross product of a scalar and a vector. */
     public static crossNum<T extends SimpleVector2>(num: number, vec: ReadonlySimpleVector2, result?: T): T;
     public static crossNum<T extends SimpleVector2>(
         num: number,

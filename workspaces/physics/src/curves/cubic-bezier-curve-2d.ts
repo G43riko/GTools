@@ -9,6 +9,7 @@ export class CubicBezierCurve2D extends Curve2D {
     private readonly v1: ReadonlySimpleVector2;
     private readonly v2: ReadonlySimpleVector2;
     private readonly v3: ReadonlySimpleVector2;
+    /** Creates a new `CubicBezierCurve2D`. */
     public constructor(
         v0: ReadonlySimpleVector2 = SimpleVector.ZERO_2,
         v1: ReadonlySimpleVector2 = SimpleVector.ZERO_2,

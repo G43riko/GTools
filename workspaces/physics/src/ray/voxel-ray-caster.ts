@@ -13,8 +13,10 @@ export class VoxelRayCaster<T extends { block: unknown; position: ReadonlySimple
     private readonly isSolid: (block: T) => boolean;
     private readonly world: { getBlockByPosition(x: number, y: number, z: number): T };
     private readonly blockSize: number;
+    /** Current voxel coordinates. */
     protected block: SimpleVector3;
 
+    /** Creates a new `VoxelRayCaster`. */
     public constructor(
         world: { getBlockByPosition(x: number, y: number, z: number): T },
         blockSize: number,

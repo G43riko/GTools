@@ -14,6 +14,7 @@ export class VoxelRayData<T> {
     public static readonly getEmpty = <S>(): VoxelRayData<S> =>
         new VoxelRayData<S>(undefined, undefined, undefined, {} as S);
 
+    /** Creates a new `VoxelRayData`. */
     public constructor(
         fixedPosition: SimpleVector3 | undefined,
         lastPosition: SimpleVector3 | undefined,

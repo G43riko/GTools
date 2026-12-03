@@ -39,6 +39,8 @@ export class BiomeMinMaxTerrainHeightGenerator<BIOME extends string | number> im
     private readonly noise: (x: number, y: number) => number;
 
     /**
+     * Creates a new {@link BiomeMinMaxTerrainHeightGenerator}.
+     *
      * @param seed - Noise seed.
      * @param biomeGenerator - Biome source.
      * @param minMaxMap - Height limits of every biome.
@@ -71,6 +73,7 @@ export class BiomeMinMaxTerrainHeightGenerator<BIOME extends string | number> im
         this.noise = PerlinNoise.createDynamicProvider2(makeNoise2D(seed + 13874), { frequency: 0.01, octaves: 2 });
     }
 
+    /** Height limits of a biome; throws for unknown biomes. */
     private requireMinMax(biome: BIOME): readonly [number, number] {
         const minMax = this.minMaxMap[biome];
         if (!minMax) {
@@ -80,6 +83,7 @@ export class BiomeMinMaxTerrainHeightGenerator<BIOME extends string | number> im
         return minMax;
     }
 
+    /** Noise driven height inside `min..max`. */
     private heightFromRange(x: number, z: number, min: number, max: number): number {
         return (max + min) / 2 + this.noise(x, z) * (max - min) / 2;
     }

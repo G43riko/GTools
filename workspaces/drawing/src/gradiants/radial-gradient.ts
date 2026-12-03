@@ -7,9 +7,13 @@ import type { Gradient } from "./gradient.ts";
  * like `CanvasRenderingContext2D.createRadialGradient`.
  */
 export interface RadialGradient extends Gradient {
+    /** Start center. */
     readonly startCenter: ReadonlySimpleVector2;
+    /** Start radius. */
     readonly startRadius: number;
+    /** End center. */
     readonly endCenter: ReadonlySimpleVector2;
+    /** End radius. */
     readonly endRadius: number;
 }
 

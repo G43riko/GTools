@@ -1,21 +1,27 @@
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import { IteratorUtils } from "@g43/utils";
+/** Provides a tile for every map position. */
 export interface StaticMapGenerator<T> {
+    /** Returns the tile at the position. */
     getTileFor(x: number, y: number): T;
 }
 /**
  * Generate map data for map with static size
  */
 export abstract class AbstractStaticMapGenerator<T> implements StaticMapGenerator<T> {
+    /** Size of the map in tiles. */
     public readonly mapSize: ReadonlySimpleVector2;
+    /** Creates a new `AbstractStaticMapGenerator`. */
     protected constructor(
         mapSize: ReadonlySimpleVector2,
     ) {
         this.mapSize = mapSize;
     }
 
+    /** Returns the tile at the position. */
     public abstract getTileFor(x: number, y: number): T;
 
+    /** Generates array data. */
     public generateArrayData(): T[] {
         const result = new Array<T>(this.mapSize.x * this.mapSize.y);
 
@@ -26,6 +32,7 @@ export abstract class AbstractStaticMapGenerator<T> implements StaticMapGenerato
         return result;
     }
 
+    /** Generates map data. */
     public generateMapData(): T[][] {
         const result = new Array<T[]>(this.mapSize.x);
         for (let i = 0; i < this.mapSize.x; i++) {

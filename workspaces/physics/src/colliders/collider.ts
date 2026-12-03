@@ -18,6 +18,8 @@ export abstract class Collider<Owner = unknown> {
     public readonly id: number = idCounter++;
 
     /**
+     * Creates a new {@link Collider}.
+     *
      * @param offset - Offset relative to the owner.
      * @param owner - Owning entity.
      */

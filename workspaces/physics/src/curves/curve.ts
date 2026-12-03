@@ -18,6 +18,8 @@ export abstract class Curve<T> {
     private cachedLengths?: Float64Array;
 
     /**
+     * Creates a new {@link Curve}.
+     *
      * @param points - Control points (must not be mutated afterwards).
      */
     public constructor(

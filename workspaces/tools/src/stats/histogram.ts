@@ -9,6 +9,8 @@ export interface HistogramQueryParams {
 }
 
 /**
+ * Counts occurrences of keys.
+ *
  * @example
  * ```ts
  * import { assertEquals } from "@std/assert";

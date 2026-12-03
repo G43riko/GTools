@@ -4,21 +4,26 @@ import { SvgElementFactory } from "./svg-element-factory.ts";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 /** Builder of open polylines (rendered as an unfilled SVG `<path>`). */
 export class SvgPolylineElementFactory extends SvgElementFactory {
+    /** Discriminator of the object type. */
     public readonly type: typeof DrawingObjectType.POLYLINE = DrawingObjectType.POLYLINE;
     private points: ReadonlySimpleVector2[] = [];
 
+    /** Sets (or removes) the stroke color. */
     public setStrokeColor(color: string | Color): this {
         return this.processColorAttribute("stroke", color);
     }
 
+    /** Stroke color. */
     public get strokeColor(): string | Color {
         return this.getColorAttribute("stroke");
     }
 
+    /** Sets (or removes) the stroke width. */
     public setStrokeWidth(width: number): this {
         return this.processNumberAttribute("stroke-width", width);
     }
 
+    /** Stroke width. */
     public get strokeWidth(): number {
         return this.getNumericAttribute("stroke-width");
     }
@@ -38,32 +43,38 @@ export class SvgPolylineElementFactory extends SvgElementFactory {
         return new SvgPolylineElementFactory().setPoints(points);
     }
 
+    /** Sets the author defined path length. */
     public setPathLength(pathLength: number): this {
         return this.processNumberAttribute("pathLength", pathLength);
     }
 
+    /** Author defined total length of the path. */
     public get pathLength(): number {
         return this.getNumericAttribute("pathLength");
     }
 
+    /** Sets all properties from the given object. */
     public override setFrom(polygon: DrawerPolyline): this {
         return this.setPoints(polygon.points)
             .setStrokeColor(polygon.strokeColor)
             .setStrokeWidth(polygon.strokeWidth ?? this.strokeWidth);
     }
 
+    /** Sets the points. */
     public setPoints(points: readonly (ReadonlySimpleVector2 | [number, number])[]): this {
         this.points = points.map((e) => ("length" in e ? { x: e[0], y: e[1] } : e));
 
         return this.onPathChange();
     }
 
+    /** Adds points. */
     public addPoints(...points: (ReadonlySimpleVector2 | [number, number])[]): this {
         this.points.push(...points.map((e) => ("length" in e ? { x: e[0], y: e[1] } : e)));
 
         return this.onPathChange();
     }
 
+    /** Called whenever the path changes. */
     private onPathChange(): this {
         this._element.setAttribute("d", this.getPath());
 
@@ -96,6 +107,7 @@ export class SvgPolylineElementFactory extends SvgElementFactory {
         return result;
     }
 
+    /** Returns the path data. */
     private getPath(): string {
         return SvgPolylineElementFactory.getPathFromPoints(this.points);
     }

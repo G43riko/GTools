@@ -38,6 +38,8 @@ export class Polygon2dFactory {
     private points!: readonly ReadonlySimpleVector2[];
 
     /**
+     * Creates a new {@link Polygon2dFactory}.
+     *
      * @param points - Source points.
      * @param params - Transformation flags.
      */
@@ -101,6 +103,8 @@ export class Polygon2dFactory {
     }
 
     /**
+     * Sets whether the points are moved so that their center is at the origin.
+     *
      * @param centered - New `centered` flag.
      * @returns This factory.
      */
@@ -111,6 +115,8 @@ export class Polygon2dFactory {
     }
 
     /**
+     * Sets whether the points are scaled into the `0..1` range.
+     *
      * @param normalized - New `normalized` flag.
      * @returns This factory.
      */
@@ -134,12 +140,20 @@ export class Polygon2dFactory {
         return this;
     }
 
-    /** @returns Polygon with default styles. */
+    /**
+     * Returns polygon with default styles.
+     *
+     * @returns Polygon with default styles.
+     */
     public getPolygon2d(): Polygon2d {
         return this.getAdvancedPolygon2d();
     }
 
-    /** @returns New polygon of the transformed points. */
+    /**
+     * Returns new polygon of the transformed points.
+     *
+     * @returns New polygon of the transformed points.
+     */
     public getAdvancedPolygon2d(): AdvancedPolygon2d {
         return new AdvancedPolygon2d(this.points);
     }

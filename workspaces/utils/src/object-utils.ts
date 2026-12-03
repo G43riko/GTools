@@ -152,6 +152,23 @@ export function setNestedProperty<T, A extends keyof T, B extends keyof T[A]>(
     key: [A, B],
     value: T[A][B],
 ): boolean;
+/**
+ * Sets a nested property, creating missing intermediate objects.
+ *
+ * @param item - Root object (mutated).
+ * @param key - Path as a `"a.b"` string or `["a", "b"]` tuple.
+ * @param value - Value to set.
+ * @returns Always `true`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const obj: { a?: { b?: number } } = {};
+ * setNestedProperty(obj as { a: { b: number } }, "a.b", 5);
+ * assertEquals(obj, { a: { b: 5 } });
+ * ```
+ */
 export function setNestedProperty<T, A extends keyof T, B extends keyof T[A]>(
     item: T,
     key: `${string & A}.${string & B}`,

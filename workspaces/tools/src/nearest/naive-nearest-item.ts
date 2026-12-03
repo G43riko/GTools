@@ -36,6 +36,8 @@ export class NaiveNearestItem implements NearestItem<NaiveNearestItemClient> {
     private readonly clients = new Set<NaiveNearestItemClient>();
 
     /**
+     * Creates a new {@link NaiveNearestItem}.
+     *
      * @param bounds - Not used by the naive implementation.
      * @param dimensions - Not used by the naive implementation.
      */

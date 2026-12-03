@@ -17,14 +17,20 @@ import type { SimpleVector2 } from "@g43/types";
  * ```
  */
 export class SvgPieDiagram extends SvgDiagram {
+    /** Underlying data. */
     public readonly data: (
         | number
         | { value: number; label: string; color?: Color | string }
     )[];
+    /** Center point. */
     public readonly center: SimpleVector2;
+    /** Outer radius. */
     public readonly outerRadius: number;
+    /** Inner radius (0 for a full disc). */
     public readonly innerRadius: number;
+    /** Pad angle. */
     public readonly padAngle: number;
+    /** Creates a new `SvgPieDiagram`. */
     public constructor(
         data: (
             | number

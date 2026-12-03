@@ -16,14 +16,23 @@ const PI2 = Math.PI * 2;
  * ```
  */
 export class ArcCurve {
+    /** X coordinate. */
     public readonly x: number;
+    /** Y coordinate. */
     public readonly y: number;
+    /** Radius x. */
     public readonly radiusX: number;
+    /** Radius y. */
     public readonly radiusY: number;
+    /** Start angle in radians. */
     public readonly startAngle: number;
+    /** End angle in radians. */
     public readonly endAngle: number;
+    /** Whether the arc goes clockwise. */
     public readonly clockwise: boolean;
+    /** Rotation in radians. */
     public readonly rotation: number;
+    /** Creates a new `ArcCurve`. */
     public constructor(
         x = 0,
         y = 0,

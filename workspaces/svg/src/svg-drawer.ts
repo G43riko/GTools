@@ -35,6 +35,7 @@ export class PaintSvgDrawer {
         [DrawingObjectType.PATH]: () => new SvgPathElementFactory(),
     };
 
+    /** Returns the svg factory for. */
     private getSvgFactoryFor(object: DrawingObject): SvgElementFactory {
         const createFactory = this.svgFactories[object.type];
         if (createFactory) {
@@ -45,6 +46,8 @@ export class PaintSvgDrawer {
     }
 
     /**
+     * Draws all objects into a new {@link SvgHolder}.
+     *
      * @param width - Width of the SVG.
      * @param height - Height of the SVG.
      * @param objects - Objects to draw (in order).

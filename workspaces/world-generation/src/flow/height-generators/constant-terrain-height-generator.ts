@@ -4,12 +4,16 @@ import type { TerrainHeightGenerator } from "./terrain-height-generator.ts";
 export class ConstantTerrainHeightGenerator<BIOME extends string | number> implements TerrainHeightGenerator<BIOME> {
     readonly #height: number;
 
-    /** @param height - Height returned for every column. */
+    /**
+     * Creates a new {@link ConstantTerrainHeightGenerator}.
+     *
+     * @param height - Height returned for every column.
+     */
     public constructor(height: number) {
         this.#height = height;
     }
 
-    /** @inheritdoc */
+    /** Returns the configured height everywhere. */
     public getHeightFor(_x: number, _z: number): number {
         return this.#height;
     }

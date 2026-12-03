@@ -31,6 +31,8 @@ export class RayCaster {
     public readonly ray: Ray3D;
 
     /**
+     * Creates a new {@link RayCaster}.
+     *
      * @param origin - Origin of the ray.
      * @param direction - Direction of the ray (it does not need to be normalized).
      * @param near - Minimal accepted distance of a hit.
@@ -68,6 +70,7 @@ export class RayCaster {
         return this.toHit(this.ray.getSphereIntersection(center, radius));
     }
 
+    /** Converts this to hit. */
     private toHit(point: SimpleVector3 | undefined): RayCasterHit | undefined {
         if (!point) {
             return undefined;

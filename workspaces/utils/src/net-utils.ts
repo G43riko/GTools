@@ -1,25 +1,35 @@
 const DEFAULT_PING_TIMEOUT_MS = 1000;
 
+/** Result of {@link ping}. */
 export interface PingResult {
+    /** Whether the URL responded successfully. */
     readonly status: boolean;
+    /** Date. */
     readonly date: string;
+    /** Error. */
     readonly error?: string;
     /**
      * Duration in ms
      */
     readonly duration: number;
 }
+/** Options of {@link ping}. */
 export interface PingParams {
     /**
      * Timeout in ms
      */
     readonly timeout?: number;
+    /** HTTP methods to try. */
     readonly methods?: readonly ("GET" | "POST" | "HEAD" | "OPTIONS")[];
+    /** Suppress logging of failures. */
     readonly silent?: boolean;
+    /** Error logger. */
     readonly errorLogger?: (...params: unknown[]) => void;
+    /** Headers. */
     readonly headers?: HeadersInit;
 }
 
+/** Measures the response time of a URL. */
 export async function ping(
     url: string,
     {

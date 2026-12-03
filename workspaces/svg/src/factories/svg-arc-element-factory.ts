@@ -17,6 +17,7 @@ import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
  * ```
  */
 export class SvgArcElementFactory extends SvgPathElementFactory {
+    /** Discriminator of the object type. */
     public override readonly type: typeof DrawingObjectType.ARC = DrawingObjectType.ARC;
     private _innerRadius = NaN;
     private _outerRadius = 50;
@@ -24,6 +25,7 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
     private _endAngle = Math.PI * 2;
     private readonly _center = { x: 0, y: 0 };
 
+    /** Creates an instance from ellipse. */
     public static fromEllipse(
         ellipse: Ellipse,
         factory: SvgArcElementFactory = new SvgArcElementFactory(),
@@ -89,7 +91,9 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return this.setStartAngle(0).setEndAngle(Math.PI * 2).setInnerRadius(NaN).patchFrom(ellipse);
     }
 
+    /** Sets the center point. */
     public setCenter(center: ReadonlySimpleVector2): this;
+    /** Sets the center point. */
     public setCenter(x: number, y: number): this;
     public setCenter(
         valueA: ReadonlySimpleVector2 | number,
@@ -106,70 +110,84 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return this.onPathChange();
     }
 
+    /** Sets the start angle. */
     public setStartAngle(r: number): this {
         this._startAngle = r;
 
         return this.onPathChange();
     }
 
+    /** Start angle in radians. */
     public get startAngle(): number {
         return this._startAngle;
     }
 
+    /** Sets the end angle. */
     public setEndAngle(r: number): this {
         this._endAngle = r;
 
         return this.onPathChange();
     }
 
+    /** End angle in radians. */
     public get endAngle(): number {
         return this._endAngle;
     }
 
+    /** Sets the inner radius. */
     public setInnerRadius(r: number): this {
         this._innerRadius = r;
 
         return this.onPathChange();
     }
 
+    /** Inner radius (0 for a full disc). */
     public get innerRadius(): number {
         return this._innerRadius;
     }
 
+    /** Sets the outer radius. */
     public setOuterRadius(r: number): this {
         this._outerRadius = r;
 
         return this.onPathChange();
     }
 
+    /** Outer radius. */
     public get outerRadius(): number {
         return this._outerRadius;
     }
 
+    /** Sets the radius. */
     public setRadius(r: number): this {
         return this.setOuterRadius(r);
     }
 
+    /** Sets the cx. */
     public setCx(x: number): this {
         this._center.x = x;
 
         return this.onPathChange();
     }
 
+    /** X of the center. */
     public get cx(): number {
         return this._center.x;
     }
 
+    /** Sets the cy. */
     public setCy(y: number): this {
         this._center.y = y;
 
         return this.onPathChange();
     }
 
+    /** Y of the center. */
     public get cy(): number {
         return this._center.y;
     }
 
+    /** Called whenever the path changes. */
     private onPathChange(): this {
         this._element.setAttribute("d", this.getPath());
 
@@ -192,6 +210,7 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return span > Math.PI ? 1 : 0;
     }
 
+    /** Returns the path data. */
     private getPath(): string {
         if (this.isFullArc()) {
             if (!this._innerRadius) {

@@ -95,6 +95,8 @@ export class JitterGrid {
     public readonly grid: Grid2Holder<ReadonlySimpleVector2>;
 
     /**
+     * Creates a grid with one randomly placed point per cell.
+     *
      * @param gridSize - Number of cells.
      * @param jitterSize - Size of a single cell.
      * @param seed - Seed of the generator.
@@ -105,6 +107,8 @@ export class JitterGrid {
     }
 
     /**
+     * Creates a new {@link JitterGrid}.
+     *
      * @param gridSize - Number of cells.
      * @param jitterSize - Size of a single cell.
      * @param seed - Seed of the generator.
@@ -174,6 +178,8 @@ export class JitterGridGeneric<T> {
     private readonly grid: Grid2Holder<{ center: ReadonlySimpleVector2; value: T }>;
 
     /**
+     * Creates a new {@link JitterGridGeneric}.
+     *
      * @param gridSize - Number of cells.
      * @param jitterSize - Size of a single cell.
      * @param provider - Creates the value of a cell.

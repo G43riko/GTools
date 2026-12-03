@@ -5,6 +5,7 @@ import { circleCircle2dCollision, circleRect2dCollision } from "./collisions-2d.
 import { distance2dPointPoint } from "./distances-2d.ts";
 import { pointLine3dDistance, pointPoint3dDistance } from "./distances-3d.ts";
 
+/** Whether two spheres overlap or touch. */
 export function collision3dSphereSphere(
     ax: number,
     ay: number,
@@ -20,6 +21,7 @@ export function collision3dSphereSphere(
     return dist <= aRadius + bRadius;
 }
 
+/** Whether the point `a` is inside or on the sphere `b`. */
 export function collision3dPointSphere(
     ax: number,
     ay: number,
@@ -34,6 +36,7 @@ export function collision3dPointSphere(
     return dist <= bRadius;
 }
 
+/** Whether the segment `a–b` touches the sphere. */
 export function collision3dLineSphere(
     ax: number,
     ay: number,
@@ -49,15 +52,18 @@ export function collision3dLineSphere(
     return pointLine3dDistance(ax, ay, az, bx, by, bz, sx, sy, sz) < sr;
 }
 
+/** Result of a segment/box test. */
 export const IntersectionType = {
     OUTSIDE: "OUTSIDE",
     INSIDE: "INSIDE",
     ONE_INTERSECTION: "ONE_INTERSECTION",
     TWO_INTERSECTION: "TWO_INTERSECTION",
 };
+/** Result of a segment/box test. */
 export type IntersectionType = (typeof IntersectionType)[keyof typeof IntersectionType];
 
 // tslint:disable-next-line:cyclomatic-complexity
+/** Classifies the segment `p0–p1` against a min/max box; the entry and exit parameters are written into `result`. */
 export function collision3dLineBox2(
     p0X: number,
     p0Y: number,
@@ -138,6 +144,7 @@ export function collision3dLineBox2(
     return type;
 }
 
+/** Whether a position/size box overlaps a min/max box. */
 export function collision3dBoxBoxMinMax(
     ax: number,
     ay: number,
@@ -157,6 +164,7 @@ export function collision3dBoxBoxMinMax(
         az + aDepth > minZ && az < maxZ;
 }
 
+/** Whether two min/max boxes overlap or touch. */
 export function collision3dMinMaxMinMax(
     minAX: number,
     minAY: number,
@@ -176,6 +184,7 @@ export function collision3dMinMaxMinMax(
         maxAZ > minBZ && minAZ < maxBZ;
 }
 
+/** Whether the point `b` is inside the position/size box `a`. */
 export function collision3dPointBox(
     bx: number,
     by: number,
@@ -192,6 +201,7 @@ export function collision3dPointBox(
         az < bz && az + aDepth > bz;
 }
 
+/** Whether a point is inside a min/max box. */
 export function collision3dPointBoxMinMax(
     bPosX: number,
     bPosY: number,
@@ -208,6 +218,7 @@ export function collision3dPointBoxMinMax(
         bPosZ >= minZ && bPosZ <= maxZ;
 }
 
+/** Whether the segment `a1–a2` touches a position/size box. */
 export function collision3dLineBox(
     a1x: number,
     a1y: number,
@@ -326,6 +337,7 @@ export function collision3dLineBox(
         );
 }
 
+/** Whether the segment `p0–p1` touches a sphere given by its squared radius. */
 export function collision3dLineSphere2(
     p0X: number,
     p0Y: number,
@@ -365,6 +377,7 @@ export function collision3dLineSphere2(
     return dist <= radiusSquared;
 }
 
+/** Whether two position/size boxes overlap or touch. */
 export function collision3dBoxBox(
     ax: number,
     ay: number,
@@ -384,6 +397,7 @@ export function collision3dBoxBox(
         az + ad > bz && bz + bd > az;
 }
 
+/** Whether a point is inside an ellipsoid given by its bounding box. */
 export function collision3dPointEllipsoid(
     ax: number,
     ay: number,
@@ -406,6 +420,7 @@ export function collision3dPointEllipsoid(
     return xa + yb + zc <= 1;
 }
 
+/** Whether a segment touches an ellipsoid given by its bounding box. */
 export function collision3dLineEllipsoid(
     aStartX: number,
     aStartY: number,
@@ -436,14 +451,16 @@ export function collision3dLineEllipsoid(
 }
 
 /**
- * @param aX - x center of capsule
- * @param aY - y coordinate of bottom part of bottom sphere
- * @param aZ - y center of capsule
- * @param aRadius
- * @param aHeight - height from the bottom  of  bottom sphere to the top of the top sphere
- * @param bX
- * @param bY
- * @param bZ
+ * Whether a point is inside an upright (Y axis) capsule.
+ *
+ * @param aX - X center of the capsule.
+ * @param aY - Y coordinate of the bottom of the bottom sphere.
+ * @param aZ - Z center of the capsule.
+ * @param aRadius - Radius of the capsule.
+ * @param aHeight - Height from the bottom of the bottom sphere to the top of the top sphere.
+ * @param bX - X of the point.
+ * @param bY - Y of the point.
+ * @param bZ - Z of the point.
  */
 export function collision3dCapsulePoint(
     aX: number,
@@ -481,6 +498,7 @@ export function collision3dCapsulePoint(
     return bY > aY + aRadius && bY < aY + aHeight - aRadius;
 }
 
+/** Whether two upright cylinders (bottom center, radius, height) overlap. */
 export function collision3dCylinderCylinder(
     aX: number,
     aY: number,
@@ -500,6 +518,7 @@ export function collision3dCylinderCylinder(
     return circleCircle2dCollision(aX, aZ, aR, bX, bZ, bR);
 }
 
+/** Whether a point is inside an upright cylinder. */
 export function collision3dPointCylinder(
     ax: number,
     ay: number,
@@ -516,6 +535,7 @@ export function collision3dPointCylinder(
     return conditionOne && conditionTwo;
 }
 
+/** Whether a position/size box overlaps an upright cylinder. */
 export function collision3dBoxCylinder(
     ax: number,
     ay: number,
@@ -545,6 +565,7 @@ export function collision3dBoxCylinder(
     );
 }
 
+/** Whether a min/max box overlaps an upright cylinder. */
 export function collision3dBoxMinMaxCylinder(
     minX: number,
     minY: number,
@@ -574,6 +595,7 @@ export function collision3dBoxMinMaxCylinder(
     );
 }
 
+/** Whether a sphere overlaps an upright cylinder. */
 export function collision3dSphereCylinder(
     ax: number,
     ay: number,
@@ -591,6 +613,7 @@ export function collision3dSphereCylinder(
     return conditionOne && conditionTwo;
 }
 
+/** Whether a sphere (given by its squared radius) overlaps a min/max box. */
 export function collision3dSphereBoxMinMax(
     centerX: number,
     centerY: number,

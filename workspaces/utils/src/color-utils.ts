@@ -105,6 +105,21 @@ export function lerpHexColor(a: string, b: string, amount: number): string {
  * ```
  */
 export function hex2rgb(color: string, validate?: false): ReadonlyTrinity<number>;
+/**
+ * Converts a hex color (`#RRGGBB` or `RRGGBB`) into an RGB tuple.
+ *
+ * @param color - Hex color with or without leading `#`.
+ * @param validate - When `true`, returns `null` for strings that are not 6-digit hex colors.
+ * @returns `[red, green, blue]` with channels in `0..255`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(hex2rgb("#FF8000"), [255, 128, 0]);
+ * assertEquals(hex2rgb("nope", true), null);
+ * ```
+ */
 export function hex2rgb(color: string, validate: true): ReadonlyTrinity<number> | null;
 export function hex2rgb(color: string, validate?: boolean): ReadonlyTrinity<number> | null {
     if (validate && !HEX_COLOR.test(color)) {
@@ -160,6 +175,22 @@ export function shadeHexColor(color: string, percent: number): string {
  * ```
  */
 export function rgb2hex(R: number, G: number, B: number, validate?: false): `#${string}`;
+/**
+ * Converts RGB channels into an uppercase hex color. Channels are clamped to `0..255`.
+ *
+ * @param R - Red channel.
+ * @param G - Green channel.
+ * @param B - Blue channel.
+ * @param validate - When `true`, returns `null` for channels outside `0..255` or non-integers.
+ * @returns Hex color like `#FF00FF`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(rgb2hex(255, 0, 255), "#FF00FF");
+ * ```
+ */
 export function rgb2hex(R: number, G: number, B: number, validate: true): `#${string}` | null;
 export function rgb2hex(R: number, G: number, B: number, validate?: boolean): `#${string}` | null {
     if (
@@ -190,6 +221,16 @@ export function rgb2hex(R: number, G: number, B: number, validate?: boolean): `#
  * @returns Hex color like `#FF00FFFF`.
  */
 export function rgba2hex(R: number, G: number, B: number, A: number, validate?: false): `#${string}`;
+/**
+ * Converts RGBA channels into an uppercase 8-digit hex color. Channels are clamped to `0..255`.
+ *
+ * @param R - Red channel.
+ * @param G - Green channel.
+ * @param B - Blue channel.
+ * @param A - Alpha channel.
+ * @param validate - When `true`, returns `null` for channels outside `0..255` or non-integers.
+ * @returns Hex color like `#FF00FFFF`.
+ */
 export function rgba2hex(R: number, G: number, B: number, A: number, validate: true): `#${string}` | null;
 export function rgba2hex(R: number, G: number, B: number, A: number, validate?: boolean): `#${string}` | null {
     if (
@@ -220,6 +261,13 @@ export function rgbaArray2hex(
     rgba: readonly [r: number, g: number, b: number, a: number],
     validate?: false,
 ): `#${string}`;
+/**
+ * Tuple variant of {@link rgba2hex}.
+ *
+ * @param rgba - `[red, green, blue, alpha]` tuple.
+ * @param validate - When `true`, returns `null` for invalid channels.
+ * @returns Hex color like `#FF00FFFF`.
+ */
 export function rgbaArray2hex(
     rgba: readonly [r: number, g: number, b: number, a: number],
     validate: true,
@@ -239,6 +287,13 @@ export function rgbaArray2hex(
  * @returns Hex color like `#0000FF`.
  */
 export function int2hex(val: number, validate?: false): string;
+/**
+ * Converts an integer color (`0xRRGGBB`) into an uppercase hex string.
+ *
+ * @param val - Integer color in `0..0xFFFFFF`.
+ * @param validate - When `true`, returns `null` for values outside the valid range.
+ * @returns Hex color like `#0000FF`.
+ */
 export function int2hex(val: number, validate: true): string | null;
 export function int2hex(val: number, validate?: boolean): string | null {
     if (validate && (val < 0 || val > MAXIMAL_INT_COLOR_VALUE)) {
@@ -258,6 +313,13 @@ export function int2hex(val: number, validate?: boolean): string | null {
  * @returns `[red, green, blue]`.
  */
 export function int2rgb(val: number, validate?: false): ReadonlyTrinity<number>;
+/**
+ * Converts an integer color (`0xRRGGBB`) into an RGB tuple.
+ *
+ * @param val - Integer color in `0..0xFFFFFF`.
+ * @param validate - When `true`, returns `null` for values outside the valid range.
+ * @returns `[red, green, blue]`.
+ */
 export function int2rgb(val: number, validate: true): ReadonlyTrinity<number> | null;
 export function int2rgb(val: number, validate?: boolean): ReadonlyTrinity<number> | null {
     if (validate && (val < 0 || val > MAXIMAL_INT_COLOR_VALUE)) {
@@ -279,6 +341,13 @@ export function int2rgb(val: number, validate?: boolean): ReadonlyTrinity<number
  * @returns Integer color (`0xRRGGBB`).
  */
 export function hex2int(val: string, validate?: false): number;
+/**
+ * Converts a hex color into an integer color.
+ *
+ * @param val - Hex color with or without leading `#`.
+ * @param validate - When `true`, returns `null` for strings that are not 6-digit hex colors.
+ * @returns Integer color (`0xRRGGBB`).
+ */
 export function hex2int(val: string, validate: true): number | null;
 export function hex2int(val: string, validate?: boolean): number | null {
     if (validate && !HEX_COLOR.test(val)) {
@@ -298,6 +367,15 @@ export function hex2int(val: string, validate?: boolean): number | null {
  * @returns Integer color.
  */
 export function rgb2int(R: number, G: number, B: number, validate?: false): number;
+/**
+ * Packs RGB channels into an integer color (`0xRRGGBB`).
+ *
+ * @param R - Red channel.
+ * @param G - Green channel.
+ * @param B - Blue channel.
+ * @param validate - When `true`, returns `null` for channels outside `0..255` or non-integers.
+ * @returns Integer color.
+ */
 export function rgb2int(R: number, G: number, B: number, validate: true): number | null;
 export function rgb2int(R: number, G: number, B: number, validate?: boolean): number | null {
     if (

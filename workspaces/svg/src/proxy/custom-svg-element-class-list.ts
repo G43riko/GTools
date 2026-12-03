@@ -1,30 +1,39 @@
+/** DOM-free `DOMTokenList` implementation used by `CustomSvgElement`. */
 export class CustomSvgElementClassList implements DOMTokenList {
+    /** Index. */
     [index: number]: string;
 
     private readonly classNames = new Array<string>();
 
+    /** Number of items. */
     public get length(): number {
         return this.classNames.length;
     }
 
+    /** Iterates entries. */
     public entries(): ArrayIterator<[number, string]> {
         return this.classNames.entries();
     }
 
+    /** Iterates values. */
     public values(): ArrayIterator<string> {
         return this.classNames.values();
     }
 
+    /** Iterates the class names. */
     public [Symbol.iterator](): any {
         return this.classNames[Symbol.iterator]();
     }
+    /** Iterates keys. */
     public keys(): ArrayIterator<number> {
         return this.classNames.keys();
     }
+    /** Whether the class name is present. */
     public contains(className: string): boolean {
         return this.classNames.includes(className);
     }
 
+    /** Sets the value. */
     public set value(value: string) {
         this.classNames.splice(0, this.classNames.length, ...value.split(" "));
     }
@@ -33,10 +42,12 @@ export class CustomSvgElementClassList implements DOMTokenList {
         return this.classNames.join(" ");
     }
 
+    /** Adds a vector component-wise. */
     public add(...tokens: string[]): void {
         this.classNames.push(...tokens);
     }
 
+    /** Calls `callback` for every item. */
     public forEach(
         callbackfn: (value: string, key: number, parent: CustomSvgElementClassList & DOMTokenList) => void,
         thisArg?: unknown,
@@ -44,10 +55,12 @@ export class CustomSvgElementClassList implements DOMTokenList {
         this.classNames.forEach((item, index) => callbackfn(item, index, this), thisArg);
     }
 
+    /** Returns the item at the index. */
     public item(index: number): string | null {
         return this.classNames[index] ?? null;
     }
 
+    /** Removes the class names. */
     public remove(...tokens: string[]): void {
         this.classNames.splice(
             0,
@@ -56,6 +69,7 @@ export class CustomSvgElementClassList implements DOMTokenList {
         );
     }
 
+    /** Replaces a class name; returns whether it was present. */
     public replace(token: string, newToken: string): boolean {
         const index = this.classNames.indexOf(token);
         if (index < 0) {

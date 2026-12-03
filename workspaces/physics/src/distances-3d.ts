@@ -1,5 +1,6 @@
 import { Vector3 } from "@g43/math";
 
+/** Squared distance of two points. */
 export function pointPointSqr3dDistance(
     ax: number,
     ay: number,
@@ -15,9 +16,11 @@ export function pointPointSqr3dDistance(
     return distX * distX + distY * distY + distZ * distZ;
 }
 
+/** Distance of two points. */
 export function pointPoint3dDistance(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number {
     return Math.sqrt(pointPointSqr3dDistance(ax, ay, az, bx, by, bz));
 }
+/** Distance of a point to the surface of a sphere (negative inside). */
 export function pointSphereDistance(
     x: number,
     y: number,
@@ -31,6 +34,7 @@ export function pointSphereDistance(
 
     return centerDistances - radius;
 }
+/** Distance between the surfaces of two spheres (negative when overlapping). */
 export function sphereSphereDistance(
     aCenterX: number,
     aCenterY: number,
@@ -46,6 +50,7 @@ export function sphereSphereDistance(
     return centerDistances - aRadius - bRadius;
 }
 
+/** Distance of a point to the infinite line through `start` and `end`. */
 export function vectorPoint3dDistance(
     startX: number,
     startY: number,
@@ -75,6 +80,7 @@ export function vectorPoint3dDistance(
     return length1 / length2;
 }
 
+/** Distance of a point to the segment `aStart–aEnd`. */
 export function pointLine3dDistance(
     aStartX: number,
     aStartY: number,
@@ -111,6 +117,7 @@ export function pointLine3dDistance(
     return vectorPoint3dDistance(aStartX, aStartY, aStartZ, aEndX, aEndY, aEndZ, bCenterX, bCenterY, bCenterZ);
 }
 
+/** Distance of `bPoint` to the plane given by its normal and a point on it. */
 export function pointNormalPlane3dDistance(aNormal: Vector3, aPoint: Vector3, bPoint: Vector3): number {
     const d = -Vector3.mul(aNormal, aPoint, new Vector3()).sum;
 

@@ -60,6 +60,8 @@ export class Obb3 {
     }
 
     /**
+     * Creates a new {@link Obb3}.
+     *
      * @param center - Center of the box.
      * @param halfSize - Half sizes along the local axes.
      * @param axes - Orthonormal local axes (default: world axes).
@@ -70,6 +72,7 @@ export class Obb3 {
         this.axes = axes;
     }
 
+    /** Half size along the axis. */
     private halfSizeAt(index: number): number {
         return index === 0 ? this.halfSize.x : index === 1 ? this.halfSize.y : this.halfSize.z;
     }

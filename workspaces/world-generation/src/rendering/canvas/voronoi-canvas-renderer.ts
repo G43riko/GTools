@@ -5,7 +5,11 @@ import type { VoronoiDataHolder } from "../../common/voronoi/voronoi-data.ts";
 export class VoronoiCanvasRenderer {
     private readonly voronoi: VoronoiDataHolder;
 
-    /** @param voronoi - Voronoi diagram to render. */
+    /**
+     * Creates a new {@link VoronoiCanvasRenderer}.
+     *
+     * @param voronoi - Voronoi diagram to render.
+     */
     public constructor(
         voronoi: VoronoiDataHolder,
     ) {

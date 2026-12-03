@@ -17,21 +17,37 @@ import type { Polygon2d } from "./polygon-2d.ts";
  * ```
  */
 export class AdvancedPolygon2d implements Polygon2d {
+    /** Discriminator of the object type. */
     public readonly type: typeof DrawingObjectType.POLYGON = DrawingObjectType.POLYGON;
+    /** Fill color. */
     public fillColor: Color = Color.WHITE;
+    /** Fill opacity (0..1). */
     public fillOpacity = 1;
+    /** Stroke color. */
     public strokeColor: Color = Color.BLACK;
+    /** Stroke opacity (0..1). */
     public strokeOpacity = 1;
+    /** Stroke width. */
     public strokeWidth = 1;
+    /** Shadow settings. */
     public shadowOptions?: ShadowOptions;
+    /** Vertices. */
     public readonly points: readonly ReadonlySimpleVector2[];
 
-    /** @param points - Polygon vertices. */
+    /**
+     * Creates a new {@link AdvancedPolygon2d}.
+     *
+     * @param points - Polygon vertices.
+     */
     public constructor(points: readonly ReadonlySimpleVector2[]) {
         this.points = points;
     }
 
-    /** @returns Minimal x and y of all points (`Infinity` for an empty polygon). */
+    /**
+     * Returns minimal x and y of all points (`Infinity` for an empty polygon).
+     *
+     * @returns Minimal x and y of all points (`Infinity` for an empty polygon).
+     */
     public getMin(): ReadonlySimpleVector2 {
         let minX = Infinity;
         let minY = Infinity;
@@ -43,7 +59,11 @@ export class AdvancedPolygon2d implements Polygon2d {
         return SimpleVector.createReadonly(minX, minY);
     }
 
-    /** @returns Maximal x and y of all points (`-Infinity` for an empty polygon). */
+    /**
+     * Returns maximal x and y of all points (`-Infinity` for an empty polygon).
+     *
+     * @returns Maximal x and y of all points (`-Infinity` for an empty polygon).
+     */
     public getMax(): ReadonlySimpleVector2 {
         // used to start at `Infinity`, so the result was always `Infinity`
         let maxX = -Infinity;
@@ -56,7 +76,11 @@ export class AdvancedPolygon2d implements Polygon2d {
         return SimpleVector.createReadonly(maxX, maxY);
     }
 
-    /** @returns Copy of the polygon including its styles. */
+    /**
+     * Returns copy of the polygon including its styles.
+     *
+     * @returns Copy of the polygon including its styles.
+     */
     public clone(): AdvancedPolygon2d {
         const result = new AdvancedPolygon2d([...this.points]);
         result.fillColor = this.fillColor;

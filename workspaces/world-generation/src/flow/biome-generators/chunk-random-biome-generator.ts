@@ -13,6 +13,8 @@ export class ChunkRandomBiomeGenerator<BIOME extends string | number> implements
     private readonly chunkSize: number;
 
     /**
+     * Creates a new {@link ChunkRandomBiomeGenerator}.
+     *
      * @param seed - Noise seed.
      * @param availableBiomes - Biomes to choose from (must not be empty).
      * @param chunkSize - Size of a chunk in blocks.
@@ -34,7 +36,7 @@ export class ChunkRandomBiomeGenerator<BIOME extends string | number> implements
         });
     }
 
-    /** @inheritdoc */
+    /** Biome of the column at `(x, z)`; constant for the whole chunk. */
     public getBiomeFor(x: number, z: number): BIOME {
         const chunkX = Math.floor(x / this.chunkSize);
         const chunkZ = Math.floor(z / this.chunkSize);

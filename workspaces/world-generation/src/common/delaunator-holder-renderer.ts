@@ -7,7 +7,11 @@ import type { GraphVertexId } from "./graph-holder.ts";
 export class DelaunatorHolderRenderer {
     private readonly delaunatorHolder: DelaunatorHolder;
 
-    /** @param delaunatorHolder - Triangulation to render. */
+    /**
+     * Creates a new {@link DelaunatorHolderRenderer}.
+     *
+     * @param delaunatorHolder - Triangulation to render.
+     */
     public constructor(
         delaunatorHolder: DelaunatorHolder,
     ) {

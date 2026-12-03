@@ -27,7 +27,11 @@ export interface StaticMapRendererParams {
     readonly canvasSize?: ReadonlySimpleVector2;
     /** Size of a tile in pixels (`direct` mode only). */
     readonly tileSize?: ReadonlySimpleVector2;
-    /** @default "direct" */
+    /**
+     * Rendering strategy.
+     *
+     * @default "direct"
+     */
     readonly mode?: StaticMapRenderMode;
     /** Creates the helper canvas of the `small-canvas` and `image-data` modes. */
     readonly createCanvas?: () => HTMLCanvasElement;
@@ -44,6 +48,7 @@ function requireContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 /** Renders tiles of a static map generator into a canvas. */
 export class StaticMapRenderer {
+    /** Renders directly. */
     private renderDirectly<T>(
         generator: AbstractStaticMapGenerator<T>,
         colorProvider: ColorProvider<T>,
@@ -66,6 +71,7 @@ export class StaticMapRenderer {
         }
     }
 
+    /** Draws scaled. */
     private drawScaled(
         source: HTMLCanvasElement,
         context: CanvasRenderingContext2D,
@@ -78,6 +84,7 @@ export class StaticMapRenderer {
         context.imageSmoothingEnabled = prevImageSmoothingEnabled;
     }
 
+    /** Renders using small canvas. */
     private renderUsingSmallCanvas<T>(
         generator: AbstractStaticMapGenerator<T>,
         colorProvider: ColorProvider<T>,
@@ -92,6 +99,7 @@ export class StaticMapRenderer {
         this.drawScaled(smallCanvas, context, canvasSize);
     }
 
+    /** Renders using small canvas and image data. */
     private renderUsingSmallCanvasAndImageData<T>(
         generator: AbstractStaticMapGenerator<T>,
         colorProvider: ColorProvider<T>,

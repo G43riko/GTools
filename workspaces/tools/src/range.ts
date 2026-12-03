@@ -21,7 +21,9 @@ import type { RandomNumberDefinition } from "./random.ts";
  * const v = Range.randomInt(r); // integer from 1..3
  */
 export class Range<T> {
+    /** Minimal corner. */
     public readonly min: T;
+    /** Maximal corner. */
     public readonly max: T;
 
     /**

@@ -10,6 +10,8 @@ export class PerlinTerrainHeightGenerator<BIOME extends string | number> impleme
     private readonly maxValue: number;
 
     /**
+     * Creates a new {@link PerlinTerrainHeightGenerator}.
+     *
      * @param seed - Noise seed.
      * @param minValue - Lowest possible height.
      * @param maxValue - Highest possible height.
@@ -28,7 +30,7 @@ export class PerlinTerrainHeightGenerator<BIOME extends string | number> impleme
         });
     }
 
-    /** @inheritdoc */
+    /** Perlin noise height at `(x, z)`. */
     public getHeightFor(x: number, z: number): number {
         // noise is in -1..1, map it to 0..1
         return (this.noise(x - z, z + x) + 1) / 2 * this.range + this.minValue;

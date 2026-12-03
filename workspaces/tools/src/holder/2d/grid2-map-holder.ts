@@ -22,6 +22,8 @@ export class Grid2MapHolder<T> implements Grid2Holder<T> {
     public readonly data: T[][];
 
     /**
+     * Creates a new {@link Grid2MapHolder}.
+     *
      * @param data - Columns of the grid; all columns must have the same length.
      */
     public constructor(data: T[][]) {

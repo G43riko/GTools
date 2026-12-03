@@ -108,7 +108,11 @@ export class Quaternion extends Vector4 {
         return result;
     }
 
-    /** @returns Copy of this quaternion. */
+    /**
+     * Returns copy of this quaternion.
+     *
+     * @returns Copy of this quaternion.
+     */
     public override clone(): Quaternion {
         return new Quaternion(this.x, this.y, this.z, this.w);
     }

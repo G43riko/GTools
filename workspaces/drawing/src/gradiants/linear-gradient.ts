@@ -4,7 +4,9 @@ import type { Gradient } from "./gradient.ts";
 
 /** Gradient along the line from `startPoint` to `endPoint` (in percents of the shape bounding box). */
 export interface LinearGradient extends Gradient {
+    /** Start point. */
     readonly startPoint: ReadonlySimpleVector2;
+    /** End point. */
     readonly endPoint: ReadonlySimpleVector2;
 }
 

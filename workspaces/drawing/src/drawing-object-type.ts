@@ -1,3 +1,4 @@
+/** Discriminator values of drawing objects. */
 export const DrawingObjectType = {
     RECTANGLE: "RECTANGLE",
     TEXT: "TEXT",
@@ -8,4 +9,5 @@ export const DrawingObjectType = {
     POLYGON: "POLYGON",
     PATH: "PATH",
 };
+/** Discriminator values of drawing objects. */
 export type DrawingObjectType = (typeof DrawingObjectType)[keyof typeof DrawingObjectType];

@@ -52,10 +52,155 @@ export class Random {
         this.state = typeof seed === "number" ? seed : Math.floor(Math.random() * (Random.m - 1));
     }
 
+    /**
+     * Returns a floating-point number based on flexible random range definitions.
+     *
+     * Accepts a single number (returns it as-is), a [min, max] tuple, a {min, max} object,
+     * or two numeric parameters (min, max). The method will generate a random float within
+     * the specified range if a range is provided, or return the number directly if not.
+     *
+     * @example
+     * ```ts
+     * Random.valueFromF(5);                        // → 5
+     * Random.valueFromF(1, 10);                    // → random float between 1 and 10
+     * Random.valueFromF([2, 4]);                   // → random float between 2 and 4
+     * Random.valueFromF({ min: 0.5, max: 1.5 });   // → random float between 0.5 and 1.5
+     * ```
+     *
+     * @typeParam T - Must be a number type (float).
+     *
+     * @param valueOrMinOrRange - Defines the source of the value:
+     * - A single number → returns that number.
+     * - A tuple `[min, max]` → random float between `min` and `max`.
+     * - An object `{ min, max }` → random float between `min` and `max`.
+     * - Used with `max` param → random float between `valueOrMinOrRange` (min) and `max`.
+     *
+     * @param max - Optional maximum value, used when the first param is a minimum number.
+     *
+     * @returns A number, either directly from input or randomly generated within the range.
+     *
+     * @throws {Error} If the input does not match any supported form.
+     */
     public static valueFromF(min: number, max: number): number;
+    /**
+     * Returns a floating-point number based on flexible random range definitions.
+     *
+     * Accepts a single number (returns it as-is), a [min, max] tuple, a {min, max} object,
+     * or two numeric parameters (min, max). The method will generate a random float within
+     * the specified range if a range is provided, or return the number directly if not.
+     *
+     * @example
+     * ```ts
+     * Random.valueFromF(5);                        // → 5
+     * Random.valueFromF(1, 10);                    // → random float between 1 and 10
+     * Random.valueFromF([2, 4]);                   // → random float between 2 and 4
+     * Random.valueFromF({ min: 0.5, max: 1.5 });   // → random float between 0.5 and 1.5
+     * ```
+     *
+     * @typeParam T - Must be a number type (float).
+     *
+     * @param valueOrMinOrRange - Defines the source of the value:
+     * - A single number → returns that number.
+     * - A tuple `[min, max]` → random float between `min` and `max`.
+     * - An object `{ min, max }` → random float between `min` and `max`.
+     * - Used with `max` param → random float between `valueOrMinOrRange` (min) and `max`.
+     *
+     * @param max - Optional maximum value, used when the first param is a minimum number.
+     *
+     * @returns A number, either directly from input or randomly generated within the range.
+     *
+     * @throws {Error} If the input does not match any supported form.
+     */
     public static valueFromF(data: readonly [min: number, max: number]): number;
+    /**
+     * Returns a floating-point number based on flexible random range definitions.
+     *
+     * Accepts a single number (returns it as-is), a [min, max] tuple, a {min, max} object,
+     * or two numeric parameters (min, max). The method will generate a random float within
+     * the specified range if a range is provided, or return the number directly if not.
+     *
+     * @example
+     * ```ts
+     * Random.valueFromF(5);                        // → 5
+     * Random.valueFromF(1, 10);                    // → random float between 1 and 10
+     * Random.valueFromF([2, 4]);                   // → random float between 2 and 4
+     * Random.valueFromF({ min: 0.5, max: 1.5 });   // → random float between 0.5 and 1.5
+     * ```
+     *
+     * @typeParam T - Must be a number type (float).
+     *
+     * @param valueOrMinOrRange - Defines the source of the value:
+     * - A single number → returns that number.
+     * - A tuple `[min, max]` → random float between `min` and `max`.
+     * - An object `{ min, max }` → random float between `min` and `max`.
+     * - Used with `max` param → random float between `valueOrMinOrRange` (min) and `max`.
+     *
+     * @param max - Optional maximum value, used when the first param is a minimum number.
+     *
+     * @returns A number, either directly from input or randomly generated within the range.
+     *
+     * @throws {Error} If the input does not match any supported form.
+     */
     public static valueFromF(value: number): number;
+    /**
+     * Returns a floating-point number based on flexible random range definitions.
+     *
+     * Accepts a single number (returns it as-is), a [min, max] tuple, a {min, max} object,
+     * or two numeric parameters (min, max). The method will generate a random float within
+     * the specified range if a range is provided, or return the number directly if not.
+     *
+     * @example
+     * ```ts
+     * Random.valueFromF(5);                        // → 5
+     * Random.valueFromF(1, 10);                    // → random float between 1 and 10
+     * Random.valueFromF([2, 4]);                   // → random float between 2 and 4
+     * Random.valueFromF({ min: 0.5, max: 1.5 });   // → random float between 0.5 and 1.5
+     * ```
+     *
+     * @typeParam T - Must be a number type (float).
+     *
+     * @param valueOrMinOrRange - Defines the source of the value:
+     * - A single number → returns that number.
+     * - A tuple `[min, max]` → random float between `min` and `max`.
+     * - An object `{ min, max }` → random float between `min` and `max`.
+     * - Used with `max` param → random float between `valueOrMinOrRange` (min) and `max`.
+     *
+     * @param max - Optional maximum value, used when the first param is a minimum number.
+     *
+     * @returns A number, either directly from input or randomly generated within the range.
+     *
+     * @throws {Error} If the input does not match any supported form.
+     */
     public static valueFromF<T extends number>(valueOrRange: RandomNumberDefinition<T>): number;
+    /**
+     * Returns a floating-point number based on flexible random range definitions.
+     *
+     * Accepts a single number (returns it as-is), a [min, max] tuple, a {min, max} object,
+     * or two numeric parameters (min, max). The method will generate a random float within
+     * the specified range if a range is provided, or return the number directly if not.
+     *
+     * @example
+     * ```ts
+     * Random.valueFromF(5);                        // → 5
+     * Random.valueFromF(1, 10);                    // → random float between 1 and 10
+     * Random.valueFromF([2, 4]);                   // → random float between 2 and 4
+     * Random.valueFromF({ min: 0.5, max: 1.5 });   // → random float between 0.5 and 1.5
+     * ```
+     *
+     * @typeParam T - Must be a number type (float).
+     *
+     * @param valueOrMinOrRange - Defines the source of the value:
+     * - A single number → returns that number.
+     * - A tuple `[min, max]` → random float between `min` and `max`.
+     * - An object `{ min, max }` → random float between `min` and `max`.
+     * - Used with `max` param → random float between `valueOrMinOrRange` (min) and `max`.
+     *
+     * @param max - Optional maximum value, used when the first param is a minimum number.
+     *
+     * @returns A number, either directly from input or randomly generated within the range.
+     *
+     * @throws {Error} If the input does not match any supported form.
+     */
     public static valueFromF<T extends number>(minOrRage: RandomNumberDefinition<T>, max?: number): number;
     /**
      * Returns a floating-point number based on flexible random range definitions.
@@ -106,10 +251,15 @@ export class Random {
         throw new Error(`Invalid params Random.valueFrom(${valueOrMinOrRange}, ${max})`);
     }
 
+    /** Returns a value for integer coordinates. */
     public static valueFromI(min: number, max: number): number;
+    /** Returns a value for integer coordinates. */
     public static valueFromI(data: readonly [min: number, max: number]): number;
+    /** Returns a value for integer coordinates. */
     public static valueFromI(value: number): number;
+    /** Returns a value for integer coordinates. */
     public static valueFromI<T extends number>(valueOrRange: RandomNumberDefinition<T>): number;
+    /** Returns a value for integer coordinates. */
     public static valueFromI<T extends number>(minOrRage: RandomNumberDefinition<T>, max?: number): number;
     public static valueFromI<T extends number>(valueOrMinOrRange: RandomNumberDefinition<T>, max?: number): number {
         return Math.floor(Random.valueFromF(valueOrMinOrRange, max));
@@ -125,12 +275,15 @@ export class Random {
         return Math.floor(Math.random() * (max - min) + min);
     }
 
+    /** Returns the item at the index. */
     public static item<T>(array: readonly [T, ...T[]]): T;
+    /** Returns the item at the index. */
     public static item<T>(array: ArrayLike<T>): T | undefined;
     public static item<T>(array: ArrayLike<T>): T | undefined {
         return array[Random.intBetween(0, array.length)];
     }
 
+    /** Returns `count` random items (with repetitions). */
     public static items<T>(args: readonly T[], count: number): T[] {
         if (count > args.length) {
             throw new Error("Count exceeds array length");
@@ -141,6 +294,7 @@ export class Random {
         return args.toSorted(() => Math.random() - 0.5).slice(0, count);
     }
 
+    /** Returns a random item; throws for an empty array. */
     public static itemRequired<T>(array: ArrayLike<T>): T {
         if (array.length === 0) {
             throw new Error("Array is empty");
@@ -172,8 +326,95 @@ export class Random {
     public static angleInDegrees(): number {
         return this.intBetween(0, 360);
     }
+    /**
+     * Returns a boolean value (`true` or `false`) based on the given probability.
+     *
+     * The method uses `Math.random()` internally, which generates a floating-point
+     * number between 0 (inclusive) and 1 (exclusive). If the generated number is
+     * less than the provided probability, the function returns `true`; otherwise, `false`.
+     *
+     * @param {number} [probability=0.5] - A number between 0 and 1 representing
+     * the probability of returning `true`. Defaults to 0.5 (50% chance).
+     * @returns {boolean} - `true` with the given probability, `false` otherwise.
+     *
+     * @example
+     * // 50% chance of true
+     * Random.chance();
+     *
+     * @example
+     * ```ts
+     * // 20% chance of true
+     * Random.chance(0.2);
+     * ```
+     *
+     * ```ts
+     * import {assertEquals} from "@std/assert";
+     * // Always false
+     * assertEquals(Random.chance(0), false);
+     * assertEquals(Random.chance(1), true);
+     * // Always true
+     * Random.chance(1);
+     */
     public static chance(probability: 1): true;
+    /**
+     * Returns a boolean value (`true` or `false`) based on the given probability.
+     *
+     * The method uses `Math.random()` internally, which generates a floating-point
+     * number between 0 (inclusive) and 1 (exclusive). If the generated number is
+     * less than the provided probability, the function returns `true`; otherwise, `false`.
+     *
+     * @param {number} [probability=0.5] - A number between 0 and 1 representing
+     * the probability of returning `true`. Defaults to 0.5 (50% chance).
+     * @returns {boolean} - `true` with the given probability, `false` otherwise.
+     *
+     * @example
+     * // 50% chance of true
+     * Random.chance();
+     *
+     * @example
+     * ```ts
+     * // 20% chance of true
+     * Random.chance(0.2);
+     * ```
+     *
+     * ```ts
+     * import {assertEquals} from "@std/assert";
+     * // Always false
+     * assertEquals(Random.chance(0), false);
+     * assertEquals(Random.chance(1), true);
+     * // Always true
+     * Random.chance(1);
+     */
     public static chance(probability: 0): false;
+    /**
+     * Returns a boolean value (`true` or `false`) based on the given probability.
+     *
+     * The method uses `Math.random()` internally, which generates a floating-point
+     * number between 0 (inclusive) and 1 (exclusive). If the generated number is
+     * less than the provided probability, the function returns `true`; otherwise, `false`.
+     *
+     * @param {number} [probability=0.5] - A number between 0 and 1 representing
+     * the probability of returning `true`. Defaults to 0.5 (50% chance).
+     * @returns {boolean} - `true` with the given probability, `false` otherwise.
+     *
+     * @example
+     * // 50% chance of true
+     * Random.chance();
+     *
+     * @example
+     * ```ts
+     * // 20% chance of true
+     * Random.chance(0.2);
+     * ```
+     *
+     * ```ts
+     * import {assertEquals} from "@std/assert";
+     * // Always false
+     * assertEquals(Random.chance(0), false);
+     * assertEquals(Random.chance(1), true);
+     * // Always true
+     * Random.chance(1);
+     */
     public static chance(probability?: number): boolean;
     /**
      * Returns a boolean value (`true` or `false`) based on the given probability.
@@ -267,7 +508,17 @@ export class Random {
         return start + Math.floor(this.nextFloat() * (end - start));
     }
 
+    /**
+     * Selects a random item from a non-empty array.
+     * @param array - An array of items to choose from.
+     * @returns A random item from the array, or undefined if the array is empty.
+     */
     public nextItem<T>(array: readonly [T, ...T[]]): T;
+    /**
+     * Selects a random item from a non-empty array.
+     * @param array - An array of items to choose from.
+     * @returns A random item from the array, or undefined if the array is empty.
+     */
     public nextItem<T>(array: readonly T[]): T | undefined;
     /**
      * Selects a random item from a non-empty array.

@@ -1,3 +1,4 @@
+/** Closest point of the segment `(sx1, sy1)–(sx2, sy2)` to the point `(px, py)`. */
 export function pointLine2dClosest(
     sx1: number,
     sy1: number,

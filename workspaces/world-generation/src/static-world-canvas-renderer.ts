@@ -6,7 +6,11 @@ import type { MapHolderCell, StaticWorldHolder } from "./static-world-holder.ts"
 export class StaticWorldCanvasRenderer<Cell extends MapHolderCell = MapHolderCell, Biome extends string = string> {
     private readonly world: StaticWorldHolder<Cell, Biome>;
     private readonly voronoiRenderer: VoronoiCanvasRenderer;
-    /** @param world - World to render. */
+    /**
+     * Creates a new {@link StaticWorldCanvasRenderer}.
+     *
+     * @param world - World to render.
+     */
     public constructor(
         world: StaticWorldHolder<Cell, Biome>,
     ) {

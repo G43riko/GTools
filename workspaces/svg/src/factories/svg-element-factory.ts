@@ -19,16 +19,23 @@ interface CommonStyle {
  * Works both in the browser (real DOM elements) and in Deno/Node (string based {@link SvgElementProxy}).
  */
 export abstract class SvgElementFactory {
+    /** Type of the drawing objects this factory handles. */
     public abstract readonly type: DrawingObjectType;
+    /** Unique identifier. */
     public readonly id: string = `element-${idCounter++}`;
+    /** Svg ns. */
     protected static readonly svgNS = "http://www.w3.org/2000/svg";
+    /** Element. */
     protected readonly _element: SvgElementProxy;
+    /** CSS classes of the element. */
     public readonly classList: DOMTokenList;
 
+    /** Wrapped element. */
     public get element(): SvgElementProxy {
         return this._element;
     }
 
+    /** Returns the svg string. */
     public getSvgString(): string {
         return this._element.outerHTML;
     }
@@ -36,13 +43,16 @@ export abstract class SvgElementFactory {
     private _hoverStyles = "";
     private _styles = "";
     private readonly _defs: string[] = [];
+    /** Element name. */
     public readonly elementName: string;
+    /** Creates a new `SvgElementFactory`. */
     protected constructor(elementName: string) {
         this.elementName = elementName;
         this._element = SvgElementProxy.create(this.elementName);
         this.classList = this._element.classList;
     }
 
+    /** Adds class name. */
     public addClassName(className: string): this {
         this.classList.add(className);
 
@@ -86,6 +96,7 @@ export abstract class SvgElementFactory {
 
         return this;
     }
+    /** Sets the transform single. */
     public setTransformSingle(
         rot: number,
         originX: number,
@@ -105,6 +116,7 @@ export abstract class SvgElementFactory {
         return this;
     }
 
+    /** Sets the transform. */
     public setTransform(position: ReadonlySimpleVector2, rotation: number, scale: ReadonlySimpleVector2): this {
         return this.setTransformSingle(
             rotation,
@@ -117,12 +129,14 @@ export abstract class SvgElementFactory {
         );
     }
 
+    /** Sets the styles. */
     public setStyles(styles: string): this {
         this._styles = styles;
 
         return this;
     }
 
+    /** Sets the hover styles. */
     public setHoverStyles(hoverAble: string): this {
         this._hoverStyles = hoverAble;
 
@@ -135,6 +149,7 @@ export abstract class SvgElementFactory {
         return this;
     }
 
+    /** Returns the defs string. */
     public getDefsString(): string {
         if (!this._defs.length) {
             return "";
@@ -143,6 +158,7 @@ export abstract class SvgElementFactory {
         return `<defs>${this._defs.join(" ")}</defs>`;
     }
 
+    /** Returns the style string. */
     public getStyleString(): string {
         const styles: string[] = [];
 
@@ -168,6 +184,7 @@ export abstract class SvgElementFactory {
         return `<style>${styles.join(" ")}</style>`;
     }
 
+    /** Processes color attribute. */
     protected processColorAttribute(
         attribute: "fill" | "stroke",
         color?: string | Color | Gradient | undefined,
@@ -192,6 +209,7 @@ export abstract class SvgElementFactory {
         return this;
     }
 
+    /** Processes vector attributes. */
     protected processVectorAttributes(
         attributeX: "rx" | "cx" | "x" | "width",
         attributeY: "ry" | "cy" | "y" | "height",
@@ -209,6 +227,7 @@ export abstract class SvgElementFactory {
         return this;
     }
 
+    /** Processes number attribute. */
     protected processNumberAttribute(attribute: string, value?: number): this {
         if (typeof value === "number") {
             this._element.setAttribute(attribute as SvgElementProxyAttribute, value.toString());
@@ -219,10 +238,12 @@ export abstract class SvgElementFactory {
         return this;
     }
 
+    /** Returns the numeric attribute. */
     protected getNumericAttribute(key: SvgElementProxyAttribute): number {
         return +(this._element.getAttribute(key) as string);
     }
 
+    /** Returns the color attribute. */
     protected getColorAttribute(key: SvgElementProxyAttribute): string | Color {
         return this._element.getAttribute(key) as string;
     }

@@ -32,6 +32,7 @@ export class DelaunatorHolder {
     /** Input points. */
     public readonly vertices: readonly ReadonlySimpleVector2[];
 
+    /** Creates vertex array. */
     private createVertexArray(): readonly ReadonlySimpleVector2[] {
         const result = new Array<ReadonlySimpleVector2>();
 
@@ -45,6 +46,7 @@ export class DelaunatorHolder {
         return result;
     }
 
+    /** Creates a new `DelaunatorHolder`. */
     public constructor(
         delaunator: Delaunator<number[]>,
     ) {
@@ -264,6 +266,7 @@ export class DelaunatorHolder {
         return this.getCenterBetweenVertices(vertices[0], vertices[1], vertices[2]);
     }
 
+    /** Returns the center between vertices. */
     private getCenterBetweenVertices(
         a: ReadonlySimpleVector2,
         b: ReadonlySimpleVector2,

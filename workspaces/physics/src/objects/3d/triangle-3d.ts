@@ -4,12 +4,18 @@ import type { Object3D } from "./object-3d.ts";
 import { Plane3D } from "./plane-3d.ts";
 
 /**
+ * 3D triangle.
+ *
  * @see https://github.com/mrdoob/three.js/blob/dev/src/math/Triangle.js
  */
 export class Triangle3D implements Object3D {
+    /** First point. */
     public readonly pointA: ReadonlySimpleVector3;
+    /** Second point. */
     public readonly pointB: ReadonlySimpleVector3;
+    /** Point c. */
     public readonly pointC: ReadonlySimpleVector3;
+    /** Area of the triangle `v1, v2, v3`. */
     public static area(v1: ReadonlySimpleVector3, v2: ReadonlySimpleVector3, v3: ReadonlySimpleVector3): number {
         const v1v2 = { x: v2.x - v1.x, y: v2.y - v1.y, z: v2.z - v1.z };
         const v1v3 = { x: v3.x - v1.x, y: v3.y - v1.y, z: v3.z - v1.z };
@@ -24,6 +30,7 @@ export class Triangle3D implements Object3D {
         return area;
     }
 
+    /** Creates a new `Triangle3D`. */
     public constructor(
         pointA: ReadonlySimpleVector3,
         pointB: ReadonlySimpleVector3,
@@ -34,6 +41,7 @@ export class Triangle3D implements Object3D {
         this.pointC = pointC;
     }
 
+    /** Returns the normal. */
     public getNormal(): ReadonlySimpleVector3 {
         const AB = Vector3.sub(this.pointA, this.pointB);
         const AC = Vector3.sub(this.pointA, this.pointC);
@@ -41,6 +49,7 @@ export class Triangle3D implements Object3D {
         return AB.cross(AC).normalize();
     }
 
+    /** Returns the center point. */
     public getCenter(): ReadonlySimpleVector3 {
         return {
             x: (this.pointA.x + this.pointB.x + this.pointC.x) / 3,
@@ -49,6 +58,7 @@ export class Triangle3D implements Object3D {
         };
     }
 
+    /** Whether both objects are equal. */
     public equals(triangle: any): boolean {
         if (!triangle) {
             return false;
@@ -62,6 +72,7 @@ export class Triangle3D implements Object3D {
             Vector3.equals(triangle.pointC, this.pointC);
     }
 
+    /** Area of the triangle `v1, v2, v3`. */
     public get area(): number {
         return Triangle3D.area(this.pointA, this.pointB, this.pointC);
     }
@@ -142,6 +153,7 @@ export class Triangle3D implements Object3D {
         return !separatedOn(e0y * e1z - e0z * e1y, e0z * e1x - e0x * e1z, e0x * e1y - e0y * e1x);
     }
 
+    /** Converts to a min/max (bounding box) representation. */
     public toMinMax(): MinMax3D {
         return {
             min: {

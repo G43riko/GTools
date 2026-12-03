@@ -47,6 +47,7 @@ export class FpsCounter {
         return this.lastFps;
     }
 
+    /** Called on second. */
     private onSecond(): void {
         this.lastFps = this.tickCounter;
         this.tickCounter = 0;

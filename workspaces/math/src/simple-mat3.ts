@@ -26,6 +26,8 @@ export class SimpleMat3 {
     /** Matrix values in column-major order. */
     public readonly data: number[];
     /**
+     * Creates a new {@link SimpleMat3}.
+     *
      * @param data - 9 values in column-major order.
      */
     public constructor(
@@ -76,6 +78,7 @@ export class SimpleMat3 {
         return data;
     }
 
+    /** Sets the translation. */
     private static setTranslation(x: number, y: number, data: number[]): number[] {
         data[6] = x;
         data[7] = y;
@@ -83,6 +86,7 @@ export class SimpleMat3 {
         return data;
     }
 
+    /** Sets the scale. */
     private static setScale(x: number, y: number, data: number[]): number[] {
         data[0] = x;
         data[4] = y;
@@ -99,6 +103,14 @@ export class SimpleMat3 {
      * @returns The translation matrix.
      */
     public static fromTranslation(x: number, y: number): SimpleMat3;
+    /**
+     * Creates a translation matrix.
+     *
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The translation matrix.
+     */
     public static fromTranslation<T extends SimpleMat3>(x: number, y: number, out: T): T;
     public static fromTranslation<T extends SimpleMat3>(
         x: number,
@@ -120,6 +132,14 @@ export class SimpleMat3 {
      * @returns The scaling matrix.
      */
     public static fromScale(x: number, y: number): SimpleMat3;
+    /**
+     * Creates a scaling matrix.
+     *
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The scaling matrix.
+     */
     public static fromScale<T extends SimpleMat3>(x: number, y: number, out: T): T;
     public static fromScale<T extends SimpleMat3>(
         x: number,
@@ -152,6 +172,13 @@ export class SimpleMat3 {
      * @returns The rotation matrix.
      */
     public static fromRotation(angle: number): SimpleMat3;
+    /**
+     * Creates a rotation matrix.
+     *
+     * @param angle - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix.
+     * @returns The rotation matrix.
+     */
     public static fromRotation<T extends SimpleMat3>(angle: number, out: T): T;
     public static fromRotation<T extends SimpleMat3>(angle: number, out: T = SimpleMat3.create() as unknown as T): T {
         SimpleMat3.setIdentity(out.data);
@@ -206,6 +233,15 @@ export class SimpleMat3 {
      * @returns The translated matrix.
      */
     public static translate(a: SimpleMat3, x: number, y: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a translation matrix (`a × T`).
+     *
+     * @param a - Source matrix.
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The translated matrix.
+     */
     public static translate<T extends SimpleMat3>(a: SimpleMat3, x: number, y: number, out: T): T;
     public static translate<T extends SimpleMat3>(
         a: SimpleMat3,
@@ -244,6 +280,14 @@ export class SimpleMat3 {
      * @returns The rotated matrix.
      */
     public static rotate(a: SimpleMat3, rad: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a rotation matrix (`a × R`).
+     *
+     * @param a - Source matrix.
+     * @param rad - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The rotated matrix.
+     */
     public static rotate<T extends SimpleMat3>(a: SimpleMat3, rad: number, out: T): T;
     public static rotate<T extends SimpleMat3>(
         a: SimpleMat3,
@@ -360,6 +404,17 @@ export class SimpleMat3 {
         scaleX: number,
         scaleY: number,
     ): SimpleMat3;
+    /**
+     * Creates a matrix which scales, then rotates and finally translates a point (`T × R × S`).
+     *
+     * @param transitionX - Translation along the x axis.
+     * @param transitionY - Translation along the y axis.
+     * @param rotation - Counter-clockwise rotation in radians.
+     * @param scaleX - Scale along the x axis.
+     * @param scaleY - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The transformation matrix.
+     */
     public static getTransformationMatrix<T extends SimpleMat3>(
         transitionX: number,
         transitionY: number,
@@ -416,6 +471,15 @@ export class SimpleMat3 {
      * @returns The scaled matrix.
      */
     public static scale(a: SimpleMat3, x: number, y: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a scaling matrix (`a × S`).
+     *
+     * @param a - Source matrix.
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The scaled matrix.
+     */
     public static scale<T extends SimpleMat3>(a: SimpleMat3, x: number, y: number, out: T): T;
     public static scale<T extends SimpleMat3>(
         a: SimpleMat3,

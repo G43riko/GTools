@@ -1,10 +1,15 @@
 import type { Pair, ReadonlyMinMax2D, ReadonlySimpleVector2 } from "@g43/types";
 import { Vector2 } from "@g43/math";
 
+/** Entry of {@link SpatialHashGridFast}. */
 export interface SpatialHashGridFastClient {
+    /** Position (top-left corner). */
     readonly position: ReadonlySimpleVector2;
+    /** Size. */
     readonly size: ReadonlySimpleVector2;
+    /** Indices. */
     indices: undefined | Pair<ReadonlySimpleVector2>;
+    /** Query id. */
     queryId: number;
 }
 
@@ -18,6 +23,7 @@ export class SpatialHashGridFast {
     private readonly dimensions: ReadonlySimpleVector2;
     private readonly cells = new Map<string, Set<SpatialHashGridFastClient>>();
 
+    /** Creates a new `SpatialHashGridFast`. */
     public constructor(
         bounds: ReadonlyMinMax2D,
         dimensions: ReadonlySimpleVector2,
@@ -26,6 +32,7 @@ export class SpatialHashGridFast {
         this.dimensions = dimensions;
     }
 
+    /** Creates and inserts a new client. */
     public newClient(position: ReadonlySimpleVector2, size: ReadonlySimpleVector2): SpatialHashGridFastClient {
         const client: SpatialHashGridFastClient = {
             position,
@@ -38,6 +45,7 @@ export class SpatialHashGridFast {
         return client;
     }
 
+    /** Inserts a client into all cells it overlaps. */
     private insert(client: SpatialHashGridFastClient): void {
         const i1 = this.getCellIndex(client.position.x, client.position.y);
         const i2 = this.getCellIndex(client.position.x + client.size.x, client.position.y + client.size.y);
@@ -60,10 +68,12 @@ export class SpatialHashGridFast {
         }
     }
 
+    /** Returns the cell key. */
     private getCellKey(x: number, y: number): string {
         return `${x}-${y}`;
     }
 
+    /** Returns the cell index. */
     private getCellIndex(x: number, y: number): ReadonlySimpleVector2 {
         const sat = (val: number) => Math.min(1, Math.max(0, val));
         const xVal = sat((x - this.bounds.min.x) / (this.bounds.max.x - this.bounds.min.x));
@@ -75,6 +85,7 @@ export class SpatialHashGridFast {
         };
     }
 
+    /** Finds near. */
     public findNear(
         position: ReadonlySimpleVector2,
         size: ReadonlySimpleVector2,
@@ -104,6 +115,7 @@ export class SpatialHashGridFast {
         return result;
     }
 
+    /** Updates the client. */
     public updateClient(client: SpatialHashGridFastClient): void {
         const oldIndices = client.indices;
         const newIndices = this.getCellIndex(client.position.x, client.position.y);
@@ -116,6 +128,7 @@ export class SpatialHashGridFast {
         this.insert(client);
     }
 
+    /** Removes a client from the grid. */
     public remove(client: SpatialHashGridFastClient): void {
         if (!client.indices) {
             throw new Error("Client is not inserted in the grid");

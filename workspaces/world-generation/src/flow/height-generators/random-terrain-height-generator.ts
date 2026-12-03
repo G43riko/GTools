@@ -11,6 +11,8 @@ export class RandomTerrainHeightGenerator<BIOME extends string | number> impleme
     readonly #maxValue: number;
 
     /**
+     * Creates a new {@link RandomTerrainHeightGenerator}.
+     *
      * @param seed - Random seed.
      * @param minValue - Lowest height (inclusive).
      * @param maxValue - Highest height (exclusive).
@@ -25,7 +27,7 @@ export class RandomTerrainHeightGenerator<BIOME extends string | number> impleme
         this.#maxValue = maxValue;
     }
 
-    /** @inheritdoc */
+    /** Random height in the configured range. */
     public getHeightFor(_x: number, _z: number): number {
         return this.#random.nextIntBetween(this.#minValue, this.#maxValue);
     }

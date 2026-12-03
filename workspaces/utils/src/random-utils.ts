@@ -19,8 +19,23 @@ export function randomAngleInRadians(): number {
     return Math.random() * Math.PI * 2;
 }
 
+/**
+ * Returns `true` with the given probability.
+ *
+ * @param probability - value between 0 and 1 (0 = never, 1 = always)
+ */
 export function randomChance(probability: 1): true;
+/**
+ * Returns `true` with the given probability.
+ *
+ * @param probability - value between 0 and 1 (0 = never, 1 = always)
+ */
 export function randomChance(probability: 0): false;
+/**
+ * Returns `true` with the given probability.
+ *
+ * @param probability - value between 0 and 1 (0 = never, 1 = always)
+ */
 export function randomChance(probability: number): boolean;
 /**
  * Returns `true` with the given probability.
@@ -112,6 +127,8 @@ export class SeededRandom {
     private state: number;
 
     /**
+     * Creates a new {@link SeededRandom}.
+     *
      * @param seed - Number or string seed. Defaults to a random seed.
      */
     public constructor(seed: number | string = Math.floor(Math.random() * 0xFFFFFFFF)) {

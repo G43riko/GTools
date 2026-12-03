@@ -5,11 +5,15 @@ import type { MassAble2D } from "./object-2d.ts";
 import type { RayCast2D, RaycastResult } from "./ray-2d.ts";
 
 /**
+ * 2D circle with mass.
+ *
  * @see https://github.com/schteppe/p2.js/blob/master/src/shapes/Circle.js
  * @see https://github.com/excaliburjs/Excalibur/blob/main/src/engine/Collision/Colliders/CircleCollider.ts
  */
 export class Circle implements MassAble2D {
+    /** Radius. */
     public readonly radius: number;
+    /** Center point. */
     public readonly center: SimpleVector2;
     /** Gets the circumference of the circle */
     public get circuit(): number {

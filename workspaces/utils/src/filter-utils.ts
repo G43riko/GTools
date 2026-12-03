@@ -44,6 +44,7 @@ const NUMERIC_OPERATORS = new Set([
 ]);
 const VALID_OPERATORS = new Set([...EQUAL_OPERATORS, ...NUMERIC_OPERATORS, ...TYPEOF_OPERATORS]);
 
+/** Prefix characters of array matching modes. */
 const MatchCharacter = {
     /** Every array element must match. */
     EVERY: "&",

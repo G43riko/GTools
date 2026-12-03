@@ -20,13 +20,18 @@ import { AbstractStaticMapGenerator } from "./static-map-generator.ts";
  * ```
  */
 export class PerlinStaticMapGenerator extends AbstractStaticMapGenerator<number> {
+    /** Frequency. */
     public readonly frequency: number;
+    /** Octaves. */
     public readonly octaves: number;
+    /** Random seed. */
     public readonly seed: number;
+    /** Function returning the tile at a position. */
     public readonly provider: (x: number, y: number) => number;
     /** Cached tiles in row-major order; `NaN` marks a tile that was not computed yet. */
     private readonly cache: Float64Array;
 
+    /** Creates a new `PerlinStaticMapGenerator`. */
     public constructor(
         size: ReadonlySimpleVector2,
         frequency = 0.01,
@@ -41,6 +46,7 @@ export class PerlinStaticMapGenerator extends AbstractStaticMapGenerator<number>
         this.cache = new Float64Array(size.x * size.y).fill(NaN);
     }
 
+    /** Returns the tile at the position. */
     public override getTileFor(x: number, y: number): number {
         const width = this.mapSize.x;
         if (x < 0 || y < 0 || x >= width || y >= this.mapSize.y || x % 1 !== 0 || y % 1 !== 0) {

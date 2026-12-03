@@ -40,6 +40,8 @@ export class DrawerUtils {
     public static readonly PI05 = Math.PI * 0.5;
 
     /**
+     * Normalizes a size to a `[width, height]` tuple.
+     *
      * @param size - Size or single number.
      * @returns `[width, height]`.
      *
@@ -66,7 +68,19 @@ export class DrawerUtils {
      * @returns Value assignable to `fillStyle` / `strokeStyle`.
      */
     public static extractColor(color: CanvasGradient): CanvasGradient;
+    /**
+     * Converts a {@link Color} to its hex string, strings and gradients are returned as they are.
+     *
+     * @param color - Color to convert.
+     * @returns Value assignable to `fillStyle` / `strokeStyle`.
+     */
     public static extractColor(color: Color | string): string;
+    /**
+     * Converts a {@link Color} to its hex string, strings and gradients are returned as they are.
+     *
+     * @param color - Color to convert.
+     * @returns Value assignable to `fillStyle` / `strokeStyle`.
+     */
     public static extractColor(color: ColorType): string | CanvasGradient | CanvasPattern;
     public static extractColor(color: ColorType): string | CanvasGradient | CanvasPattern {
         if (typeof color === "string") {

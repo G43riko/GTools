@@ -1,6 +1,7 @@
 import { DurationUnit } from "@g43/enums";
 import { convertDuration } from "@g43/utils";
 
+/** Parses `true`/`false`, `yes`/`no`, `1`/`0` and similar values. */
 export function parseBooleanValue(stringValue: unknown): boolean {
     const value = String(stringValue)?.toLowerCase()?.trim();
     switch (value) {
@@ -29,6 +30,7 @@ export function parseBooleanValue(stringValue: unknown): boolean {
     }
 }
 
+/** Parses a duration like `1h 30m` (numbers are milliseconds) into `outputUnit`. */
 export function parseDuration(input: string | number, outputUnit = DurationUnit.MS): number {
     if (typeof input === "number") {
         return input;
@@ -65,6 +67,8 @@ export function parseDuration(input: string | number, outputUnit = DurationUnit.
 }
 
 /**
+ * Parses a size like `10 KB` or `2MB` into bytes.
+ *
  * @param input
  * @returns size in bytes
  */

@@ -38,6 +38,7 @@ export class TableMaker<T> {
         },
     };
 
+    /** Returns the text. */
     private getText<Key extends keyof T>(config: ColumnConfig<T, Key>, rowData: T): string | number {
         if (typeof config.customContent === "function") {
             return config.customContent(rowData) ?? "";
@@ -51,9 +52,11 @@ export class TableMaker<T> {
         return typeof value === "number" ? value : escapeHtml(String(value));
     }
 
+    /** Creates a new `TableMaker`. */
     public constructor(config: TableConfig<T>) {
         this.config = config;
     }
+    /** Renders the content. */
     public render(
         data: readonly T[],
         {
@@ -123,6 +126,7 @@ export class TableMaker<T> {
         </style>`;
     }
 
+    /** Renders header. */
     private renderHeader({ useTailwind = false, bgColor = "white" } = {}): string {
         const hasAnyFilter = this.config.columns.some((config) => !!config.filter);
         const renderFirstRow = (): string => {
@@ -149,6 +153,7 @@ export class TableMaker<T> {
         return `<thead>${renderFirstRow()}</thead>`;
     }
 
+    /** Whether this is visible. */
     private isVisible(column: ColumnConfig<T>): boolean {
         return !column.hidden;
     }
@@ -198,6 +203,7 @@ export class TableMaker<T> {
         return `<tfoot><tr>${texts.map((text) => `<td>${text ?? ""}</td>`).join("")}</tr></tfoot>`;
     }
 
+    /** Renders body. */
     private renderBody(data: readonly T[]): string {
         const renderCell = (rowData: T, config: ColumnConfig<T>, rowIndex: number, cellIndex: number): string => {
             const columntTitle = this.utils.getRowName(config);

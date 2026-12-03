@@ -14,10 +14,14 @@ import type { ReadonlySimpleVector3, SimpleVector3 } from "@g43/types";
  * ```
  */
 export class BoundingSphere {
+    /** Center point. */
     public readonly center: SimpleVector3;
+    /** Radius. */
     public radius: number;
 
     /**
+     * Creates a new {@link BoundingSphere}.
+     *
      * @param center - Center of the sphere.
      * @param radius - Radius of the sphere.
      */
@@ -67,7 +71,11 @@ export class BoundingSphere {
         return new BoundingSphere(center, Math.sqrt(radiusSqr) * (1 + Number.EPSILON));
     }
 
-    /** @returns Whether the point is inside or on the sphere. */
+    /**
+     * Returns whether the point is inside or on the sphere.
+     *
+     * @returns Whether the point is inside or on the sphere.
+     */
     public containsPoint(point: ReadonlySimpleVector3): boolean {
         const dx = point.x - this.center.x;
         const dy = point.y - this.center.y;
@@ -76,7 +84,11 @@ export class BoundingSphere {
         return dx * dx + dy * dy + dz * dz <= this.radius * this.radius;
     }
 
-    /** @returns Whether the spheres overlap or touch. */
+    /**
+     * Returns whether the spheres overlap or touch.
+     *
+     * @returns Whether the spheres overlap or touch.
+     */
     public intersectsSphere(other: BoundingSphere): boolean {
         const dx = other.center.x - this.center.x;
         const dy = other.center.y - this.center.y;

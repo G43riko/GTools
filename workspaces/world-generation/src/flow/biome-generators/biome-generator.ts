@@ -3,6 +3,8 @@ import { Grid2ArrayHolder, type Grid2Holder } from "@g43/tools";
 /** Assigns a biome to every world column. */
 export interface BiomeGenerator<Type extends string | number> {
     /**
+     * Biome of the column at `(x, z)`.
+     *
      * @param x - Global X block coordinate.
      * @param z - Global Z block coordinate.
      * @returns Biome of the column.

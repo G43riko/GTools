@@ -3,6 +3,7 @@ import { Curve } from "./curve.ts";
 
 /** Base class of 2D curves. */
 export abstract class Curve2D extends Curve<ReadonlySimpleVector2> {
+    /** Distance between two points. */
     protected distance(a: ReadonlySimpleVector2, b: ReadonlySimpleVector2): number {
         const dx = b.x - a.x;
         const dy = b.y - a.y;

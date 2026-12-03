@@ -16,6 +16,7 @@ import { SvgElementFactory } from "./svg-element-factory.ts";
  * ```
  */
 export class SvgCircleElementFactory extends SvgElementFactory {
+    /** Discriminator of the object type. */
     public readonly type: typeof DrawingObjectType.CIRCLE = DrawingObjectType.CIRCLE;
 
     /** Creates a factory from a drawing circle. */
@@ -78,6 +79,7 @@ export class SvgCircleElementFactory extends SvgElementFactory {
 
     /** Sets `cx` and `cy`. */
     public setCenter(center: ReadonlySimpleVector2): this;
+    /** Sets `cx` and `cy`. */
     public setCenter(x: number, y: number): this;
     public setCenter(
         valueA: ReadonlySimpleVector2 | number,

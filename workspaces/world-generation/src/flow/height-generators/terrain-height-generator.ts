@@ -5,6 +5,8 @@
  */
 export interface TerrainHeightGenerator<BIOME extends string | number> {
     /**
+     * Terrain height of the column at `(x, z)`.
+     *
      * @param x - Global X block coordinate.
      * @param z - Global Z block coordinate.
      * @param biome - Biome of the column.

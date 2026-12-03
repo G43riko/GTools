@@ -29,6 +29,8 @@ export class SpatialHashBucket<T extends SpatialHashEntity = SpatialHashEntity> 
     }
 
     /**
+     * Creates a new {@link SpatialHashBucket}.
+     *
      * @param index - Index of the cell in the grid (row-major).
      */
     public constructor(index: number) {
@@ -110,11 +112,14 @@ export class StaticSpatialHash<T extends SpatialHashEntity = SpatialHashEntity> 
     public readonly height: number;
     /** Size of a single cell. */
     public readonly tileSize: number;
+    /** Buckets. */
     protected readonly buckets: SpatialHashBucket<T>[];
     /** Extra distance added to every query (see {@link StaticSpatialHashWithSmallObjects}). */
     protected readonly queryMargin: number = 0;
 
     /**
+     * Creates a new {@link StaticSpatialHash}.
+     *
      * @param width - Number of columns.
      * @param height - Number of rows.
      * @param tileSize - Size of a single cell.
@@ -188,10 +193,12 @@ export class StaticSpatialHash<T extends SpatialHashEntity = SpatialHashEntity> 
         }
     }
 
+    /** Clamps a column index into the grid. */
     private clampColumn(column: number): number {
         return column < 0 ? 0 : column >= this.width ? this.width - 1 : column;
     }
 
+    /** Clamps a row index into the grid. */
     private clampRow(row: number): number {
         return row < 0 ? 0 : row >= this.height ? this.height - 1 : row;
     }
@@ -259,9 +266,12 @@ export class StaticSpatialHash<T extends SpatialHashEntity = SpatialHashEntity> 
  */
 export class StaticSpatialHashWithSmallObjects<T extends SpatialHashEntity = SpatialHashEntity>
     extends StaticSpatialHash<T> {
+    /** Query margin. */
     protected override readonly queryMargin: number;
 
     /**
+     * Creates a new {@link StaticSpatialHashWithSmallObjects}.
+     *
      * @param width - Number of columns.
      * @param height - Number of rows.
      * @param tileSize - Size of a single cell (and maximal radius of an entity).

@@ -8,6 +8,7 @@ export class QuadraticBezierCurve2D extends Curve2D {
     private readonly v0: ReadonlySimpleVector2;
     private readonly v1: ReadonlySimpleVector2;
     private readonly v2: ReadonlySimpleVector2;
+    /** Creates a new `QuadraticBezierCurve2D`. */
     public constructor(
         v0: ReadonlySimpleVector2 = SimpleVector.ZERO_2,
         v1: ReadonlySimpleVector2 = SimpleVector.ZERO_2,

@@ -1,5 +1,6 @@
 import type { SimpleVector3 } from "@g43/types";
 
+/** Closest point of the 3D segment `s1–s2` to the point `p`. */
 export function getClosestPointOnLine(
     sx1: number,
     sy1: number,

@@ -6,7 +6,11 @@ import type { VoronoiDataHolder } from "../../common/voronoi/voronoi-data.ts";
 export class VoronoiSvgRenderer {
     private readonly voronoi: VoronoiDataHolder;
 
-    /** @param voronoi - Voronoi diagram to render. */
+    /**
+     * Creates a new {@link VoronoiSvgRenderer}.
+     *
+     * @param voronoi - Voronoi diagram to render.
+     */
     public constructor(
         voronoi: VoronoiDataHolder,
     ) {
@@ -14,6 +18,8 @@ export class VoronoiSvgRenderer {
     }
 
     /**
+     * Renders every cell as a colored polygon.
+     *
      * @returns `<g>` element with a randomly (but deterministically) colored polygon per cell.
      */
     public renderCells(): SvgElementProxy {
