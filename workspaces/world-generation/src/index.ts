@@ -11,6 +11,7 @@ export * from "./common/map-land-generator-factory.ts";
 
 export * from "./common/delaunator-holder-renderer.ts";
 export * from "./common/delaunator-holder.ts";
+export type { default as Delaunator } from "delaunator";
 export * from "./common/graph-holder.ts";
 export * from "./common/jitter-grid.ts";
 export * from "./common/jitter-grid-canvas-renderer.ts";

@@ -4,9 +4,12 @@ import { SvgElementProxy } from "../proxy/svg-element-proxy.ts";
 import { SvgDiagram } from "./svg-diagram.ts";
 import type { SimpleVector2 } from "@g43/types";
 
-type DiagramProvider<PropType, DataType> = PropType | ((data: DataType, index: number) => PropType);
-type DiagramColorProvider<DataType> = DiagramProvider<string | Color, DataType>;
-type DiagramNumberProvider<DataType> = DiagramProvider<number, DataType>;
+/** Constant value or a function of the data item. */
+export type DiagramProvider<PropType, DataType> = PropType | ((data: DataType, index: number) => PropType);
+/** Color or a color provider. */
+export type DiagramColorProvider<DataType> = DiagramProvider<string | Color, DataType>;
+/** Number or a number provider. */
+export type DiagramNumberProvider<DataType> = DiagramProvider<number, DataType>;
 
 function isDiagramProviderFunction<S, T>(item: DiagramProvider<S, T>): item is (data: T, index: number) => S {
     return typeof item === "function";

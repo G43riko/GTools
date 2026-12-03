@@ -17,7 +17,7 @@ import type { Polygon2d } from "./polygon-2d.ts";
  * ```
  */
 export class AdvancedPolygon2d implements Polygon2d {
-    public readonly type = DrawingObjectType.POLYGON;
+    public readonly type: typeof DrawingObjectType.POLYGON = DrawingObjectType.POLYGON;
     public fillColor: Color = Color.WHITE;
     public fillOpacity = 1;
     public strokeColor: Color = Color.BLACK;

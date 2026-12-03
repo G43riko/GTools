@@ -5,7 +5,7 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 
 /** Builder of closed polygons (rendered as an SVG `<path>` ending with `Z`). */
 export class SvgPolygonElementFactory extends SvgPathElementFactory {
-    public override readonly type = DrawingObjectType.POLYGON;
+    public override readonly type: typeof DrawingObjectType.POLYGON = DrawingObjectType.POLYGON;
     private points: ReadonlySimpleVector2[] = [];
 
     public static fromPolygon(

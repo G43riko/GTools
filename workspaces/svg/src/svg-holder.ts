@@ -6,12 +6,15 @@ import { SvgPathElementFactory } from "./factories/svg-path-element-factory.ts";
 import { SvgRectElementFactory } from "./factories/svg-rect-element-factory.ts";
 import { SvgElementProxy } from "./proxy/svg-element-proxy.ts";
 
-const svgHolderAddParameter: {
+/** Factory creators passed to {@link SvgHolder.add}. */
+export interface SvgHolderFactories {
     readonly rect: () => SvgRectElementFactory;
     readonly circle: () => SvgCircleElementFactory;
     readonly path: () => SvgPathElementFactory;
     readonly arc: () => SvgArcElementFactory;
-} = Object.freeze(
+}
+
+const svgHolderAddParameter: SvgHolderFactories = Object.freeze(
     {
         rect: () => new SvgRectElementFactory(),
         circle: () => new SvgCircleElementFactory(),
@@ -83,7 +86,7 @@ export class SvgHolder {
      */
     public add(
         callback: (
-            creator: typeof svgHolderAddParameter,
+            creator: SvgHolderFactories,
         ) => SvgElementFactory | SVGElement,
     ): this {
         return this.append(callback(svgHolderAddParameter));

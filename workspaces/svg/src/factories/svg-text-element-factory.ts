@@ -15,7 +15,7 @@ import type { PartiallyRequired, ReadonlySimpleVector2 } from "@g43/types";
  * ```
  */
 export class SvgTextElementFactory extends SvgElementFactory {
-    public readonly type = DrawingObjectType.TEXT;
+    public readonly type: typeof DrawingObjectType.TEXT = DrawingObjectType.TEXT;
 
     public static from(
         text: PartiallyRequired<Text, "x" | "y" | "text" | "type">,

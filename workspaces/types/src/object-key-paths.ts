@@ -1,4 +1,5 @@
-type GenNode<K extends string | number, IsRoot extends boolean> = IsRoot extends true ? `${K}`
+/** Helper of the key path types: a key, prefixed with a dot unless it is the root. */
+export type GenNode<K extends string | number, IsRoot extends boolean> = IsRoot extends true ? `${K}`
     : `.${K}` | (K extends number ? `[${K}]` | `.[${K}]` : never);
 
 /**

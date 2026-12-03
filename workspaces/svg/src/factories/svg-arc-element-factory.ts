@@ -17,7 +17,7 @@ import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
  * ```
  */
 export class SvgArcElementFactory extends SvgPathElementFactory {
-    public override readonly type = DrawingObjectType.ARC;
+    public override readonly type: typeof DrawingObjectType.ARC = DrawingObjectType.ARC;
     private _innerRadius = NaN;
     private _outerRadius = 50;
     private _startAngle = 0;

@@ -4,7 +4,7 @@ import { SvgElementFactory } from "./svg-element-factory.ts";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 
 export class SvgRectElementFactory extends SvgElementFactory {
-    public readonly type = DrawingObjectType.RECTANGLE;
+    public readonly type: typeof DrawingObjectType.RECTANGLE = DrawingObjectType.RECTANGLE;
 
     public static fromRectangle(
         rectangle: Rectangle,

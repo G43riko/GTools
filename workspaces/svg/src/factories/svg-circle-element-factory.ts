@@ -16,7 +16,7 @@ import { SvgElementFactory } from "./svg-element-factory.ts";
  * ```
  */
 export class SvgCircleElementFactory extends SvgElementFactory {
-    public readonly type = DrawingObjectType.CIRCLE;
+    public readonly type: typeof DrawingObjectType.CIRCLE = DrawingObjectType.CIRCLE;
 
     /** Creates a factory from a drawing circle. */
     public static fromCircle(

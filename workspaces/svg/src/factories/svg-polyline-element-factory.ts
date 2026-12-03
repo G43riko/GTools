@@ -4,7 +4,7 @@ import { SvgElementFactory } from "./svg-element-factory.ts";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 /** Builder of open polylines (rendered as an unfilled SVG `<path>`). */
 export class SvgPolylineElementFactory extends SvgElementFactory {
-    public readonly type = DrawingObjectType.POLYLINE;
+    public readonly type: typeof DrawingObjectType.POLYLINE = DrawingObjectType.POLYLINE;
     private points: ReadonlySimpleVector2[] = [];
 
     public setStrokeColor(color: string | Color): this {
