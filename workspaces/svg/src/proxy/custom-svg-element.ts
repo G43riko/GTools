@@ -106,20 +106,22 @@ export class CustomSvgElement implements SvgElementProxy {
         };
     }
 
+    /** No-op: a string based element is never rendered, so it cannot receive events. */
     public addEventListener<K extends keyof SVGElementEventMap>(
         _type: K,
         _listener: (this: SVGElement, ev: SVGElementEventMap[K]) => any,
         _options?: boolean | AddEventListenerOptions,
     ): void {
-        throw new Error("Not implemented");
+        // intentionally empty
     }
 
+    /** No-op: a string based element is never rendered, so it cannot receive events. */
     public removeEventListener<K extends keyof SVGElementEventMap>(
         _type: K,
         _listener: (this: SVGElement, ev: SVGElementEventMap[K]) => any,
         _options?: boolean | AddEventListenerOptions,
     ): void {
-        throw new Error("Not implemented");
+        // intentionally empty
     }
 
     public setParent(parent: SvgElementProxy): void {

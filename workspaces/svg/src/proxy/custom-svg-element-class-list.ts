@@ -65,11 +65,30 @@ export class CustomSvgElementClassList implements DOMTokenList {
         return true;
     }
 
+    /**
+     * Like `DOMTokenList.supports` of `classList`, which has no supported tokens list.
+     *
+     * @throws TypeError always.
+     */
     public supports(_token: string): boolean {
-        throw new Error("Not implemented");
+        throw new TypeError("classList has no supported tokens");
     }
 
-    public toggle(_token: string, _force?: boolean): boolean {
-        return false;
+    /**
+     * Adds the token when missing, removes it when present; `force` adds (`true`) or removes (`false`) it.
+     * (Used to do nothing and always return `false`.)
+     *
+     * @returns Whether the token is present afterwards.
+     */
+    public toggle(token: string, force?: boolean): boolean {
+        const present = this.classNames.includes(token);
+        const shouldBePresent = force ?? !present;
+        if (shouldBePresent && !present) {
+            this.add(token);
+        } else if (!shouldBePresent && present) {
+            this.remove(token);
+        }
+
+        return shouldBePresent;
     }
 }
