@@ -13,7 +13,7 @@ export class NumberCounterTickable {
      * @param tickDuration - The duration of each tick interval in milliseconds. Defaults to 1000ms (1 second)
      */
     public constructor(tickDuration = 1000) {
-        this.interval = setInterval(() => this.second(), tickDuration);
+        this.interval = setInterval(() => this.second(), tickDuration) as any;
     }
 
     /**

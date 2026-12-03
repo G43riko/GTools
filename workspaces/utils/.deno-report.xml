@@ -2,7 +2,7 @@
 <testsuites name="deno test" tests="1" failures="0" errors="0" time="0.008">
     <testsuite name="./src/string-utils/string-utils.spec.ts" tests="1" disabled="1" errors="0" failures="0">
         <testcase name="StringUtils" classname="./src/string-utils/string-utils.spec.ts" line="9" col="1">
-            <skipped/>
+            <skipped />
         </testcase>
     </testsuite>
 </testsuites>

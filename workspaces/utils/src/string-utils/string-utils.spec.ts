@@ -21,7 +21,6 @@ describe("StringUtils", () => {
         assertEquals(removeAccentedCharacters(finalTestString), finalResultString);
         assertEquals(removeAccentedCharacters(finalResultString), finalResultString);
         assertEquals(removeAccentedCharacters(MockData.charactersString), MockData.charactersString);
-
     });
     describe("levenshtein", () => {
         it("identical strings return 0", () => {

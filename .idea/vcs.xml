@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AgentCommitMessageProject"><![CDATA[{
+    <component name="AgentCommitMessageProject">
+        <![CDATA[{
   "mode": "CUSTOM",
   "instruction": "Avoid overly verbose descriptions or unnecessary details. Use Conventional Commit format. Add scope. Avoid using backticks or quotes"
-}]]></component>
-  <component name="VcsDirectoryMappings">
-    <mapping directory="$PROJECT_DIR$" vcs="Git" />
-  </component>
+}]]>
+    </component>
+    <component name="VcsDirectoryMappings">
+        <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    </component>
 </project>
