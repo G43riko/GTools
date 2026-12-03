@@ -2,6 +2,20 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import { DrawingObjectType, type Ellipse, PositionAble, SizeAble } from "@g43/drawing";
 import { SvgPathElementFactory } from "./svg-path-element-factory.ts";
 
+/**
+ * Builder of circular arcs, pie slices and rings (rendered as an SVG `<path>`).
+ *
+ * The arc goes from `startAngle` to `endAngle` in the negative direction (angles in radians). With an inner radius the
+ * shape is a ring segment, otherwise a pie slice.
+ *
+ * @example
+ * ```ts
+ * import { assert } from "@std/assert";
+ *
+ * const slice = new SvgArcElementFactory().setCenter(50, 50).setOuterRadius(40).setStartAngle(Math.PI).setEndAngle(0);
+ * assert(slice.getSvgString().startsWith("<path"));
+ * ```
+ */
 export class SvgArcElementFactory extends SvgPathElementFactory {
     public override readonly type = DrawingObjectType.ARC;
     private _innerRadius = NaN;
@@ -17,74 +31,62 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return factory.setFrom(ellipse);
     }
 
-    public override patchFrom(ellipse: Ellipse): this {
-        try {
+    /**
+     * Applies the defined properties of an ellipse.
+     *
+     * Same convention as the canvas drawer: `x`/`y` is the top-left corner and `width`/`height` the full size, so the
+     * center is in the middle of the box and the radius is half of the size (`innerWidth`/`innerHeight` likewise).
+     *
+     * @param ellipse - Source ellipse (only circular ellipses are supported).
+     * @returns This factory.
+     */
+    public override patchFrom(ellipse: Partial<Ellipse>): this {
+        const hasPosition = (typeof ellipse.x === "number" && typeof ellipse.y === "number") || !!ellipse.position;
+        const hasSize = (typeof ellipse.width === "number" && typeof ellipse.height === "number") || !!ellipse.size;
+        if (hasPosition && hasSize) {
             const position = PositionAble.extractPosition(ellipse);
             const size = SizeAble.extractSize(ellipse);
-            const center = {
-                x: position.x + size.x,
-                y: position.y + size.y,
-            };
-
-            this.setCenter(center);
-
-            if (ellipse.innerWidth !== ellipse.innerHeight) {
-                console.warn("Ellipse with not equal sizes are not supported yet");
-            }
             if (size.x !== size.y) {
                 console.warn("Ellipse with not equal sizes are not supported yet");
             }
-            const innerRadius = (ellipse.innerWidth + ellipse.innerHeight) / 2 || 0;
-            const outerRadius = (size.x + size.y) / 2;
-
-            this.setInnerRadius(innerRadius ?? this._innerRadius)
-                .setOuterRadius(outerRadius ?? this._outerRadius);
-        } finally {
-            if (ellipse.fillColor) {
-                this.setFillColor(ellipse.fillColor);
+            this.setCenter(position.x + size.x / 2, position.y + size.y / 2).setOuterRadius((size.x + size.y) / 4);
+        }
+        if (typeof ellipse.innerWidth === "number" || typeof ellipse.innerHeight === "number") {
+            const innerWidth = ellipse.innerWidth ?? ellipse.innerHeight ?? 0;
+            const innerHeight = ellipse.innerHeight ?? innerWidth;
+            if (innerWidth !== innerHeight) {
+                console.warn("Ellipse with not equal sizes are not supported yet");
             }
-
-            if (ellipse.strokeColor) {
-                this.setStrokeColor(ellipse.strokeColor);
-            }
-            if (ellipse.strokeWidth) {
-                this.setStrokeWidth(ellipse.strokeWidth);
-            }
-            if (ellipse.startAngle) {
-                this.setStrokeWidth(ellipse.startAngle);
-            }
-            if (ellipse.endAngle) {
-                this.setStrokeWidth(ellipse.endAngle);
-            }
+            this.setInnerRadius((innerWidth + innerHeight) / 4);
+        }
+        if (ellipse.fillColor) {
+            this.setFillColor(ellipse.fillColor);
+        }
+        if (ellipse.strokeColor) {
+            this.setStrokeColor(ellipse.strokeColor);
+        }
+        if (typeof ellipse.strokeWidth === "number") {
+            this.setStrokeWidth(ellipse.strokeWidth);
+        }
+        // Angles used to be written into `stroke-width` and `0` was ignored.
+        if (typeof ellipse.startAngle === "number") {
+            this.setStartAngle(ellipse.startAngle);
+        }
+        if (typeof ellipse.endAngle === "number") {
+            this.setEndAngle(ellipse.endAngle);
         }
 
         return this;
     }
 
+    /**
+     * Applies all properties of an ellipse (missing angles reset to a full circle).
+     *
+     * @param ellipse - Source ellipse.
+     * @returns This factory.
+     */
     public override setFrom(ellipse: Ellipse): this {
-        const position = PositionAble.extractPosition(ellipse);
-        const size = SizeAble.extractSize(ellipse);
-        const center = {
-            x: position.x + size.x,
-            y: position.y + size.y,
-        };
-        if (ellipse.innerWidth !== ellipse.innerHeight) {
-            console.warn("Ellipse with not equal sizes are not supported yet");
-        }
-        if (size.x !== size.y) {
-            console.warn("Ellipse with not equal sizes are not supported yet");
-        }
-        const innerRadius = (ellipse.innerWidth + ellipse.innerHeight) / 2 || 0;
-        const outerRadius = (size.x + size.y) / 2;
-
-        return this.setCenter(center)
-            .setInnerRadius(innerRadius ?? this._innerRadius)
-            .setOuterRadius(outerRadius ?? this._outerRadius)
-            .setFillColor(ellipse.fillColor)
-            .setStrokeColor(ellipse.strokeColor)
-            .setStrokeWidth(ellipse.strokeWidth ?? this.strokeWidth)
-            .setStartAngle(ellipse.startAngle ?? this._startAngle)
-            .setEndAngle(ellipse.endAngle ?? this._endAngle);
+        return this.setStartAngle(0).setEndAngle(Math.PI * 2).setInnerRadius(NaN).patchFrom(ellipse);
     }
 
     public setCenter(center: ReadonlySimpleVector2): this;
@@ -174,8 +176,20 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return this;
     }
 
+    /** Whether the angles cover the whole circle. */
     public isFullArc(): boolean {
-        return this._startAngle === 0 && this._endAngle === Math.PI * 2;
+        return Math.abs(this._endAngle - this._startAngle) >= Math.PI * 2 - 1e-9;
+    }
+
+    /**
+     * SVG `large-arc-flag` of the arc drawn from `startAngle` to `endAngle` in the negative direction
+     * (previously always `0`, so arcs bigger than a half circle were drawn as their complement).
+     */
+    private getLargeArcFlag(): 0 | 1 {
+        const PI2 = Math.PI * 2;
+        const span = (((this._startAngle - this._endAngle) % PI2) + PI2) % PI2;
+
+        return span > Math.PI ? 1 : 0;
     }
 
     private getPath(): string {
@@ -209,6 +223,7 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
             ].join(" ");
         }
 
+        const largeArc = this.getLargeArcFlag();
         const startOuterPoint = {
             x: this._center.x + Math.cos(this._startAngle) * this._outerRadius,
             y: this._center.y + Math.sin(this._startAngle) * this._outerRadius,
@@ -222,7 +237,7 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
             return [
                 `M ${this._center.x} ${this._center.y}`,
                 `L ${startOuterPoint.x}, ${startOuterPoint.y}`,
-                `A ${this._outerRadius},${this._outerRadius} 0 0,0 ${endOuterPoint.x},${endOuterPoint.y}`,
+                `A ${this._outerRadius},${this._outerRadius} 0 ${largeArc},0 ${endOuterPoint.x},${endOuterPoint.y}`,
                 `Z`,
             ].join(" ");
         }
@@ -239,9 +254,9 @@ export class SvgArcElementFactory extends SvgPathElementFactory {
         return [
             `M ${this._center.x} ${this._center.y}`,
             `M ${startOuterPoint.x}, ${startOuterPoint.y}`,
-            `A ${this._outerRadius},${this._outerRadius} 0 0,0 ${endOuterPoint.x},${endOuterPoint.y}`,
+            `A ${this._outerRadius},${this._outerRadius} 0 ${largeArc},0 ${endOuterPoint.x},${endOuterPoint.y}`,
             `L ${startInnerPoint.x}, ${startInnerPoint.y}`,
-            `A ${this._innerRadius},${this._innerRadius} 0 0,1 ${endInnerPoint.x},${endInnerPoint.y}`,
+            `A ${this._innerRadius},${this._innerRadius} 0 ${largeArc},1 ${endInnerPoint.x},${endInnerPoint.y}`,
             `Z`,
         ].join(" ");
     }

@@ -108,9 +108,10 @@ describe("CustomSvgElement", () => {
         expect(text.outerHTML).toBe('<text title="say &quot;hi&quot;">a &lt; b &amp;&amp; c &gt; d</text>');
 
         const group = new CustomSvgElement("g");
-        group.addChild("1 < 2");
+        // string children are markup (like `innerHTML += child` in the DOM implementation)
+        group.addChild("<style>.a { fill: red; }</style>");
         group.addChild(new CustomSvgElement("rect"));
-        expect(group.outerHTML).toBe("<g>1 &lt; 2<rect></rect></g>");
+        expect(group.outerHTML).toBe("<g><style>.a { fill: red; }</style><rect></rect></g>");
         // string children are supported by querySelector without a DOM
         expect(group.querySelector("rect")).toBeDefined();
         expect(group.querySelector(".missing")).toBeUndefined();

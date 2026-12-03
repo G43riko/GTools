@@ -3,8 +3,19 @@ import { DrawingObjectType, type Gradient, type Text } from "@g43/drawing";
 import { SvgElementFactory } from "./svg-element-factory.ts";
 import type { PartiallyRequired, ReadonlySimpleVector2 } from "@g43/types";
 
+/**
+ * Builder of SVG `<text>` elements.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const text = new SvgTextElementFactory().setPosition(10, 20).setText("Hi").setHorizontalAlign("center");
+ * assertEquals(text.getSvgString(), `<text x="10" y="20" text-anchor="middle">Hi</text>`);
+ * ```
+ */
 export class SvgTextElementFactory extends SvgElementFactory {
-    public readonly type = DrawingObjectType.RECTANGLE;
+    public readonly type = DrawingObjectType.TEXT;
 
     public static from(
         text: PartiallyRequired<Text, "x" | "y" | "text" | "type">,

@@ -3,7 +3,15 @@ import { type Gradient, LinearGradient } from "@g43/drawing";
 
 let idCounter = 0;
 
+/** Converts drawing gradients into SVG gradient definitions. */
 export class SvgGradientFactory {
+    /**
+     * Creates an SVG gradient definition with a unique id.
+     *
+     * @param gradient - Source gradient (only linear gradients are supported).
+     * @returns The generated id and the `<linearGradient>` markup.
+     * @throws Error for unsupported gradient types.
+     */
     public static createGradient(gradient: Gradient): [id: string, content: string] {
         if (LinearGradient.isLinearGradient(gradient)) {
             const newId = `linear-gradient-${idCounter++}`;

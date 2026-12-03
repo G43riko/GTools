@@ -157,9 +157,9 @@ export class CustomSvgElement implements SvgElementProxy {
         const properties = Object.entries(this.attributes)
             .map(([key, value]) => `${key}="${escapeXml(value)}"` as ProperyStringType);
 
-        // string children and text content are text nodes, elements are serialized as they are
+        // Text content is escaped; string children are raw markup (same as `innerHTML +=` in the DOM implementation).
         const text = this.textContent ? escapeXml(this.textContent) : this.children
-            .map((e) => (typeof e === "string" ? escapeXml(e) : e.outerHTML))
+            .map((e) => (typeof e === "string" ? e : e.outerHTML))
             .join("");
 
         if (this.classList.length) {

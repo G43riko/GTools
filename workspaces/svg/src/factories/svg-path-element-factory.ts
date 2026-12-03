@@ -2,6 +2,7 @@ import type { Color } from "@g43/tools";
 import { DrawingObjectType, type Gradient } from "@g43/drawing";
 import { SvgElementFactory } from "./svg-element-factory.ts";
 
+/** Builder of SVG `<path>` elements (fill, stroke and path length; subclasses set the path data). */
 export class SvgPathElementFactory extends SvgElementFactory {
     public readonly type: DrawingObjectType = DrawingObjectType.PATH;
 
