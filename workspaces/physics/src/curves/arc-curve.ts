@@ -2,6 +2,19 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 
 const PI2 = Math.PI * 2;
 
+/**
+ * Elliptical arc (same parameters as `CanvasRenderingContext2D.ellipse`).
+ *
+ * @see https://github.com/mrdoob/three.js/blob/dev/src/extras/curves/EllipseCurve.js
+ *
+ * @example
+ * ```ts
+ * import { assertAlmostEquals } from "@std/assert";
+ *
+ * const arc = new ArcCurve(0, 0, 2, 2, 0, Math.PI);
+ * assertAlmostEquals(arc.getPoint(0.5).y, 2);
+ * ```
+ */
 export class ArcCurve {
     public readonly x: number;
     public readonly y: number;
@@ -31,6 +44,12 @@ export class ArcCurve {
         this.rotation = rotation;
     }
 
+    /**
+     * Returns the point at parameter `t`.
+     *
+     * @param t - Parameter in `0..1` (from `startAngle` to `endAngle`).
+     * @returns Point on the arc.
+     */
     public getPoint(t: number): ReadonlySimpleVector2 {
         let deltaAngle = this.endAngle - this.startAngle;
         const samePoints = Math.abs(deltaAngle) < Number.EPSILON;

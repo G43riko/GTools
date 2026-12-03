@@ -3,6 +3,7 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import { Curve2D } from "./curve-2d.ts";
 import { QuadraticBezier } from "./interpolations.ts";
 
+/** Quadratic Bézier curve in 2D given by three control points. */
 export class QuadraticBezierCurve2D extends Curve2D {
     private readonly v0: ReadonlySimpleVector2;
     private readonly v1: ReadonlySimpleVector2;
@@ -18,6 +19,7 @@ export class QuadraticBezierCurve2D extends Curve2D {
         this.v2 = v2;
     }
 
+    /** Returns the point at parameter `t` in `0..1`. */
     public getPointAt(t: number): ReadonlySimpleVector2 {
         return {
             x: QuadraticBezier(t, this.v0.x, this.v1.x, this.v2.x),

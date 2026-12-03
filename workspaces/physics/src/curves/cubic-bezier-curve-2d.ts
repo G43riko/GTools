@@ -3,6 +3,7 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import { Curve2D } from "./curve-2d.ts";
 import { CubicBezier } from "./interpolations.ts";
 
+/** Cubic Bézier curve in 2D given by four control points. */
 export class CubicBezierCurve2D extends Curve2D {
     private readonly v0: ReadonlySimpleVector2;
     private readonly v1: ReadonlySimpleVector2;
@@ -21,6 +22,7 @@ export class CubicBezierCurve2D extends Curve2D {
         this.v3 = v3;
     }
 
+    /** Returns the point at parameter `t` in `0..1`. */
     public getPointAt(t: number): ReadonlySimpleVector2 {
         return {
             x: CubicBezier(t, this.v0.x, this.v1.x, this.v2.x, this.v3.x),
