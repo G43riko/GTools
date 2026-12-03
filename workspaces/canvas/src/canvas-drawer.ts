@@ -1,4 +1,3 @@
-import { assertExists } from "@std/assert";
 import { Color } from "@g43/tools";
 import type { ReadonlyPair, ReadonlySimpleVector2, RoundData, TextOptionsInterface } from "@g43/types";
 import type { Drawer } from "./drawer.ts";
@@ -26,7 +25,9 @@ export class CanvasDrawer implements Drawer {
         canvas.width = x;
         canvas.height = y;
         const context = canvas.getContext("2d");
-        assertExists(context, "Context is required");
+        if (!context) {
+            throw new Error("Context is required");
+        }
 
         return new CanvasDrawer(context);
     }
@@ -151,6 +152,38 @@ export class CanvasDrawer implements Drawer {
         rotation: number,
     ): void {
         StaticCanvasDrawer.drawRotatedImage(this.context, image, x, y, w, h, rotation);
+    }
+
+    /**
+     * Draws an image clipped to the polygon `clipPath` (e.g. a background image of a non rectangular shape).
+     *
+     * The clip only affects this call; the context state is restored afterwards.
+     *
+     * @param image - Image to draw.
+     * @param clipPath - Polygon the image is clipped to (at least 3 points, otherwise nothing is drawn).
+     * @param x - Left of the image.
+     * @param y - Top of the image.
+     * @param w - Width of the image (natural width when omitted).
+     * @param h - Height of the image (natural height when omitted).
+     */
+    public drawClippedImage(
+        image: CanvasImageSource,
+        clipPath: readonly ReadonlySimpleVector2[],
+        x: number,
+        y: number,
+        w?: number,
+        h?: number,
+    ): void {
+        if (clipPath.length < 3) {
+            return;
+        }
+        this.context.save();
+        this.context.beginPath();
+        DrawerUtils.makePath(this.context, clipPath);
+        this.context.closePath();
+        this.context.clip();
+        this.drawImage(image, x, y, w, h);
+        this.context.restore();
     }
 
     public drawImage(image: CanvasImageSource, x: number, y: number, w?: number, h?: number): void {

@@ -63,10 +63,65 @@ describe("CustomSvgElement", () => {
         expect(bbox).toEqual({ x: NaN, y: NaN, w: NaN, h: NaN });
     });
 
-    it("should throw error for unimplemented methods", () => {
-        const target = {} as any;
-        expect(() => element.prependTo(target)).toThrow("Not implemented method prependTo");
-        expect(() => element.appendTo(target)).toThrow("Not implemented method appendTo");
-        expect(() => element.removeFrom(target)).toThrow("Not implemented method removeFrom");
+    it("should render into and remove from a DOM like element", () => {
+        // minimal fake of the used Element API
+        const rendered: { html: string; parentElement: unknown; remove(): void }[] = [];
+        const target = {
+            insertAdjacentHTML(position: string, html: string) {
+                const node = {
+                    html,
+                    parentElement: target,
+                    remove: () => rendered.splice(rendered.indexOf(node), 1),
+                };
+                if (position === "afterbegin") {
+                    rendered.unshift(node);
+                } else {
+                    rendered.push(node);
+                }
+            },
+            get firstElementChild() {
+                return rendered[0];
+            },
+            get lastElementChild() {
+                return rendered[rendered.length - 1];
+            },
+        } as unknown as Element;
+
+        element.setAttribute("width", "1");
+        element.appendTo(target);
+        const other = new CustomSvgElement("circle");
+        other.prependTo(target);
+        expect(rendered.map((node) => node.html)).toEqual(["<circle></circle>", '<rect width="1"></rect>']);
+
+        element.removeFrom(target);
+        expect(rendered.map((node) => node.html)).toEqual(["<circle></circle>"]);
+    });
+
+    it("should throw without DOM and target", () => {
+        expect(() => element.appendTo()).toThrow("No element to insert into");
+    });
+
+    it("should escape text and attribute values", () => {
+        const text = new CustomSvgElement("text");
+        text.textContent = "a < b && c > d";
+        text.setAttribute("title", 'say "hi"');
+        expect(text.outerHTML).toBe('<text title="say &quot;hi&quot;">a &lt; b &amp;&amp; c &gt; d</text>');
+
+        const group = new CustomSvgElement("g");
+        group.addChild("1 < 2");
+        group.addChild(new CustomSvgElement("rect"));
+        expect(group.outerHTML).toBe("<g>1 &lt; 2<rect></rect></g>");
+        // string children are supported by querySelector without a DOM
+        expect(group.querySelector("rect")).toBeDefined();
+        expect(group.querySelector(".missing")).toBeUndefined();
+
+        group.clear();
+        expect(group.outerHTML).toBe("<g></g>");
+    });
+
+    it("should keep multiple spaces in text", () => {
+        const text = new CustomSvgElement("text");
+        text.textContent = "a  b";
+        expect(text.outerHTML).toBe("<text>a  b</text>");
     });
 });

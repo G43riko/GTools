@@ -5,8 +5,18 @@ import { SvgElementProxy, type SvgElementProxyAttribute } from "../proxy/svg-ele
 import { SvgGradientFactory } from "./svg-gradient-factory.ts";
 
 let idCounter = 0;
+
+/** Common style properties every drawing object may define. */
+interface CommonStyle {
+    readonly fillColor?: string | Color | Gradient;
+    readonly strokeColor?: string | Color;
+    readonly strokeWidth?: number;
+}
+
 /**
- * TODO: hold map of error for each property. It should be set when property assignment failed
+ * Base class of the SVG element builders.
+ *
+ * Works both in the browser (real DOM elements) and in Deno/Node (string based {@link SvgElementProxy}).
  */
 export abstract class SvgElementFactory {
     public abstract readonly type: DrawingObjectType;
@@ -40,20 +50,41 @@ export abstract class SvgElementFactory {
     }
 
     /**
-     * Override current factory data by data from given object
-     * TODO: should be abstract
-     * @param _object to override current data
+     * Overrides the current factory data by data from the given object.
+     *
+     * The default implementation applies the common style properties (fill, stroke, stroke width) and removes
+     * the ones the object does not define; subclasses add their shape specific properties.
+     *
+     * @param object - Source of the data.
      */
-    public setFrom(_object: DrawingObject): this {
-        return this;
+    public setFrom(object: DrawingObject): this {
+        const style = object as CommonStyle;
+        this.processColorAttribute("fill", style.fillColor);
+        this.processColorAttribute("stroke", style.strokeColor);
+
+        return this.processNumberAttribute("stroke-width", style.strokeWidth);
     }
 
     /**
-     * TODO: should be abstract
-     * @param _object
+     * Updates only the properties defined on the given (partial) object, everything else is kept.
+     *
+     * The default implementation patches the common style properties (fill, stroke, stroke width).
+     *
+     * @param object - Source of the data.
      */
-    public patchFrom(_object: DrawingObject): this {
-        throw new Error("Not implemented");
+    public patchFrom(object: Partial<DrawingObject>): this {
+        const style = object as CommonStyle;
+        if (style.fillColor !== undefined) {
+            this.processColorAttribute("fill", style.fillColor);
+        }
+        if (style.strokeColor !== undefined) {
+            this.processColorAttribute("stroke", style.strokeColor);
+        }
+        if (style.strokeWidth !== undefined) {
+            this.processNumberAttribute("stroke-width", style.strokeWidth);
+        }
+
+        return this;
     }
     public setTransformSingle(
         rot: number,

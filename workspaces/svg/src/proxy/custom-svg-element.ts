@@ -3,6 +3,36 @@ import { CustomSvgElementClassList } from "./custom-svg-element-class-list.ts";
 import { DOMSvgElement } from "./dom-svg-element.ts";
 import type { SvgElementProxy, SvgElementProxyAttribute } from "./svg-element-proxy.ts";
 
+/** `true` when the DOM `SVGElement` class exists (browser), `false` in Deno/Node. */
+const hasSvgElement = typeof SVGElement !== "undefined";
+
+const ESCAPED_CHARACTERS: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+};
+
+/**
+ * Escapes `& < > " '` so the value can be safely used as XML text or attribute value.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(escapeXml('a < b & "c"'), "a &lt; b &amp; &quot;c&quot;");
+ * ```
+ */
+export function escapeXml(value: string): string {
+    return /[&<>"']/.test(value) ? value.replace(/[&<>"']/g, (character) => ESCAPED_CHARACTERS[character]) : value;
+}
+
+/**
+ * String based {@link SvgElementProxy} used where no DOM is available (Deno, Node, workers).
+ *
+ * Text and attribute values are escaped in {@link outerHTML}.
+ */
 export class CustomSvgElement implements SvgElementProxy {
     private readonly attributes: { [attribute in string]: string } = {};
     private readonly children: (SVGElement | SvgElementProxy | string)[] = [];
@@ -23,7 +53,7 @@ export class CustomSvgElement implements SvgElementProxy {
                     if (element.name === selector) {
                         return true;
                     }
-                } else if (element instanceof SVGElement) {
+                } else if (hasSvgElement && element instanceof SVGElement) {
                     if (element.tagName === selector) {
                         return true;
                     }
@@ -37,7 +67,7 @@ export class CustomSvgElement implements SvgElementProxy {
             if (foundElement instanceof CustomSvgElement) {
                 return foundElement;
             }
-            if (foundElement instanceof SVGElement) {
+            if (hasSvgElement && foundElement instanceof SVGElement) {
                 return new DOMSvgElement(foundElement);
             }
         }
@@ -45,7 +75,8 @@ export class CustomSvgElement implements SvgElementProxy {
         if (/^\.[a-zA-Z-]+$/.test(selector)) {
             const className = selector.slice(1);
             const foundElement = this.children.find((element) => {
-                const isSvgElement = element instanceof CustomSvgElement || element instanceof SVGElement;
+                const isSvgElement = element instanceof CustomSvgElement ||
+                    (hasSvgElement && element instanceof SVGElement);
                 if (isSvgElement && element.classList.contains(className)) {
                     return true;
                 }
@@ -58,7 +89,7 @@ export class CustomSvgElement implements SvgElementProxy {
             if (foundElement instanceof CustomSvgElement) {
                 return foundElement;
             }
-            if (foundElement instanceof SVGElement) {
+            if (hasSvgElement && foundElement instanceof SVGElement) {
                 return new DOMSvgElement(foundElement);
             }
         }
@@ -117,7 +148,6 @@ export class CustomSvgElement implements SvgElementProxy {
             this.attributes["xmlns:svg"] = "http://www.w3.org/2000/svg";
             this.attributes["xmlns:xlink"] = "http://www.w3.org/1999/xlink";
             this.attributes.xmlns = "http://www.w3.org/2000/svg";
-            this.attributes.xmlns = "http://www.w3.org/2000/svg";
             this.attributes.version = "1.1";
             this.attributes.width = this.attributes.width ?? String(this.width);
             this.attributes.height = this.attributes.height ?? String(this.height);
@@ -125,41 +155,68 @@ export class CustomSvgElement implements SvgElementProxy {
         }
         type ProperyStringType = `${string}="${string}"`;
         const properties = Object.entries(this.attributes)
-            .map(([key, value]) => `${key}="${value}"` as ProperyStringType);
+            .map(([key, value]) => `${key}="${escapeXml(value)}"` as ProperyStringType);
 
-        // TODO: escape characters like ></"
-        const text = this.textContent || this.children
-            .map((e) => (typeof e === "string" ? e : e.outerHTML))
+        // string children and text content are text nodes, elements are serialized as they are
+        const text = this.textContent ? escapeXml(this.textContent) : this.children
+            .map((e) => (typeof e === "string" ? escapeXml(e) : e.outerHTML))
             .join("");
 
         if (this.classList.length) {
-            properties.push(`class="${this.classList.value}"`);
+            properties.push(`class="${escapeXml(this.classList.value)}"`);
         }
 
         const propertiesText = properties.length ? ` ${properties.join(" ")}` : "";
-        return `<${this.name}${propertiesText}>${text}</${this.name}>`.replace(/ {2,}/g, "");
+        return `<${this.name}${propertiesText}>${text}</${this.name}>`;
     }
 
-    public prependTo(_element: Element): void {
-        // element.append();
-        // TODO: append this;
-        throw new Error("Not implemented method prependTo");
+    /** DOM nodes created by {@link appendTo}/{@link prependTo}, so {@link removeFrom} can remove them. */
+    private readonly renderedNodes = new Set<Element>();
+
+    private insertInto(element: Element | undefined, position: "afterbegin" | "beforeend"): void {
+        const target = element ?? (typeof document === "undefined" ? undefined : document.body);
+        if (!target) {
+            throw new Error("No element to insert into (no DOM available)");
+        }
+        target.insertAdjacentHTML(position, this.outerHTML);
+        const node = position === "beforeend" ? target.lastElementChild : target.firstElementChild;
+        if (node) {
+            this.renderedNodes.add(node);
+        }
     }
 
-    public appendTo(_element: Element): void {
-        // element.append();
-        // TODO: append this;
-        throw new Error("Not implemented method appendTo");
+    /**
+     * Renders a snapshot of this element as the first child of `element` (default `document.body`).
+     *
+     * Later changes of this element are not reflected in the rendered node.
+     */
+    public prependTo(element?: Element): void {
+        this.insertInto(element, "afterbegin");
     }
 
-    public removeFrom(_element: Element): void {
-        // element.removeChild();
-        // TODO: remove this;
-        throw new Error("Not implemented method removeFrom");
+    /**
+     * Renders a snapshot of this element as the last child of `element` (default `document.body`).
+     *
+     * Later changes of this element are not reflected in the rendered node.
+     */
+    public appendTo(element?: Element): void {
+        this.insertInto(element, "beforeend");
     }
 
+    /** Removes the nodes previously rendered into `element` by {@link appendTo}/{@link prependTo}. */
+    public removeFrom(element: Element): void {
+        for (const node of this.renderedNodes) {
+            if (node.parentElement === element) {
+                node.remove();
+                this.renderedNodes.delete(node);
+            }
+        }
+    }
+
+    /** Removes all children and the text content. */
     public clear(): void {
-        throw new Error("Not implemented");
+        this.children.length = 0;
+        this.textContent = "";
     }
 
     public setAttribute(attribute: string, value?: string): void {

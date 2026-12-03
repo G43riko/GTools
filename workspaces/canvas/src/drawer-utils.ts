@@ -322,7 +322,7 @@ export class DrawerUtils {
 
     public static makePath(
         context: CanvasRenderingContext2D,
-        points: ReadonlySimpleVector2[],
+        points: readonly ReadonlySimpleVector2[],
         offset?: ReadonlySimpleVector2,
         multiplier?: number,
     ): void {

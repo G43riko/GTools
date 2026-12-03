@@ -49,8 +49,10 @@ export class DelaunatorHolderRenderer {
     }
 
     /**
-     * TODO: ONLY triangle centers need to be included in shape
-     * @param drawer
+     * Fills the Voronoi cell of every inner vertex; the cell polygon consists only of the centers of the
+     * triangles around the vertex (hull vertices have open cells, so they are skipped).
+     *
+     * @param drawer - Target drawer.
      */
     public fillAreas(drawer: CanvasDrawer): void {
         this.delaunatorHolder.vertices.forEach((_, index) => {

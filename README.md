@@ -79,7 +79,7 @@ const min = ArrayUtils.min([1, 2, 3]);
     </head>
     <body>
         <script type="text/javascript">
-            const min = G.array.min([1, 2, 3]);
+        const min = G.array.min([1, 2, 3]);
         </script>
     </body>
 </html>

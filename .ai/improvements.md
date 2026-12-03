@@ -24,7 +24,8 @@ Analysis of `@g43/enums`, `@g43/math`, `@g43/tools`, `@g43/types`, and `@g43/uti
 
 **File:** `workspaces/math/src/mat4.ts`
 
-All four methods are stubs with a `// TODO: implement` comment and no body. Any consumer calling them will receive `undefined`.
+All four methods are stubs with a `// TODO: implement` comment and no body. Any consumer calling them will receive
+`undefined`.
 
 ```ts
 // CURRENT (broken)
@@ -107,7 +108,8 @@ public static createOrthographicMatrix(
 
 **File:** `workspaces/utils/src/direction-utils.ts`
 
-The comment says `// TODO: add warning or somethings here` but the function silently returns the original position for unrecognised `Direction7` values. This makes bugs invisible.
+The comment says `// TODO: add warning or somethings here` but the function silently returns the original position for
+unrecognised `Direction7` values. This makes bugs invisible.
 
 **Fix:**
 
@@ -122,7 +124,9 @@ default:
 
 **File:** `workspaces/tools/src/holder/2d/grid2-holder.ts`
 
-The JSDoc says *"If callback returns false, iteration breaks and function returns false"*, yet several concrete holders (`Grid2ObjectHolder`, `Grid2ObjectMapHolder`, `Grid2MapHolder`, `Grid2StringHolder`) always return `true` from `forEach` regardless of the callback's return value, breaking the documented contract.
+The JSDoc says _"If callback returns false, iteration breaks and function returns false"_, yet several concrete holders
+(`Grid2ObjectHolder`, `Grid2ObjectMapHolder`, `Grid2MapHolder`, `Grid2StringHolder`) always return `true` from `forEach`
+regardless of the callback's return value, breaking the documented contract.
 
 **Fix for each non-compliant holder:**
 
@@ -146,6 +150,7 @@ Apply the same pattern to `Grid2HashMapHolder`, `Grid2MapHolder`, `Grid2ObjectMa
 ### 2.1 `Grid2Holder` — `forEachUntil` rename TODO
 
 **File:** `workspaces/tools/src/holder/2d/grid2-holder.ts`, line comment:
+
 ```
 // TODO: this should be renamed to forEachUntil
 ```
@@ -210,7 +215,8 @@ public getSorted(sort: "ASC" | "DESC" = "DESC", { minOccurences = 0 } = {}): Rec
 
 **File:** `workspaces/tools/src/nearest/naive-nearest-item.ts`
 
-`newClient`, `findNear`, and `updateClient` all have empty bodies or placeholder comments. This class is currently non-functional.
+`newClient`, `findNear`, and `updateClient` all have empty bodies or placeholder comments. This class is currently
+non-functional.
 
 **Fix (brute-force O(n) implementation):**
 
@@ -243,14 +249,14 @@ public updateClient(_client: NaiveNearestItemClient): void {
 **File:** `workspaces/utils/src/random-utils.ts`
 
 ```ts
-export function randomInt(): number   // body missing / falls through to randomIntBetween
+export function randomInt(): number; // body missing / falls through to randomIntBetween
 ```
 
 **Fix:**
 
 ```ts
 export function randomInt(): number {
-  return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+    return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
 }
 ```
 
@@ -260,7 +266,8 @@ export function randomInt(): number {
 
 **File:** `workspaces/utils/src/distance-utils.ts`
 
-The JSDoc admits *"the set of supported conversions is intentionally limited"*, yet there is no `MI → KM` path, no `FT`, `IN`, `YD` round-trips, etc. At minimum add the reverse of every forward path so callers aren't surprised.
+The JSDoc admits _"the set of supported conversions is intentionally limited"_, yet there is no `MI → KM` path, no `FT`,
+`IN`, `YD` round-trips, etc. At minimum add the reverse of every forward path so callers aren't surprised.
 
 ---
 
@@ -317,28 +324,28 @@ public static lerp<T extends SimpleVector3>(
 // workspaces/utils/src/function-utils.ts  (new file)
 
 export function debounce<Args extends unknown[]>(
-  fn: (...args: Args) => void,
-  delayMs: number,
+    fn: (...args: Args) => void,
+    delayMs: number,
 ): (...args: Args) => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delayMs);
-  };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delayMs);
+    };
 }
 
 export function throttle<Args extends unknown[]>(
-  fn: (...args: Args) => void,
-  intervalMs: number,
+    fn: (...args: Args) => void,
+    intervalMs: number,
 ): (...args: Args) => void {
-  let last = 0;
-  return (...args) => {
-    const now = Date.now();
-    if (now - last >= intervalMs) {
-      last = now;
-      fn(...args);
-    }
-  };
+    let last = 0;
+    return (...args) => {
+        const now = Date.now();
+        if (now - last >= intervalMs) {
+            last = now;
+            fn(...args);
+        }
+    };
 }
 ```
 
@@ -352,16 +359,16 @@ Export from `workspaces/utils/src/index.ts`.
 // workspaces/utils/src/object-utils.ts  (add at bottom)
 
 export function deepClone<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value));
+    return JSON.parse(JSON.stringify(value));
 }
 
 export function deepEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
-  const keysA = Object.keys(a as object);
-  const keysB = Object.keys(b as object);
-  if (keysA.length !== keysB.length) return false;
-  return keysA.every(k => deepEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+    if (a === b) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    const keysA = Object.keys(a as object);
+    const keysB = Object.keys(b as object);
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every((k) => deepEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
 }
 ```
 
@@ -373,7 +380,7 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 // workspaces/utils/src/iterator-utils.ts  (add as static or standalone)
 
 export function* range(start: number, end: number, step = 1): Generator<number> {
-  for (let i = start; i < end; i += step) yield i;
+    for (let i = start; i < end; i += step) yield i;
 }
 ```
 
@@ -381,7 +388,8 @@ export function* range(start: number, end: number, step = 1): Generator<number> 
 
 ### 3.6 `Vector2.fromSimple` / `Vector3.fromSimple` — quality-of-life constructors
 
-Many callers do `new Vector2(v.x, v.y)`. A named factory makes intent clearer and avoids errors when argument order changes.
+Many callers do `new Vector2(v.x, v.y)`. A named factory makes intent clearer and avoids errors when argument order
+changes.
 
 ```ts
 // Already exists as Vector2.fromVec — just needs wider JSDoc visibility / export alias
@@ -435,7 +443,8 @@ public static fromHsl(h: number, s: number, l: number, alpha = 255): Color {
 
 ### 4.1 `AbstractArrayHolder.fill` — abstract but signature differs per subclass
 
-`ArrayNibbleHolder.fill(item: NibbleType)` and `TypedArrayHolder` use the same pattern but there is no shared `fill` contract in the abstract class. The abstract method is declared but each concrete class can silently deviate.
+`ArrayNibbleHolder.fill(item: NibbleType)` and `TypedArrayHolder` use the same pattern but there is no shared `fill`
+contract in the abstract class. The abstract method is declared but each concrete class can silently deviate.
 
 **Fix:** Strengthen the abstract declaration:
 
@@ -451,7 +460,8 @@ Ensure both `ArrayHolder` and `TypedArrayHolder` also implement this (currently 
 
 **File:** `workspaces/tools/src/stats/key-value-counter.ts`
 
-The class is deprecated in favour of `Histogram` but is still a first-class export. Schedule removal and add a migration comment.
+The class is deprecated in favour of `Histogram` but is still a first-class export. Schedule removal and add a migration
+comment.
 
 **Fix:**
 
@@ -467,7 +477,9 @@ export class KeyValueCounter { ... }
 
 ### 4.3 `randomUtils` — global `Math.random` vs seeded `Random` class inconsistency
 
-All functions in `random-utils.ts` use `Math.random()` (non-seeded), while `Random` in `@g43/tools` provides a seeded LCG. Consumers who need reproducible results must use `Random`, but the import path crosses package boundaries. Consider re-exporting `Random` from `@g43/utils` or documenting the distinction clearly.
+All functions in `random-utils.ts` use `Math.random()` (non-seeded), while `Random` in `@g43/tools` provides a seeded
+LCG. Consumers who need reproducible results must use `Random`, but the import path crosses package boundaries. Consider
+re-exporting `Random` from `@g43/utils` or documenting the distinction clearly.
 
 ---
 
@@ -475,7 +487,7 @@ All functions in `random-utils.ts` use `Math.random()` (non-seeded), while `Rand
 
 ```ts
 /** @deprecated use Math.min instead */
-export function min(array: readonly number[]): number
+export function min(array: readonly number[]): number;
 ```
 
 Set a removal version in the JSDoc and add a lint rule or test that enforces the deprecation.
@@ -484,7 +496,8 @@ Set a removal version in the JSDoc and add a lint rule or test that enforces the
 
 ### 4.5 Inconsistent `get length` vs `getCount()` duality
 
-`KeyValueCounter` has both `get length` and `getCount()` (deprecated). `NumericCounter` has `getCount()` but no `length` getter. Standardise on `get length` across all counter/holder classes.
+`KeyValueCounter` has both `get length` and `getCount()` (deprecated). `NumericCounter` has `getCount()` but no `length`
+getter. Standardise on `get length` across all counter/holder classes.
 
 ---
 
@@ -495,7 +508,8 @@ public override get(key: Key): Value | undefined;
 public override get(key: Key, defaultValue: Value): Value;
 ```
 
-If `Value` itself can be `undefined`, the overload that returns `Value` can return `undefined` even when a default was supplied. Add a generic guard:
+If `Value` itself can be `undefined`, the overload that returns `Value` can return `undefined` even when a default was
+supplied. Add a generic guard:
 
 ```ts
 public override get<D extends Value | undefined = undefined>(
@@ -512,7 +526,8 @@ public override get<D extends Value | undefined = undefined>(
 
 ### 5.1 `Grid2ArrayHolder.getNearest` — unbounded BFS without early exit limit
 
-`getNearest` expands indefinitely until it finds all matching cells, which can scan the entire grid. Add a `maxResults` parameter.
+`getNearest` expands indefinitely until it finds all matching cells, which can scan the entire grid. Add a `maxResults`
+parameter.
 
 ```ts
 public getNearest(
@@ -528,30 +543,31 @@ public getNearest(
 
 ### 5.2 `shuffle` in `array-utils.ts` — unnecessary `result` pre-copy
 
-The current implementation copies the array then Fisher-Yates shuffles in-place. This is already optimal. However the internal comment says "copy faster than spread" — verify this is still true for modern V8 (it is, good), but add a microbenchmark assertion to prevent regressions.
+The current implementation copies the array then Fisher-Yates shuffles in-place. This is already optimal. However the
+internal comment says "copy faster than spread" — verify this is still true for modern V8 (it is, good), but add a
+microbenchmark assertion to prevent regressions.
 
 ---
 
 ### 5.3 `levenshtein` — the new implementation vs `levenshteinOld` in benchmarks
 
-The bench file shows `levenshteinOlder` (full 2D matrix) and presumably the current implementation uses a single-row rolling array. Confirm the rolling-array approach is used; if the 2D matrix version remains, replace it:
+The bench file shows `levenshteinOlder` (full 2D matrix) and presumably the current implementation uses a single-row
+rolling array. Confirm the rolling-array approach is used; if the 2D matrix version remains, replace it:
 
 ```ts
 export const levenshtein = (a: string, b: string): number => {
-  if (a === b) return 0;
-  if (a.length === 0) return b.length;
-  if (b.length === 0) return a.length;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const curr = [i];
-    for (let j = 1; j <= b.length; j++) {
-      curr[j] = a[i - 1] === b[j - 1]
-        ? prev[j - 1]
-        : 1 + Math.min(prev[j], curr[j - 1], prev[j - 1]);
+    if (a === b) return 0;
+    if (a.length === 0) return b.length;
+    if (b.length === 0) return a.length;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+        const curr = [i];
+        for (let j = 1; j <= b.length; j++) {
+            curr[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j], curr[j - 1], prev[j - 1]);
+        }
+        prev = curr;
     }
-    prev = curr;
-  }
-  return prev[b.length];
+    return prev[b.length];
 };
 ```
 
@@ -563,11 +579,14 @@ The non-overlapping path can avoid regex overhead:
 
 ```ts
 export function occurrences(text: string, key: string, overlapping = false): number {
-  if (!key) return 0;
-  let count = 0, pos = 0;
-  const step = overlapping ? 1 : key.length;
-  while ((pos = text.indexOf(key, pos)) !== -1) { count++; pos += step; }
-  return count;
+    if (!key) return 0;
+    let count = 0, pos = 0;
+    const step = overlapping ? 1 : key.length;
+    while ((pos = text.indexOf(key, pos)) !== -1) {
+        count++;
+        pos += step;
+    }
+    return count;
 }
 ```
 
@@ -575,14 +594,15 @@ export function occurrences(text: string, key: string, overlapping = false): num
 
 ### 5.5 `hash2Numbers` / `hash3Numbers` — potential integer overflow
 
-The Cantor pairing approach used can exceed `Number.MAX_SAFE_INTEGER` for large coordinates. Replace with a bitwise FNV-1a variant or document the safe input range.
+The Cantor pairing approach used can exceed `Number.MAX_SAFE_INTEGER` for large coordinates. Replace with a bitwise
+FNV-1a variant or document the safe input range.
 
 ```ts
 // Safer: FNV-like mixing, stays within 32-bit
 export function hash2Numbers(x: number, y: number): number {
-  let h = (x * 2654435761) ^ (y * 2246822519);
-  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
-  return h >>> 0; // uint32
+    let h = (x * 2654435761) ^ (y * 2246822519);
+    h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+    return h >>> 0; // uint32
 }
 ```
 
@@ -592,7 +612,8 @@ export function hash2Numbers(x: number, y: number): number {
 
 ### 6.1 `filter-utils.ts` — `any` used extensively
 
-`getNestedProperty`, `testCondition`, and `parseCondition` use untyped `any` throughout. Introduce a `JsonValue` helper type:
+`getNestedProperty`, `testCondition`, and `parseCondition` use untyped `any` throughout. Introduce a `JsonValue` helper
+type:
 
 ```ts
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -605,19 +626,23 @@ And narrow the internal types accordingly.
 ### 6.2 `input-utils.ts` — `extractPointerTypeFromPointerEvent` returns `any`
 
 ```ts
-export function extractPointerTypeFromPointerEvent(event: PointerEvent): any
+export function extractPointerTypeFromPointerEvent(event: PointerEvent): any;
 ```
 
 Should return `PointerType`:
 
 ```ts
 export function extractPointerTypeFromPointerEvent(event: PointerEvent): PointerType {
-  switch (event.pointerType) {
-    case "mouse":   return PointerType.MOUSE;
-    case "pen":     return PointerType.PEN;
-    case "touch":   return PointerType.TOUCH;
-    default:        return PointerType.UNKNOWN;
-  }
+    switch (event.pointerType) {
+        case "mouse":
+            return PointerType.MOUSE;
+        case "pen":
+            return PointerType.PEN;
+        case "touch":
+            return PointerType.TOUCH;
+        default:
+            return PointerType.UNKNOWN;
+    }
 }
 ```
 
@@ -638,7 +663,8 @@ const DEFAULT_IMAGE_PARAMS = Object.freeze({ rotate: undefined });
 
 ### 6.4 `Vector3.rotate` — method mutates `result` via confusing chain calls
 
-The inline comments show a complex mutation chain (`result.cross(this.mulNum(...))`) where `mulNum` mutates `this`. This is dangerous if `this === result`. Add a guard or use a temporary:
+The inline comments show a complex mutation chain (`result.cross(this.mulNum(...))`) where `mulNum` mutates `this`. This
+is dangerous if `this === result`. Add a guard or use a temporary:
 
 ```ts
 public static rotate(vector: SimpleVector3, axis: ReadonlySimpleVector3, angle: number): void {
@@ -675,11 +701,11 @@ The `.deno-report.xml` shows **5 tests, all skipped** (`<skipped />`). These nee
 
 ```ts
 function matAlmostEqual(a: Mat4, b: Mat4, epsilon = 1e-10): boolean {
-  return a.data.every((v, i) => Math.abs(v - b.data[i]) < epsilon);
+    return a.data.every((v, i) => Math.abs(v - b.data[i]) < epsilon);
 }
 
 it("fromXRotation(0) returns identity", () => {
-  expect(matAlmostEqual(Mat4.fromXRotation(0), Mat4.create())).toBe(true);
+    expect(matAlmostEqual(Mat4.fromXRotation(0), Mat4.create())).toBe(true);
 });
 ```
 
@@ -719,7 +745,9 @@ describe("NaiveNearestItem", () => {
 
 ### 7.5 `observable` — edge case: register during notification
 
-`ObservableNonReentrant` is designed to prevent re-entrant notifications but the spec only tests the basic non-reentrant lock. Add a test that registers a new listener *during* a notification and asserts it does not receive the current message.
+`ObservableNonReentrant` is designed to prevent re-entrant notifications but the spec only tests the basic non-reentrant
+lock. Add a test that registers a new listener _during_ a notification and asserts it does not receive the current
+message.
 
 ---
 
@@ -759,13 +787,15 @@ These commented-out lines are stale and should be removed.
 export interface Grid2Holder<T> { ... }
 ```
 
-Either implement `ReadonlyGrid2Holder<T>` or move the TODO to an internal tracking issue and remove it from the public JSDoc.
+Either implement `ReadonlyGrid2Holder<T>` or move the TODO to an internal tracking issue and remove it from the public
+JSDoc.
 
 ---
 
 ### 8.4 `@g43/math` `index.ts` exports nothing
 
-`workspaces/math/src/index.ts` contains only a JSDoc module comment with no actual `export` statements. All classes must be individually imported by package path. Add proper re-exports:
+`workspaces/math/src/index.ts` contains only a JSDoc module comment with no actual `export` statements. All classes must
+be individually imported by package path. Add proper re-exports:
 
 ```ts
 export { Vector2 } from "./vector2.ts";
@@ -779,7 +809,8 @@ export { LatLong } from "./lat-long.ts";
 export type * from "./vector.ts";
 ```
 
-Same issue exists for `@g43/enums`, `@g43/types`, `@g43/utils`, and `@g43/tools` `index.ts` files — verify each has explicit re-exports.
+Same issue exists for `@g43/enums`, `@g43/types`, `@g43/utils`, and `@g43/tools` `index.ts` files — verify each has
+explicit re-exports.
 
 ---
 
@@ -789,60 +820,76 @@ Work through these in priority order. Each step is self-contained and safe to me
 
 ---
 
-### Step 1 — Fix broken `Mat4` methods *(Critical, ~1h)*
+### Step 1 — Fix broken `Mat4` methods _(Critical, ~1h)_
+
 - Open `workspaces/math/src/mat4.ts`
 - Replace the four stub methods with the implementations from §1.1
 - Add corresponding tests to `mat4.spec.ts`
 
-### Step 2 — Fix `index.ts` barrel exports *(Critical, ~30min)*
+### Step 2 — Fix `index.ts` barrel exports _(Critical, ~30min)_
+
 - Add `export { ... } from "./<file>.ts"` lines to every package `index.ts`
 - Verify with `deno check workspaces/math/src/index.ts` etc.
 
-### Step 3 — Fix `SimpleMat4` JSDoc typo *(Trivial, 5min)*
+### Step 3 — Fix `SimpleMat4` JSDoc typo _(Trivial, 5min)_
+
 - Change `03 07 11 14` → `03 07 11 15` in the matrix layout comment
 
-### Step 4 — Fix `forEach` contract in Grid holders *(High, ~1h)*
-- Update `Grid2ObjectHolder`, `Grid2HashMapHolder`, `Grid2MapHolder`, `Grid2ObjectMapHolder`, `Grid2StringHolder` so they return `false` when the callback returns `false`
+### Step 4 — Fix `forEach` contract in Grid holders _(High, ~1h)_
+
+- Update `Grid2ObjectHolder`, `Grid2HashMapHolder`, `Grid2MapHolder`, `Grid2ObjectMapHolder`, `Grid2StringHolder` so
+  they return `false` when the callback returns `false`
 - Enable the matching assertions in the spec files
 
-### Step 5 — Add missing `Mat4` rotation tests *(Medium, ~30min)*
+### Step 5 — Add missing `Mat4` rotation tests _(Medium, ~30min)_
+
 - Write `matAlmostEqual` helper
 - Re-enable commented-out tests in `mat4.spec.ts` and `simple-mat3.spec.ts`
 
-### Step 6 — Enable skipped `format-utils` tests *(Medium, ~45min)*
+### Step 6 — Enable skipped `format-utils` tests _(Medium, ~45min)_
+
 - Remove `skip` wrappers, fix any failing assertions, verify `.deno-report.xml` reports 0 skipped
 
-### Step 7 — Implement `NaiveNearestItem` *(Medium, ~45min)*
+### Step 7 — Implement `NaiveNearestItem` _(Medium, ~45min)_
+
 - Add the brute-force implementation from §2.4
 - Create `naive-nearest-item.spec.ts`
 
-### Step 8 — Fix `extractPointerTypeFromPointerEvent` return type *(Low, ~15min)*
+### Step 8 — Fix `extractPointerTypeFromPointerEvent` return type _(Low, ~15min)_
+
 - Replace `: any` with `: PointerType` and add a switch (§6.2)
 
-### Step 9 — Fix `Histogram.getSorted` numeric key ordering *(Medium, ~20min)*
+### Step 9 — Fix `Histogram.getSorted` numeric key ordering _(Medium, ~20min)_
+
 - Apply the sort fix from §2.3
 - Add a test with numeric keys `[2, 10, 9]` that verifies order
 
-### Step 10 — Add `debounce`, `throttle`, `range`, `deepClone`, `deepEqual` *(Low, ~1h)*
+### Step 10 — Add `debounce`, `throttle`, `range`, `deepClone`, `deepEqual` _(Low, ~1h)_
+
 - Create `workspaces/utils/src/function-utils.ts` with §3.3
 - Add `deepClone`/`deepEqual` to `object-utils.ts` (§3.4)
 - Add `range` generator to `iterator-utils.ts` (§3.5)
 - Export all from `index.ts`
 
-### Step 11 — Add `Vector3.lerp` and `Vector2.clamp` / `Vector3.clamp` *(Low, ~30min)*
+### Step 11 — Add `Vector3.lerp` and `Vector2.clamp` / `Vector3.clamp` _(Low, ~30min)_
+
 - Add static methods per §3.1 and §3.2
 - Add unit tests
 
-### Step 12 — Expose `Color.toHsl` / `Color.fromHsl` *(Low, ~20min)*
+### Step 12 — Expose `Color.toHsl` / `Color.fromHsl` _(Low, ~20min)_
+
 - Wire up existing `rgb2hsl` / `hsl2rgb` helpers per §3.8
 
-### Step 13 — Fix `hash2Numbers` overflow *(Low, ~15min)*
+### Step 13 — Fix `hash2Numbers` overflow _(Low, ~15min)_
+
 - Replace the current pairing formula with the FNV-like `Math.imul` approach from §5.5
 
-### Step 14 — Add `Histogram.forEach` + `Histogram.merge` *(Low, ~20min)*
+### Step 14 — Add `Histogram.forEach` + `Histogram.merge` _(Low, ~20min)_
+
 - Implement per §3.7 and add tests
 
-### Step 15 — Clean up stale comments and deprecation markers *(Cleanup, ~30min)*
+### Step 15 — Clean up stale comments and deprecation markers _(Cleanup, ~30min)_
+
 - Remove commented-out code in `vector3.ts`
 - Add removal version to `KeyValueCounter` and `min()`
 - Remove TODO from `Grid2Holder` public JSDoc
@@ -850,4 +897,4 @@ Work through these in priority order. Each step is self-contained and safe to me
 
 ---
 
-*Total estimated effort: ~8–10 hours for a single developer working sequentially.*
+_Total estimated effort: ~8–10 hours for a single developer working sequentially._

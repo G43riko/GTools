@@ -173,12 +173,15 @@ describe("filterItemsString", () => {
         ]);
     });
 
-    it.skip("works with custom filters", () => {
+    it("works with custom filters", () => {
         const custom = {
-            even: (item: any) => item.age % 2 === 0,
+            // all ages are even, so filter by "tens digit is even"
+            evenTens: (item: { age: number }) => (item.age / 10) % 2 === 0,
         };
 
-        const result = filterItemsString(items, "even", custom);
+        const result = filterItemsString(items, "evenTens", custom);
         expect(result).toEqual([{ id: 2, age: 20 }]);
+        // custom filters combine with other conditions
+        expect(filterItemsString(items, "evenTens,age:>:25", custom)).toEqual([]);
     });
 });

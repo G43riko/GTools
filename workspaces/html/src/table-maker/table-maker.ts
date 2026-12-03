@@ -1,5 +1,33 @@
 import { type ColumnConfig, FooterType, SortOrder, type TableConfig } from "./table-maker-config.ts";
 
+const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
+
+/** Class of every table rendered by {@link TableMaker} (without tailwind). */
+export const TABLE_CLASS = "g43-table";
+/** Modifier class added when {@link TableConfig.stickyHeader} is enabled. */
+export const STICKY_HEADER_CLASS = "g43-table--sticky-header";
+
+/**
+ * Renders arrays of objects as HTML tables (as a string, so it also works on the server).
+ *
+ * Plain cell values are HTML escaped, `customContent` and `customFooter` results are inserted as they are.
+ *
+ * @example
+ * ```ts
+ * import { assertStringIncludes } from "@std/assert";
+ *
+ * const table = new TableMaker<{ name: string; age: number }>({
+ *     columns: [{ columnDef: "name", label: "Name" }, { columnDef: "age", label: "Age", footer: "SUM" }],
+ * });
+ * const html = table.render([{ name: "Ann", age: 30 }, { name: "<b>Bob</b>", age: 20 }]);
+ * assertStringIncludes(html, "<td>&lt;b&gt;Bob&lt;/b&gt;</td>");
+ * assertStringIncludes(html, "<td>Sum: 50</td>");
+ * ```
+ */
 export class TableMaker<T> {
     private readonly config: TableConfig<T>;
     private sort?: SortOrder;
@@ -19,8 +47,12 @@ export class TableMaker<T> {
             return config.customContent(rowData) ?? "";
         }
         const rowName = this.utils.getRowName(config);
+        const value = rowData[rowName] as string | number | null | undefined;
+        if (value === null || value === undefined) {
+            return "";
+        }
 
-        return rowData[rowName] as string | number ?? "";
+        return typeof value === "number" ? value : escapeHtml(String(value));
     }
 
     public constructor(config: TableConfig<T>) {
@@ -32,14 +64,13 @@ export class TableMaker<T> {
             useTailwind,
         }: { useTailwind?: boolean } = {},
     ): string {
-        const tableId = `g43-table-${Date.now() + Math.random()}`.replace(".", "_");
+        const tableId = TABLE_CLASS;
         const tableHeader = this.renderHeader({ useTailwind });
 
         const hasAnyData = data.length;
         const tableBody = hasAnyData ? this.renderBody(data) : "";
 
-        const hasAnyFooter = this.config.columns.some((config) => !!config.footer || !config.customFooter);
-        const tableFooter = hasAnyFooter ? this.renderFooter(data) : "";
+        const tableFooter = this.renderFooter(data);
 
         if (useTailwind) {
             return `<table class="${tableId}">
@@ -49,7 +80,7 @@ export class TableMaker<T> {
             </table>`;
         }
 
-        const tableStyles = this.renderStyles(tableId);
+        const tableStyles = this.renderStyles();
 
         const customAttributes: [string, string | undefined][] = [
             ["row-hover-color", this.config.rowHoverColor],
@@ -62,7 +93,7 @@ export class TableMaker<T> {
 
         return `
         ${tableStyles}
-        <table class="${tableId}" ${styleVariablesHtml}>
+        <table class="${tableId}${this.config.stickyHeader ? ` ${STICKY_HEADER_CLASS}` : ""}" ${styleVariablesHtml}>
             ${tableHeader}
             ${tableBody}
             ${tableFooter}
@@ -70,36 +101,28 @@ export class TableMaker<T> {
     }
 
     /**
-     * TODO: these should be generic styles, so tableId should be omitted
-     * @param tableId
-     * @returns
+     * Generic styles shared by all rendered tables (they only depend on CSS variables and modifier classes),
+     * so rendering the same block multiple times is harmless.
      */
     private renderStyles(
-        tableId: string,
         {
             bgColor = "white",
             rowHoverColor = "rgba(0, 0, 0, 0.1)",
         } = {},
     ): string {
         return `<style>
-            .${tableId} {
+            .${TABLE_CLASS} {
                 width: 100%;
                 background: var(--background-color, ${bgColor});
                 border-collapse: collapse;
-                >tbody > tr:hover {
+                > tbody > tr:hover {
                     background: var(--row-hover-color, ${rowHoverColor});
                 }
-
-                ${
-            this.config.stickyHeader
-                ? ` > thead > tr {
-                    position: sticky; 
-                    top: 0; 
-                    background: var(--background-color, ${bgColor});
-                }`
-                : ""
-        }
-                
+            }
+            .${TABLE_CLASS}.${STICKY_HEADER_CLASS} > thead > tr {
+                position: sticky;
+                top: 0;
+                background: var(--background-color, ${bgColor});
             }
         </style>`;
     }
@@ -133,32 +156,50 @@ export class TableMaker<T> {
     private isVisible(column: ColumnConfig<T>): boolean {
         return !column.hidden;
     }
-    private renderFooter(data: readonly T[]): string {
-        const renderFooterRow = (): string => {
-            const columns = this.config.columns.filter(this.isVisible.bind(this)).map((column) => {
-                const getNumberData = (): number[] => data.map((row) => Number(this.getText(column, row)));
-                if (typeof column.customFooter === "function") {
-                    return column.customFooter(data.values());
-                }
-                if (column.footer === FooterType.MAX) {
-                    return "Max: " + Math.max(...getNumberData());
-                }
-                if (column.footer === FooterType.MIN) {
-                    return "Min: " + Math.min(...getNumberData());
-                }
-                if (column.footer === FooterType.SUM) {
-                    return "Sum: " + getNumberData().reduce((acc, val) => acc + val);
-                }
-                if (column.footer === FooterType.AVG) {
-                    const data = getNumberData();
-                    return "Avg: " + data.reduce((acc, val) => acc + val) / data.length;
-                }
-            }).filter((e) => !!e).map((innerText) => `<td>${innerText}</td>`);
+    /** Text of the footer cell of `column`, or `undefined` when the column has no footer. */
+    private getFooterText(column: ColumnConfig<T>, data: readonly T[]): string | undefined {
+        if (typeof column.customFooter === "function") {
+            return column.customFooter(data.values());
+        }
+        if (!column.footer || data.length === 0) {
+            return undefined;
+        }
 
-            return `<tr>${columns.join("")}</tr>`;
-        };
-        // TODO: dont return empty tfoot
-        return `<tfoot>${renderFooterRow()}</tfoot>`;
+        let sum = 0;
+        let min = Infinity;
+        let max = -Infinity;
+        for (const row of data) {
+            const value = Number(this.getText(column, row));
+            sum += value;
+            min = value < min ? value : min;
+            max = value > max ? value : max;
+        }
+
+        switch (column.footer) {
+            case FooterType.MAX:
+                return `Max: ${max}`;
+            case FooterType.MIN:
+                return `Min: ${min}`;
+            case FooterType.SUM:
+                return `Sum: ${sum}`;
+            case FooterType.AVG:
+                return `Avg: ${sum / data.length}`;
+            default:
+                return undefined;
+        }
+    }
+
+    /** Renders the footer, or an empty string when no column has a footer. */
+    private renderFooter(data: readonly T[]): string {
+        const texts = this.config.columns.filter((column) => this.isVisible(column)).map((column) =>
+            this.getFooterText(column, data)
+        );
+        if (texts.every((text) => text === undefined)) {
+            return "";
+        }
+
+        // empty cells keep the footer aligned with the columns
+        return `<tfoot><tr>${texts.map((text) => `<td>${text ?? ""}</td>`).join("")}</tr></tfoot>`;
     }
 
     private renderBody(data: readonly T[]): string {

@@ -2,7 +2,6 @@ import { Vector2 } from "@g43/math";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 import { Grid2ArrayHolder, type Grid2Holder, Random } from "@g43/tools";
 import { randomFloatBetween } from "@g43/utils";
-import { assertExists } from "@std/assert";
 
 export class JitterGrid {
     public readonly gridSize: ReadonlySimpleVector2;
@@ -88,7 +87,9 @@ export class JitterGrid {
 
                 const center = this.grid.get(cellCoordinates.x, cellCoordinates.y);
 
-                assertExists(center);
+                if (!center) {
+                    throw new Error(`Missing grid cell ${cellCoordinates.x}, ${cellCoordinates.y}`);
+                }
                 const distanceToCenter = Vector2.dist(position, center);
                 if (distanceToCenter < minDistance) {
                     minDistance = distanceToCenter;
@@ -137,7 +138,9 @@ export class JitterGridGeneric<T> {
 
                 const holder = this.grid.get(cellCoordinates.x, cellCoordinates.y);
 
-                assertExists(holder);
+                if (!holder) {
+                    throw new Error(`Missing grid cell ${cellCoordinates.x}, ${cellCoordinates.y}`);
+                }
                 const distanceToCenter = Vector2.dist(position, holder.center);
                 if (distanceToCenter < minDistance) {
                     minDistance = distanceToCenter;

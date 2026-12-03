@@ -3,10 +3,12 @@ import type { VoronoiTextureData } from "../../common/voronoi/voronoi-texture-da
 
 export class VoronoiDataCanvasRenderer {
     /**
-     * TODO: use HSL for random colors to make sure that there are no similar colors
-     * @param voronoiData
-     * @param color
-     * @returns
+     * Converts Voronoi data to RGBA pixel data.
+     *
+     * @param voronoiData - Generated Voronoi texture.
+     * @param color - When given, pixels are shaded by their distance to the cell border using this color,
+     *   otherwise every cell gets its own color from {@link Color.distinct} (no two similar neighbours by chance).
+     * @returns RGBA values (`width * height * 4`).
      */
     public static getImageDataFromVoronoiData(
         voronoiData: VoronoiTextureData,
@@ -30,8 +32,7 @@ export class VoronoiDataCanvasRenderer {
                 }
             }
         } else {
-            const colorProvider = (): Color => new Color(Math.random() * 255, Math.random() * 255, Math.random() * 255);
-            const colors = Array.from({ length: numPoints }, colorProvider);
+            const colors = Array.from({ length: numPoints }, (_, index) => Color.distinct(index));
             for (let x = 0; x < width; x++) {
                 for (let y = 0; y < height; y++) {
                     const i = (x + y * width) * 4;

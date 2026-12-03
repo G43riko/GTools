@@ -4,14 +4,28 @@ import { PerlinNoise } from "./noise/perlin-noise.ts";
 import { AbstractStaticMapGenerator } from "./static-map-generator.ts";
 
 /**
- * TODO: this is statis so we should pregenerate data
- * Creates map with random values between 0 and 1
+ * Creates a map with Perlin noise values between 0 and 1.
+ *
+ * The map is static, so every tile inside the map is computed only once and cached (lazily, on the first read).
+ * Tiles outside of the map are computed on demand.
+ *
+ * @example
+ * ```ts
+ * import { assert, assertEquals } from "@std/assert";
+ *
+ * const generator = new PerlinStaticMapGenerator({ x: 16, y: 16 });
+ * const value = generator.getTileFor(3, 4);
+ * assert(value >= 0 && value <= 1);
+ * assertEquals(generator.getTileFor(3, 4), value);
+ * ```
  */
 export class PerlinStaticMapGenerator extends AbstractStaticMapGenerator<number> {
     public readonly frequency: number;
     public readonly octaves: number;
     public readonly seed: number;
     public readonly provider: (x: number, y: number) => number;
+    /** Cached tiles in row-major order; `NaN` marks a tile that was not computed yet. */
+    private readonly cache: Float64Array;
 
     public constructor(
         size: ReadonlySimpleVector2,
@@ -24,9 +38,23 @@ export class PerlinStaticMapGenerator extends AbstractStaticMapGenerator<number>
         this.octaves = octaves;
         this.seed = seed;
         this.provider = PerlinNoise.createDynamicProvider2(makeNoise2D(this.seed + 13874), { frequency, octaves });
+        this.cache = new Float64Array(size.x * size.y).fill(NaN);
     }
 
     public override getTileFor(x: number, y: number): number {
-        return (this.provider(x, y) + 1) / 2;
+        const width = this.mapSize.x;
+        if (x < 0 || y < 0 || x >= width || y >= this.mapSize.y || x % 1 !== 0 || y % 1 !== 0) {
+            return (this.provider(x, y) + 1) / 2;
+        }
+
+        const index = y * width + x;
+        const cached = this.cache[index];
+        if (!Number.isNaN(cached)) {
+            return cached;
+        }
+        const value = (this.provider(x, y) + 1) / 2;
+        this.cache[index] = value;
+
+        return value;
     }
 }

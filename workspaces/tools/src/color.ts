@@ -1,4 +1,4 @@
-import { hex2rgb, int2rgb, rgb2hex, rgb2int, rgba2hex } from "@g43/utils";
+import { hex2rgb, hsl2rgb, int2rgb, rgb2hex, rgb2int, rgba2hex } from "@g43/utils";
 import { Random } from "./random.ts";
 
 function checkColorValue(value: number): number {
@@ -100,6 +100,47 @@ export class Color implements HexColor, RgbColor, RgbaColor, IntColor {
         }
 
         return new Color(Random.intBetween(0, 255), Random.intBetween(0, 255), Random.intBetween(0, 255));
+    }
+
+    /**
+     * Creates a color from HSL components.
+     *
+     * @param hue - Hue in degrees (`0..360`).
+     * @param saturation - Saturation in percent (`0..100`).
+     * @param lightness - Lightness in percent (`0..100`).
+     *
+     * @example
+     * ```ts
+     * import { assertEquals } from "@std/assert";
+     *
+     * assertEquals(Color.fromHsl(120, 100, 50).hex, "#00FF00");
+     * ```
+     */
+    public static fromHsl(hue: number, saturation: number, lightness: number): Color {
+        const [red, green, blue] = hsl2rgb(((hue % 360) + 360) % 360, saturation, lightness);
+
+        return new Color(red, green, blue);
+    }
+
+    /**
+     * Returns the `index`-th color of a sequence of visually distinct colors.
+     *
+     * Hues are spread by the golden angle (≈137.5°), so any number of consecutive indices gets well separated hues
+     * (unlike {@link random}, which may produce very similar colors).
+     *
+     * @param index - Position in the sequence.
+     * @param saturation - Saturation in percent (default `65`).
+     * @param lightness - Lightness in percent (default `55`).
+     *
+     * @example
+     * ```ts
+     * import { assertNotEquals } from "@std/assert";
+     *
+     * assertNotEquals(Color.distinct(0).hex, Color.distinct(1).hex);
+     * ```
+     */
+    public static distinct(index: number, saturation = 65, lightness = 55): Color {
+        return Color.fromHsl(index * 137.50776405003785, saturation, lightness);
     }
 
     /**

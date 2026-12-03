@@ -94,7 +94,7 @@ export class BiomeMinMaxTerrainHeightGenerator<BIOME extends string | number> im
             }
         }
 
-        // TODO Generate noise https://github.dev/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L706-L712
+        // noise between the biome min/max heights, inspired by https://github.dev/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L706-L712
 
         const noise = PerlinNoise.createDynamicIntProvider2(makeNoise2D(this.seed + 13874), {
             frequency: 0.01,

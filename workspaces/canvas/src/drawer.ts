@@ -1,8 +1,10 @@
 import type { RoundData, SimpleVector2, TextOptionsInterface } from "@g43/types";
 
 /**
- * TODO:
- *  - clip background image
+ * Rendering backend independent 2D drawing API (implemented by `CanvasDrawer`).
+ *
+ * Colors are CSS colors, widths are in pixels. Use {@link Drawer.drawClippedImage} to clip
+ * a (background) image to an arbitrary polygon.
  */
 export interface Drawer {
     fillArc(x: number, y: number, w: number, h: number, color?: string): void;
@@ -26,6 +28,16 @@ export interface Drawer {
     ): void;
 
     drawImage(image: CanvasImageSource, x: number, y: number, w?: number, h?: number): void;
+
+    /** Draws an image clipped to the polygon `clipPath`. */
+    drawClippedImage(
+        image: CanvasImageSource,
+        clipPath: readonly SimpleVector2[],
+        x: number,
+        y: number,
+        w?: number,
+        h?: number,
+    ): void;
 
     strokePath(points: SimpleVector2[], color?: string, width?: number, close?: boolean): void;
 
