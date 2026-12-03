@@ -37,3 +37,4 @@ export * from "./rendering/svg/voronoi-svg-renderer.ts";
 
 export * from "./static-world-generator.ts";
 export * from "./static-world-holder.ts";
+export * from "./static-world-canvas-renderer.ts";
