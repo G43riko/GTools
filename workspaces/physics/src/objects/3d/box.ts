@@ -101,7 +101,8 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
         end: ReadonlySimpleVector3,
         offset?: ReadonlySimpleVector3,
     ): Box {
-        return Box.fromMinMax(start, end, offset);
+        // `start` is not necessarily the minimal corner.
+        return Box.fromMinMax(Vector3.min(start, end), Vector3.max(start, end), offset);
     }
 
     public readonly position: ReadonlySimpleVector3;

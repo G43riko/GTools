@@ -18,13 +18,14 @@ export class Capsule implements VolumeAble3D {
     };
 
     public get volume(): number {
-        return Cylinder.getVolume(this.radius, this.height - this.radius * 2) + Sphere.getVolume(this.radius);
+        // cylindrical middle part + two half spheres
+        return Cylinder.getVolume(this.height - this.radius * 2, this.radius) + Sphere.getVolume(this.radius);
     }
 
     /**
-     * @param position - bottom center of bottom center of bottom sphere
-     * @param radius
-     * @param height - height from the bottom  of  bottom sphere to the top of the top sphere
+     * @param position - Lowest point of the capsule (bottom of the bottom hemisphere).
+     * @param radius - Radius of the hemispheres and of the cylindrical part.
+     * @param height - Total height, from the bottom of the bottom hemisphere to the top of the top hemisphere.
      */
     public constructor(
         position: ReadonlySimpleVector3,

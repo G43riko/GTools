@@ -1,6 +1,6 @@
 import { Vector3 } from "@g43/math";
 import type { MinMax3D, ReadonlySimpleVector3 } from "@g43/types";
-import { collision3dLineBox, collision3dLineSphere } from "../../collisions-3d.ts";
+import { collision3dLineSphere } from "../../collisions-3d.ts";
 import { pointLine3dDistance } from "../../distances-3d.ts";
 import { IntersectionTable3d } from "../../intersection-table-3d.ts";
 import type { Cylinder } from "./cylinder.ts";
@@ -14,7 +14,7 @@ export class Line3D implements DistanceAble3D<"point"> {
     public readonly pointA: ReadonlySimpleVector3;
     public readonly pointB: ReadonlySimpleVector3;
     public readonly collideWith = {
-        cylinder: (_cylinder: Cylinder): boolean => false,
+        cylinder: (cylinder: Cylinder): boolean => this.isOnSegment(this.intersectionWith.cylinder(cylinder)),
         point: (point: ReadonlySimpleVector3, tolerance = 0.00001): boolean => this.distanceTo.point(point) < tolerance,
         sphere: (sphere: Sphere): boolean =>
             collision3dLineSphere(
@@ -29,24 +29,9 @@ export class Line3D implements DistanceAble3D<"point"> {
                 sphere.center.z,
                 sphere.radius,
             ),
-        minMax: (minMax: MinMax3D): boolean => {
-            const size = Vector3.sum(minMax.max, minMax.min);
-
-            return collision3dLineBox(
-                this.pointA.x,
-                this.pointA.y,
-                this.pointA.z,
-                this.pointB.x,
-                this.pointB.y,
-                this.pointB.z,
-                minMax.min.x,
-                minMax.min.y,
-                minMax.min.z,
-                size.x,
-                size.y,
-                size.z,
-            );
-        },
+        // The segment collides when the ray `pointA → pointB` hits the box before reaching `pointB`
+        // (previously the box size was computed as `max + min`).
+        minMax: (minMax: MinMax3D): boolean => this.isOnSegment(this.intersectionWith.minMax(minMax)),
     };
 
     public readonly intersectionWith = {
@@ -92,6 +77,11 @@ export class Line3D implements DistanceAble3D<"point"> {
     ) {
         this.pointA = pointA;
         this.pointB = pointB;
+    }
+
+    /** Whether a point found on the ray `pointA → pointB` lies on this segment. */
+    private isOnSegment(point: ReadonlySimpleVector3 | undefined): boolean {
+        return !!point && Vector3.distSqrt(this.pointA, point) <= this.lengthSQ;
     }
 
     public get vectorToPointA(): Vector3 {
