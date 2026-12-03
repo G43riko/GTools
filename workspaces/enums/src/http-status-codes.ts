@@ -1,3 +1,4 @@
+/** Common HTTP status codes. */
 export const HttpStatusCodes = {
     CONTINUE: 100,
     SWITCHING_PROTOCOLS: 101,
@@ -43,4 +44,5 @@ export const HttpStatusCodes = {
     HTTP_VERSION_NOT_SUPPORTED: 505,
 };
 
+/** Common HTTP status codes. */
 export type HttpStatusCodes = (typeof HttpStatusCodes)[keyof typeof HttpStatusCodes];

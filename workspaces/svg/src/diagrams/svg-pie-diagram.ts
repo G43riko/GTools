@@ -2,18 +2,35 @@ import { Color } from "@g43/tools";
 import { SvgArcElementFactory } from "../factories/svg-arc-element-factory.ts";
 import { SvgElementProxy } from "../proxy/svg-element-proxy.ts";
 import { SvgDiagram } from "./svg-diagram.ts";
-import { randomIntBetween } from "@g43/utils";
+
 import type { SimpleVector2 } from "@g43/types";
 
+/**
+ * Pie (or donut, with an inner radius) chart rendered into an SVG `<g>` element.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const pie = new SvgPieDiagram([1, 2, { value: 3, label: "Three", color: "red" }], { x: 50, y: 50 }, 40);
+ * assertEquals(pie.getWrapperProxy().outerHTML.match(/<path/g)?.length, 3);
+ * ```
+ */
 export class SvgPieDiagram extends SvgDiagram {
+    /** Underlying data. */
     public readonly data: (
         | number
         | { value: number; label: string; color?: Color | string }
     )[];
+    /** Center point. */
     public readonly center: SimpleVector2;
+    /** Outer radius. */
     public readonly outerRadius: number;
+    /** Inner radius (0 for a full disc). */
     public readonly innerRadius: number;
+    /** Pad angle. */
     public readonly padAngle: number;
+    /** Creates a new `SvgPieDiagram`. */
     public constructor(
         data: (
             | number
@@ -32,6 +49,11 @@ export class SvgPieDiagram extends SvgDiagram {
         this.padAngle = padAngle;
     }
 
+    /**
+     * Renders the slices (each with a `title` attribute containing its label).
+     *
+     * @returns Group element with one path per item.
+     */
     public getWrapperProxy(): SvgElementProxy {
         const result = SvgElementProxy.create("g");
 
@@ -58,17 +80,8 @@ export class SvgPieDiagram extends SvgDiagram {
             factory.setStrokeColor(this._strokeColor)
                 .setStrokeWidth(this._strokeWidth);
 
-            if (!rawColor) {
-                factory.setFillColor(
-                    new Color(
-                        randomIntBetween(0, 255),
-                        randomIntBetween(0, 255),
-                        randomIntBetween(0, 255),
-                    ),
-                );
-            } else {
-                factory.setFillColor(rawColor);
-            }
+            // Deterministic, well distinguishable default colors (previously random).
+            factory.setFillColor(rawColor ?? Color.distinct(i));
             const value = typeof item === "number" ? item : item.value;
             const ratio = sumFraction * value;
             const angle = ratio * availableAngle;

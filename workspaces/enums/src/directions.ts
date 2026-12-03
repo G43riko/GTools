@@ -26,6 +26,7 @@ export const Direction7 = {
     FRONT: "FRONT",
     BACK: "BACK",
 };
+/** One of the 6 axis directions in space or `NONE`. */
 export type Direction7 = (typeof Direction7)[keyof typeof Direction7];
 
 /**
@@ -84,6 +85,7 @@ export const Direction6 = {
     BACK: "BACK",
 };
 
+/** One of the 6 axis directions in space. */
 export type Direction6 = (typeof Direction6)[keyof typeof Direction6];
 /**
  * Enum representing the four cardinal directions.
@@ -113,6 +115,7 @@ export const Direction4 = {
     DOWN: "DOWN",
     RIGHT: "RIGHT",
 };
+/** One of the 4 directions in a plane. */
 export type Direction4 = (typeof Direction4)[keyof typeof Direction4];
 
 /**

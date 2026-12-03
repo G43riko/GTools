@@ -55,6 +55,7 @@ for (let i = 0; i < constants_1.lookupPairs4D.length; i += 2) {
     lookup[constants_1.lookupPairs4D[i]] = contributions[constants_1.lookupPairs4D[i + 1]];
 }
 
+/** Creates a seeded 4D OpenSimplex noise returning values in `-1..1`. */
 export function makeNoise4D(clientSeed: number): (x: number, y: number, z: number, w: number) => number {
     const perm = new Uint8Array(256);
     const perm4D = new Uint8Array(256);

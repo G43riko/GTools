@@ -45,6 +45,7 @@ for (let i = 0; i < constants_1.lookupPairs3D.length; i += 2) {
     lookup[constants_1.lookupPairs3D[i]] = contributions[constants_1.lookupPairs3D[i + 1]];
 }
 
+/** Creates a seeded 3D OpenSimplex noise returning values in `-1..1`. */
 export function makeNoise3D(clientSeed: number): (x: number, y: number, z: number) => number {
     const perm = new Uint8Array(256);
     const perm3D = new Uint8Array(256);

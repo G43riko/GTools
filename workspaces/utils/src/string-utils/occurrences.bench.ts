@@ -14,10 +14,10 @@ function countWithRegex(text: string, key: string): number {
 
 /**
  * New
- * @param text 
- * @param key 
- * @param overlapping 
- * @returns 
+ * @param text
+ * @param key
+ * @param overlapping
+ * @returns
  */
 function countWithIndexOf(text: string, key: string, overlapping = false): number {
     if (!key) return 0;
@@ -46,7 +46,6 @@ Deno.bench({ name: "occurrences indexOf", group: "occurrences (short)" }, () => 
     countWithIndexOf(shortText, key);
 });
 
-
 Deno.bench({ name: "occurrences current", group: "occurrences (long)" }, () => {
     occurrences(longText, key);
 });
@@ -59,7 +58,6 @@ Deno.bench({ name: "occurrences indexOf", group: "occurrences (long)" }, () => {
     countWithIndexOf(longText, key);
 });
 
-
 Deno.bench({ name: "occurrences current overlapping", group: "occurrences (overlapping)" }, () => {
     occurrences(overlappingText, overlappingKey, true);
 });
@@ -67,7 +65,6 @@ Deno.bench({ name: "occurrences current overlapping", group: "occurrences (overl
 Deno.bench({ name: "occurrences indexOf overlapping", group: "occurrences (overlapping)" }, () => {
     countWithIndexOf(overlappingText, overlappingKey, true);
 });
-
 
 Deno.bench({ name: "occurrences regex overlapping", group: "occurrences (overlapping)" }, () => {
     countWithRegex(overlappingText, overlappingKey);

@@ -10,6 +10,7 @@
  * - Simple vector implementations for lightweight use cases
  */
 
+export type * from "./vector.ts";
 export * from "./vector2.ts";
 export * from "./vector3.ts";
 export * from "./vector4.ts";

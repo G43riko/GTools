@@ -9,7 +9,9 @@ import type { Line3D } from "./line-3d.ts";
 import type { CollideAble3D, VolumeAble3D } from "./object-3d.ts";
 import type { Sphere } from "./sphere.ts";
 
+/** Axis aligned box given by its position (minimal corner) and size. */
 export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | "point" | "sphere"> {
+    /** Collision tests with other shapes, keyed by the shape type. */
     public readonly collideWith = {
         cylinder: (cylinder: Cylinder): boolean => CollisionTable3d.cylinderBox(cylinder, this),
         point: (point: ReadonlySimpleVector3): boolean =>
@@ -57,11 +59,13 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
             ),
     };
 
+    /** Intersection computations with other shapes, keyed by the shape type. */
     public readonly intersectionWith = {
         line: (line: Line3D): ReadonlySimpleVector3 | undefined =>
             IntersectionTable3d.minMaxLine(this.toMinMax(), line.pointA, line.pointB),
     };
 
+    /** Creates an instance from min max. */
     public static fromMinMax(
         min: ReadonlySimpleVector3,
         max: ReadonlySimpleVector3,
@@ -90,22 +94,28 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
         return new Box(min, size);
     }
 
+    /** Creates the smallest instance containing all points. */
     public static fromPoints(points: ReadonlySimpleVector3[], offset?: ReadonlySimpleVector3): Box {
         const range = Vector3.createOutlineMinMax(points);
 
         return Box.fromMinMax(range.min, range.max, offset);
     }
 
+    /** Creates an instance from a line segment. */
     public static fromLine(
         start: ReadonlySimpleVector3,
         end: ReadonlySimpleVector3,
         offset?: ReadonlySimpleVector3,
     ): Box {
-        return Box.fromMinMax(start, end, offset);
+        // `start` is not necessarily the minimal corner.
+        return Box.fromMinMax(Vector3.min(start, end), Vector3.max(start, end), offset);
     }
 
+    /** Position (top-left corner). */
     public readonly position: ReadonlySimpleVector3;
+    /** Size. */
     public readonly size: ReadonlySimpleVector3;
+    /** Creates a new `Box`. */
     public constructor(
         position: ReadonlySimpleVector3,
         size: ReadonlySimpleVector3,
@@ -114,6 +124,7 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
         this.size = size;
     }
 
+    /** Returns the center point. */
     public getCenter(): ReadonlySimpleVector3 {
         return {
             x: this.position.x + this.size.x / 2,
@@ -122,6 +133,7 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
         };
     }
 
+    /** Whether both objects are equal. */
     public equals(box: any): boolean {
         if (!box) {
             return false;
@@ -134,10 +146,12 @@ export class Box implements VolumeAble3D, CollideAble3D<"minMax" | "cylinder" | 
         return Vector3.equals(box.position, this.position) && Vector3.equals(box.size, this.size);
     }
 
+    /** Volume. */
     public get volume(): number {
         return this.size.x * this.size.y * this.size.z;
     }
 
+    /** Converts to a min/max (bounding box) representation. */
     public toMinMax(): MinMax3D {
         return convertPosSizeToMinMax3D(this);
     }

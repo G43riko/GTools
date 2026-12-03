@@ -98,6 +98,22 @@ describe("FpsCounter", () => {
         });
     });
 
+    describe("estimate", () => {
+        it("should estimate FPS from ticks before the first second elapsed", () => {
+            fpsCounter.tick();
+            fpsCounter.tick();
+
+            expect(fpsCounter.getFps()).toBeGreaterThan(0);
+        });
+
+        it("should not estimate after a measured second without ticks", () => {
+            if (intervalCallback) intervalCallback();
+            fpsCounter.tick();
+
+            expect(fpsCounter.getFps()).toBe(0);
+        });
+    });
+
     describe("cleanUp", () => {
         it("should clear the interval", () => {
             let cleared = false;

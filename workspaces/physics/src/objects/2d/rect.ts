@@ -6,10 +6,14 @@ import type { MassAble2D } from "./object-2d.ts";
 import type { Ray2D } from "./ray-2d.ts";
 
 /**
+ * Axis aligned 2D rectangle with mass.
+ *
  * @see https://github.com/schteppe/p2.js/blob/master/src/shapes/Box.js
  */
 export class Rect implements MassAble2D {
+    /** Position (top-left corner). */
     public readonly position: ReadonlySimpleVector2;
+    /** Size. */
     public readonly size: ReadonlySimpleVector2;
     /** Gets the area of the rectangle */
     public get area(): number {

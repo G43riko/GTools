@@ -8,9 +8,10 @@ describe("Sphere", () => {
     describe("Should test sphere creation", () => {
         it("FromPoints", () => {
             const sphere = Sphere.fromPoints([{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }]);
-            const originSphere = new Sphere(SimpleVector.ZERO_3, 2);
+            const originSphere = new Sphere(SimpleVector.ZERO_3, 1);
 
             expect(originSphere.equals(sphere)).toBeTruthy();
+            expect(sphere.equals(Sphere.fromLine({ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }))).toBeTruthy();
         });
     });
 

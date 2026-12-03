@@ -15,7 +15,9 @@ import type { Capsule } from "./objects/3d/capsule.ts";
 import type { Cylinder } from "./objects/3d/cylinder.ts";
 import type { Sphere } from "./objects/3d/sphere.ts";
 
+/** Collision tests between pairs of 3D objects. */
 export class CollisionTable3d {
+    /** Whether a sphere and a cylinder overlap. */
     public static sphereCylinder(sphere: Sphere, cylinder: Cylinder): boolean {
         return collision3dSphereCylinder(
             sphere.center.x,
@@ -30,6 +32,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a point is inside a capsule. */
     public static pointCapsule(point: ReadonlySimpleVector3, capsule: Capsule): boolean {
         return collision3dCapsulePoint(
             capsule.position.x,
@@ -43,6 +46,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a sphere and a box overlap. */
     public static sphereMinMax(sphere: Sphere, minMax: MinMax3D): boolean {
         return collision3dSphereBoxMinMax(
             sphere.center.x,
@@ -58,6 +62,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether two spheres overlap. */
     public static sphereSphere(sphereA: Sphere, sphereB: Sphere): boolean {
         return collision3dSphereSphere(
             sphereA.center.x,
@@ -71,6 +76,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a point is inside a sphere. */
     public static spherePoint(sphere: Sphere, point: ReadonlySimpleVector3): boolean {
         return collision3dPointSphere(
             point.x,
@@ -83,6 +89,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a cylinder and a box overlap. */
     public static cylinderBox(cylinder: Cylinder, box: Box): boolean {
         return collision3dBoxCylinder(
             box.position.x,
@@ -99,6 +106,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a cylinder and a min/max box overlap. */
     public static cylinderMinMax(cylinder: Cylinder, minMax: MinMax3D): boolean {
         return collision3dBoxMinMaxCylinder(
             minMax.min.x,
@@ -115,6 +123,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether a point is inside a cylinder. */
     public static cylinderPoint(cylinder: Cylinder, point: ReadonlySimpleVector3): boolean {
         return collision3dPointCylinder(
             point.x,
@@ -128,6 +137,7 @@ export class CollisionTable3d {
         );
     }
 
+    /** Whether two cylinders overlap. */
     public static cylinderCylinder(cylinderA: Cylinder, cylinderB: Cylinder): boolean {
         return collision3dCylinderCylinder(
             cylinderA.position.x,

@@ -1,8 +1,22 @@
 import type { RoundData } from "@g43/types";
 import { type ColorType, DrawerUtils } from "./drawer-utils.ts";
 
-export type Transform2D = any;
+/** Uniform scale + offset transformation (e.g. of a zoomable / pannable viewport). */
+export interface Transform2D {
+    /** Uniform scale. */
+    readonly avgScale: number;
+    /** Translation in pixels. */
+    readonly offset: { readonly x: number; readonly y: number };
+}
+
+/**
+ * Stateless drawing helpers operating directly on a {@link CanvasRenderingContext2D}.
+ *
+ * Every `*Color` argument is optional; when omitted the current context style is used.
+ * A width of `0` skips stroking entirely.
+ */
 export class StaticCanvasDrawer {
+    /** Fills a circle. */
     public static fillArc(
         context: CanvasRenderingContext2D,
         centerX: number,
@@ -19,23 +33,9 @@ export class StaticCanvasDrawer {
         context.fill();
     }
 
-    private static createArc(
-        context: CanvasRenderingContext2D,
-        centerX: number,
-        centerY: number,
-        radius: number,
-        segments = 36,
-    ): void {
-        for (let i = 0; i < segments; i++) {
-            const angle = i * 2 * Math.PI / segments;
-            const x = centerX + radius * Math.cos(angle);
-            const y = centerY + radius * Math.sin(angle);
-
-            i ? context.lineTo(x, y) : context.moveTo(x, y);
-        }
-        context.closePath();
-    }
-
+    /**
+     * Fills a text rotated by `angle` (radians) around `(x, y)`.
+     */
     public static fillRotatedText(
         context: CanvasRenderingContext2D,
         text: string,
@@ -56,18 +56,9 @@ export class StaticCanvasDrawer {
     }
 
     /**
-     * @param context
-     * @param centerX
-     * @param centerY
-     * @param texts The text to be displayed in circular fashion
-     * @param diameter The diameter of the circle around which the text will be displayed (inside or outside)
-     * @param startAngle In degrees, Where the text will be shown. 0 degrees if the top of the circle
-     * @param align Positions text to left right or center of startAngle
-     * @param textInside true to show inside the diameter. False draws outside
-     * @param inwardFacing true for base of text facing inward. false for outward
-     * @param fName name of font family. Make sure it is loaded
-     * @param fSize size of font family. Don't forget to include units
-     * @param kerning 0 for normal gap between letters. positive or negative number to expand/compact gap in pixels
+     * Draws text along a circle, see {@link DrawerUtils.getCircularText}.
+     *
+     * @deprecated Use {@link DrawerUtils.getCircularText}, this is only an alias.
      */
     public static getCircularText(
         context: CanvasRenderingContext2D,
@@ -83,78 +74,23 @@ export class StaticCanvasDrawer {
         align: "right" | "left" | "center" = "center",
         kerning = 0,
     ): void {
-        let charWid;
-
-        const ctxRef = context;
-        const clockwise = align === "right" ? 1 : -1; // draw clockwise for aligned right. Else Anticlockwise
-        startAngle *= Math.PI / 180; // convert to radians
-
-        // calculate height of the font. Many ways to do this
-        // you can replace with your own!
-        const div = document.createElement("div");
-        div.innerHTML = texts;
-        div.style.position = "absolute";
-        div.style.top = "-10000px";
-        div.style.left = "-10000px";
-        div.style.fontFamily = fName;
-        div.style.fontSize = fSize;
-        document.body.appendChild(div);
-        const textHeight = div.offsetHeight;
-        document.body.removeChild(div);
-
-        // in cases where we are drawing outside diameter,
-        // expand diameter to handle it
-        if (!textInside) {
-            diameter += textHeight * 2;
-        }
-
-        ctxRef.font = `${fSize} ${fName}`;
-
-        // Reverse letter order for align Left inward, align right outward
-        // and align center inward.
-        if (
-            (([
-                "left",
-                "center",
-            ].indexOf(align) > -1) && inwardFacing) || (align === "right" && !inwardFacing)
-        ) {
-            texts = texts.split("")
-                .reverse()
-                .join("");
-        }
-
-        ctxRef.save();
-        // Setup letters and positioning
-        ctxRef.translate(centerX, centerY); // Move to center
-        startAngle += inwardFacing ? Math.PI : 0; // Rotate 180 if outward // (Math.PI * !inwardFacing)
-        ctxRef.textBaseline = "middle"; // Ensure we draw in exact center
-        ctxRef.textAlign = "center"; // Ensure we draw in exact center
-
-        // rotate 50% of total angle for center alignment
-        if (align === "center") {
-            for (let j = 0; j < texts.length; j++) {
-                charWid = ctxRef.measureText(texts[j]).width;
-                startAngle += ((charWid + (j === texts.length - 1 ? 0 : kerning)) / (diameter / 2 - textHeight)) / 2 *
-                    -clockwise;
-            }
-        }
-
-        // Phew... now rotate into final start position
-        ctxRef.rotate(startAngle);
-
-        // Now for the fun bit: draw, rotate, and repeat
-        for (const text of texts) {
-            charWid = ctxRef.measureText(text).width; // half letter
-
-            ctxRef.rotate((charWid / 2) / (diameter / 2 - textHeight) * clockwise); // rotate half letter
-
-            // draw char at "top" if inward facing or "bottom" if outward
-            ctxRef.fillText(text, 0, (inwardFacing ? 1 : -1) * (0 - diameter / 2 + textHeight / 2));
-
-            ctxRef.rotate((charWid / 2 + kerning) / (diameter / 2 - textHeight) * clockwise); // rotate half letter
-        }
-        ctxRef.restore();
+        DrawerUtils.getCircularText(
+            context,
+            texts,
+            diameter,
+            startAngle,
+            textInside,
+            inwardFacing,
+            fName,
+            fSize,
+            centerX,
+            centerY,
+            align,
+            kerning,
+        );
     }
+
+    /** Strokes a circle. */
     public static strokeArc(
         context: CanvasRenderingContext2D,
         centerX: number,
@@ -164,7 +100,8 @@ export class StaticCanvasDrawer {
         strokeColor?: ColorType,
     ): void {
         if (strokeColor) {
-            context.fillStyle = DrawerUtils.extractColor(strokeColor);
+            // used to set `fillStyle`, so the color was ignored
+            context.strokeStyle = DrawerUtils.extractColor(strokeColor);
         }
 
         if (typeof strokeWidth === "number") {
@@ -181,16 +118,18 @@ export class StaticCanvasDrawer {
     }
 
     /**
-     * @param context
-     * @param fromX
-     * @param fromY
-     * @param toX
-     * @param toY
-     * @param r
-     * @param options
-     * @param options.drawLineWidth - if is greater than 0, draw a line from the 'to' to the 'from' point
-     * @param options.arrowColor - if is color, arrow will be filled with this color
-     * @param options.toPositionIsTop if true top of the arrow is exactly at the 'to' point, otherwise center of 'to' point
+     * Draws a triangular arrow head pointing from `from` to `to`, optionally with the arrow line.
+     *
+     * @param context - Target context.
+     * @param fromX - Start X.
+     * @param fromY - Start Y.
+     * @param toX - End X.
+     * @param toY - End Y.
+     * @param r - Radius (size) of the arrow head.
+     * @param options - Options.
+     * @param options.drawLineWidth - If greater than `0`, a line from the `from` to the `to` point is drawn.
+     * @param options.arrowColor - Color of the arrow; the head is filled only when it is provided.
+     * @param options.toPositionIsTop - If true, the tip of the arrow is exactly at the `to` point, otherwise its center.
      */
     public static drawArrow(
         context: CanvasRenderingContext2D,
@@ -210,38 +149,28 @@ export class StaticCanvasDrawer {
         const xCenter = options.toPositionIsTop ? toX - r * Math.cos(direction) : toX;
         const yCenter = options.toPositionIsTop ? toY - r * Math.sin(direction) : toY;
 
-        if (options.arrowColor && options.drawLineWidth && options.drawLineWidth > 0) {
-            context.strokeStyle = options.arrowColor;
+        if (options.drawLineWidth && options.drawLineWidth > 0) {
+            if (options.arrowColor) {
+                context.strokeStyle = options.arrowColor;
+            }
+            context.lineWidth = options.drawLineWidth;
             context.beginPath();
             context.moveTo(fromX, fromY);
             context.lineTo(xCenter, yCenter);
             context.stroke();
         }
 
-        let angle;
-        let x;
-        let y;
-
         context.beginPath();
-
-        angle = direction;
-        x = r * Math.cos(angle) + xCenter;
-        y = r * Math.sin(angle) + yCenter;
-
-        context.moveTo(x, y);
-
-        angle += stepAngle;
-        x = r * Math.cos(angle) + xCenter;
-        y = r * Math.sin(angle) + yCenter;
-
-        context.lineTo(x, y);
-
-        angle += stepAngle;
-        x = r * Math.cos(angle) + xCenter;
-        y = r * Math.sin(angle) + yCenter;
-
-        context.lineTo(x, y);
-
+        for (let i = 0; i < 3; i++) {
+            const angle = direction + i * stepAngle;
+            const x = r * Math.cos(angle) + xCenter;
+            const y = r * Math.sin(angle) + yCenter;
+            if (i) {
+                context.lineTo(x, y);
+            } else {
+                context.moveTo(x, y);
+            }
+        }
         context.closePath();
 
         if (options.arrowColor) {
@@ -250,6 +179,7 @@ export class StaticCanvasDrawer {
         }
     }
 
+    /** Strokes an axis aligned rectangle. */
     public static strokeRect(
         context: CanvasRenderingContext2D,
         x: number,
@@ -274,13 +204,9 @@ export class StaticCanvasDrawer {
     }
 
     /**
-     * @param context
-     * @param x
-     * @param y
-     * @param w
-     * @param h
-     * @param angle in radians
-     * @param color
+     * Fills a rectangle rotated around its center.
+     *
+     * @param angle - Rotation in radians.
      */
     public static fillRotatedRect(
         context: CanvasRenderingContext2D,
@@ -301,14 +227,9 @@ export class StaticCanvasDrawer {
     }
 
     /**
-     * @param context
-     * @param x
-     * @param y
-     * @param w
-     * @param h
-     * @param angle in radians
-     * @param color
-     * @param width
+     * Strokes a rectangle rotated around its center.
+     *
+     * @param angle - Rotation in radians.
      */
     public static strokeRotatedRect(
         context: CanvasRenderingContext2D,
@@ -337,6 +258,7 @@ export class StaticCanvasDrawer {
         context.stroke();
     }
 
+    /** Fills an axis aligned rectangle. */
     public static fillRect(
         context: CanvasRenderingContext2D,
         x: number,
@@ -352,6 +274,7 @@ export class StaticCanvasDrawer {
         context.fillRect(x, y, w, h);
     }
 
+    /** Fills a rectangle with rounded corners. */
     public static fillRoundedRect(
         context: CanvasRenderingContext2D,
         x: number,
@@ -369,6 +292,7 @@ export class StaticCanvasDrawer {
         context.fill();
     }
 
+    /** Strokes a rectangle with rounded corners. */
     public static strokeRoundedRect(
         context: CanvasRenderingContext2D,
         x: number,
@@ -395,13 +319,9 @@ export class StaticCanvasDrawer {
     }
 
     /**
-     * @param context
-     * @param image
-     * @param x
-     * @param y
-     * @param w
-     * @param h
-     * @param rotation - angle in radians
+     * Draws an image rotated around its center.
+     *
+     * @param rotation - Angle in radians.
      */
     public static drawRotatedImage(
         context: CanvasRenderingContext2D,
@@ -422,6 +342,7 @@ export class StaticCanvasDrawer {
         context.restore();
     }
 
+    /** Strokes a single line segment. */
     public static drawLine(
         context: CanvasRenderingContext2D,
         x1: number,
@@ -448,46 +369,51 @@ export class StaticCanvasDrawer {
         context.stroke();
     }
 
+    /**
+     * Clears (or fills with `color`) the whole canvas.
+     *
+     * @param context - Target context.
+     * @param resetTransformOrTransform - `true` clears regardless of the current transformation (which is kept),
+     *  `false` clears in the current transformation, a {@link Transform2D} is set as the new transformation after
+     *  clearing.
+     * @param color - Fill color, the canvas is made transparent when omitted.
+     */
     public static clear(
         context: CanvasRenderingContext2D,
         resetTransformOrTransform: boolean | Transform2D = true,
         color: string | undefined = undefined,
     ): void {
-        if (typeof resetTransformOrTransform === "boolean") {
-            context.save();
-            context.resetTransform();
+        const clearCanvas = () => {
             if (color) {
                 context.fillStyle = color;
                 context.fillRect(0, 0, context.canvas.width, context.canvas.height);
             } else {
                 context.clearRect(0, 0, context.canvas.width, context.canvas.height);
             }
+        };
+        if (resetTransformOrTransform === true) {
+            context.save();
+            context.resetTransform();
+            clearCanvas();
             context.restore();
 
             return;
         }
-        if (resetTransformOrTransform) {
-            context.resetTransform();
-            if (color) {
-                context.fillStyle = color;
-                context.fillRect(0, 0, context.canvas.width, context.canvas.height);
-            } else {
-                context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-            }
-            context.setTransform(
-                resetTransformOrTransform.avgScale,
-                0,
-                0,
-                resetTransformOrTransform.avgScale,
-                resetTransformOrTransform.offset.x,
-                resetTransformOrTransform.offset.y,
-            );
+        if (resetTransformOrTransform === false) {
+            clearCanvas();
+
+            return;
         }
-        if (color) {
-            context.fillStyle = color;
-            context.fillRect(0, 0, context.canvas.width, context.canvas.height);
-        } else {
-            context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-        }
+        context.resetTransform();
+        clearCanvas();
+        // the canvas used to be cleared once more after setting the new transformation
+        context.setTransform(
+            resetTransformOrTransform.avgScale,
+            0,
+            0,
+            resetTransformOrTransform.avgScale,
+            resetTransformOrTransform.offset.x,
+            resetTransformOrTransform.offset.y,
+        );
     }
 }

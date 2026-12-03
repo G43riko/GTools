@@ -2,6 +2,7 @@ import { Origin } from "@g43/enums";
 import { SimpleVector } from "@g43/math";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 
+/** Relative anchor (`0..1` per axis) of an origin. */
 export function originToAnchor(origin: Origin): ReadonlySimpleVector2 {
     switch (origin) {
         case Origin.TL:
@@ -19,6 +20,7 @@ export function originToAnchor(origin: Origin): ReadonlySimpleVector2 {
     }
 }
 
+/** Relative horizontal anchor (`0`, `0.5` or `1`) of an origin. */
 export function getOriginMultiplierX(origin: Origin): 0 | 0.5 | 1 {
     switch (origin) {
         case Origin.TL:
@@ -38,6 +40,7 @@ export function getOriginMultiplierX(origin: Origin): 0 | 0.5 | 1 {
     }
 }
 
+/** Relative vertical anchor (`0`, `0.5` or `1`) of an origin. */
 export function getOriginMultiplierY(origin: Origin): 0 | 0.5 | 1 {
     switch (origin) {
         case Origin.TL:

@@ -115,7 +115,7 @@ describe("TableMaker (rendered table)", () => {
         expect(html).toContain("Max: 10");
     });
 
-    it.skip("calls customFooter when provided", () => {
+    it("calls customFooter when provided", () => {
         const config = {
             columns: [
                 {
@@ -270,5 +270,47 @@ describe("TableMaker (rendered table)", () => {
 
         const t = new TableMaker<Person>(config);
         expect(() => t.render([{ name: "X", age: 1 }])).toThrow("OnRowClick is not supported for rendered table");
+    });
+
+    it("does not render an empty tfoot and survives empty data", () => {
+        const plain = new TableMaker<Person>({ columns: [{ columnDef: "name", label: "Name" }] });
+        expect(plain.render([{ name: "A", age: 1 }])).not.toContain("<tfoot>");
+
+        const withFooter = new TableMaker<Person>({
+            columns: [
+                { columnDef: "name", label: "Name" },
+                { columnDef: "age", label: "Age", footer: FooterType.SUM },
+            ],
+        });
+        // no crash on empty data (reduce without initial value used to throw)
+        expect(withFooter.render([])).not.toContain("<tfoot>");
+        // empty footer cells keep the columns aligned
+        expect(withFooter.render([{ name: "A", age: 3 }])).toContain(
+            "<tfoot><tr><td></td><td>Sum: 3</td></tr></tfoot>",
+        );
+    });
+
+    it("computes MIN footer", () => {
+        const t = new TableMaker<Person>({ columns: [{ columnDef: "age", label: "Age", footer: FooterType.MIN }] });
+        expect(t.render([{ name: "A", age: 7 }, { name: "B", age: 3 }])).toContain("Min: 3");
+    });
+
+    it("escapes plain cell values but not customContent", () => {
+        const t = new TableMaker<Person>({
+            columns: [
+                { columnDef: "name", label: "Name" },
+                { columnDef: "age", label: "Age", customContent: (row) => `<b>${row.age}</b>` },
+            ],
+        });
+        const html = t.render([{ name: "<i>A</i>", age: 1 }]);
+        expect(html).toContain("<td>&lt;i&gt;A&lt;/i&gt;</td>");
+        expect(html).toContain("<td><b>1</b></td>");
+    });
+
+    it("uses generic classes for styles and the sticky header", () => {
+        const sticky = new TableMaker<Person>({ columns: [{ columnDef: "name", label: "Name" }], stickyHeader: true });
+        const html = sticky.render([{ name: "A", age: 1 }]);
+        expect(html).toContain('class="g43-table g43-table--sticky-header"');
+        expect(html).toContain(".g43-table.g43-table--sticky-header > thead > tr");
     });
 });

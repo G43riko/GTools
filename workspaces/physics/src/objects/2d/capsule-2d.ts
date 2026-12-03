@@ -58,7 +58,13 @@ export class Capsule2D implements MassAble2D {
      * @returns The minimum and maximum coordinates of the bounding box
      */
     public toMinMax(): MinMax2D {
-        throw new Error("Not implemented");
+        const r = this.radius;
+        const { start, end } = this;
+
+        return {
+            min: { x: (start.x < end.x ? start.x : end.x) - r, y: (start.y < end.y ? start.y : end.y) - r },
+            max: { x: (start.x > end.x ? start.x : end.x) + r, y: (start.y > end.y ? start.y : end.y) + r },
+        };
     }
 
     /**

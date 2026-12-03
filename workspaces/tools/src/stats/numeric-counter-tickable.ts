@@ -36,6 +36,7 @@ export class NumberCounterTickable {
         return `${this.lastTickAverage.toFixed(4)} ms`;
     }
 
+    /** Closes the current period and stores its average. */
     private second(): void {
         this.lastTickAverage = this.sum / this.count;
         this.sum = 0;

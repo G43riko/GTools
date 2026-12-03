@@ -126,6 +126,7 @@ describe("simplifyKey", () => {
     it("should simplify key names correctly", () => {
         expect(simplifyKey(Keys.A)).toBe("A");
         expect(simplifyKey(Keys.DIGIT_1)).toBe("1");
+        expect(simplifyKey(Keys.DIGIT_9)).toBe("9");
         expect(simplifyKey(Keys.CONTROL)).toBe("CTRL");
         expect(simplifyKey(Keys.ALT)).toBe("ALT");
         expect(simplifyKey(Keys.SHIFT)).toBe("SHIFT");

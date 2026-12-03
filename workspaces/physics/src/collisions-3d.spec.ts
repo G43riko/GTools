@@ -769,10 +769,9 @@ describe("Collisions3d", () => {
 
     describe("box-cylinder", () => {
         it("should detect collision for box and cylinder", () => {
-            // Note: The current implementation of collision3dBoxCylinder has a logical error
-            // in the Y-axis overlap check. It returns false when box and cylinder overlap in Y.
-            // For testing purposes, we'll use a box and cylinder that don't overlap in Y.
-            // The condition in the function is inverted, so we need to invert our expectations
+            // box [-10..10]×[45..65]×[-10..10] overlaps the cylinder at y ∈ [50, 60]
+            expect(collision3dBoxCylinder(-10, 45, -10, 20, 20, 20, 0, 50, 0, 10, 10)).toBeTruthy();
+            // box above the cylinder
             expect(collision3dBoxCylinder(
                 0,
                 100,
@@ -822,10 +821,10 @@ describe("Collisions3d", () => {
 
     describe("box-minmax-cylinder", () => {
         it("should detect collision for box and cylinder", () => {
-            // Note: The current implementation of collision3dBoxMinMaxCylinder has a logical error
-            // in the Y-axis overlap check. It returns false when box and cylinder overlap in Y.
-            // For testing purposes, we'll use a box and cylinder that don't overlap in Y.
-            // The condition in the function is inverted, so we need to invert our expectations
+            expect(collision3dBoxMinMaxCylinder(-10, 55, -10, 10, 120, 10, 0, 50, 0, 10, 10)).toBeTruthy();
+            // touching the corner region: the closest box point (8, 8) is ~11.3 away from the axis
+            expect(collision3dBoxMinMaxCylinder(8, 55, 8, 20, 120, 20, 0, 50, 0, 10, 10)).toBeFalsy();
+            // box above the cylinder
             expect(collision3dBoxMinMaxCylinder(
                 -10,
                 100,

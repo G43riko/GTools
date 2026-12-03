@@ -20,6 +20,7 @@ function CubicBezierP3(t: number, p: number): number {
     return t * t * t * p;
 }
 
+/** Cubic Bézier interpolation of a single coordinate. */
 export function CubicBezier(t: number, p0: number, p1: number, p2: number, p3: number): number {
     return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p2) + CubicBezierP3(t, p3);
 }
@@ -39,6 +40,7 @@ function QuadraticBezierP2(t: number, p: number): number {
     return t * t * p;
 }
 
+/** Quadratic Bézier interpolation of a single coordinate. */
 export function QuadraticBezier(t: number, p0: number, p1: number, p2: number): number {
     return QuadraticBezierP0(t, p0) + QuadraticBezierP1(t, p1) + QuadraticBezierP2(t, p2);
 }

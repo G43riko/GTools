@@ -1,4 +1,6 @@
 /**
+ * Counts `true` and `false` values.
+ *
  * @example
  * ```ts
  * import {BooleanCounter} from "@g43/tools";

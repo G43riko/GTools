@@ -3,6 +3,8 @@ import { makeNoise2D } from "./noise/make-noise-2d.ts";
 import { PerlinNoise } from "./noise/perlin-noise.ts";
 
 /**
+ * Factories of island shapes (land/water masks).
+ *
  * @see https://github.com/amitp/mapgen2/blob/4394df0e04101dbbdc36ee1e61ad7d62446bb3f1/Map.as#L787
  * The factory returns a function that takes a
  * normalized point (x and y are -1 to +1) and returns true if the
@@ -10,9 +12,11 @@ import { PerlinNoise } from "./noise/perlin-noise.ts";
  */
 export class MapLandGenerator {
     /**
-     * @param seed
-     * @param islandFactor 1.0 means no small islands; 2.0 leads to a lot
-     * @returns
+     * Creates a radial island shape made of sine bumps.
+     *
+     * @param seed - Seed of the shape.
+     * @param islandFactor - `1.0` means no small islands; `2.0` leads to a lot.
+     * @returns Function returning `true` for land at a normalized point.
      */
     public static makeRadial(seed: number, islandFactor = 1.07): (x: number, y: number) => boolean {
         const random = new Random(seed);
@@ -41,14 +45,17 @@ export class MapLandGenerator {
         };
     }
 
+    /** Makes empty. */
     public static makeEmpty(): (x: number, y: number) => boolean {
         return () => false;
     }
 
+    /** Makes full. */
     public static makeFull(): (x: number, y: number) => boolean {
         return () => true;
     }
 
+    /** Makes perlin. */
     public static makePerlin(seed = 1, frequency = 1, octaves = 10): (x: number, y: number) => boolean {
         const noise = PerlinNoise.createDynamicProvider2(makeNoise2D(seed + 13874), { frequency, octaves });
 

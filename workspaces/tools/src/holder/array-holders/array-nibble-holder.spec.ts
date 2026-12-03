@@ -66,16 +66,41 @@ describe("ArrayNibbleHolder", () => {
     });
 
     it("should correctly override data", () => {
-        const newData: readonly NibbleType[] = [0xA, 0xB, 0xC, 0xD];
+        const newData: readonly NibbleType[] = [0xA, 0xB, 0xC, 0xD, 0x1, 0x2, 0x3, 0x4];
         nibbleHolder.overrideData(newData);
 
-        expect(nibbleHolder.getData()).toEqual([0xAB, 0xCD]);
+        expect(nibbleHolder.getData()).toEqual([0xAB, 0xCD, 0x12, 0x34]);
+    });
+
+    it("should throw when overriding data with a different length", () => {
+        expect(() => nibbleHolder.overrideData([0xA, 0xB])).toThrow(RangeError);
+        expect(() => nibbleHolder.setData(ArrayNibbleHolder.fromNibbles([1, 2]))).toThrow(RangeError);
     });
 
     it("should correctly set data from ArrayHolder", () => {
-        const arrayHolder = ArrayNibbleHolder.fromNibbles([0xA, 0xB, 0xC, 0xD]);
+        const arrayHolder = ArrayNibbleHolder.fromNibbles([0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0x1, 0x2]);
         nibbleHolder.setData(arrayHolder);
 
-        expect(nibbleHolder.getData()).toEqual([0xAB, 0xCD]);
+        expect(nibbleHolder.getData()).toEqual([0xAB, 0xCD, 0xEF, 0x12]);
+    });
+
+    it("should report the number of nibbles as length", () => {
+        expect(nibbleHolder.length).toBe(8);
+        expect(nibbleHolder.toReadonlyArray().length).toBe(8);
+    });
+
+    it("should pad an odd number of nibbles", () => {
+        const holder = ArrayNibbleHolder.fromNibbles([1, 2, 3]);
+        expect(holder.getData()).toEqual([0x12, 0x30]);
+    });
+
+    it("should reject non-integer data", () => {
+        expect(() => ArrayNibbleHolder.fromData([1.5])).toThrow();
+    });
+
+    it("should reset all nibbles with cleanUp and require existing items", () => {
+        expect(nibbleHolder.require(0)).toBe(1);
+        nibbleHolder.cleanUp();
+        expect(nibbleHolder.getData()).toEqual([undefined, undefined, undefined, undefined]);
     });
 });

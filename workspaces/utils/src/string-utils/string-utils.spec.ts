@@ -1,6 +1,13 @@
 import { assertEquals } from "@std/assert";
 import { expect } from "@std/expect";
-import { occurrences, removeAccentedCharacters } from "./index.ts";
+import {
+    fuzzySearch,
+    fuzzySearchCaseSensitive,
+    hamming,
+    occurrences,
+    removeAccentedCharacters,
+    truncate,
+} from "./index.ts";
 import { describe, it } from "@std/testing/bdd";
 import { MockData } from "../mocks/mock-data.ts";
 import { jaroWinkler } from "./jaro-winkler.ts";
@@ -97,5 +104,38 @@ describe("StringUtils", () => {
             const score2 = jaroWinkler("abcdef", "xyzabc");
             expect(score1).toBeGreaterThan(score2);
         });
+    });
+});
+
+describe("string-utils/index", () => {
+    it("truncate", () => {
+        expect(truncate("Hello world", 5)).toBe("He...");
+        expect(truncate("Short", 10)).toBe("Short");
+        expect(truncate("Short", 5)).toBe("Short");
+        expect(truncate("Hello", 2)).toBe("..");
+        expect(truncate(undefined, 5)).toBe("");
+        expect(truncate("", 5)).toBe("");
+    });
+
+    it("hamming", () => {
+        expect(hamming("1011101", "1001001")).toBe(2);
+        expect(hamming("karolin", "kathrin")).toBe(3);
+        expect(hamming("", "")).toBe(0);
+        expect(() => hamming("a", "ab")).toThrow("equal length");
+    });
+
+    it("fuzzySearch is case-insensitive", () => {
+        expect(fuzzySearch("cat", "concatenate")).toBe(true);
+        expect(fuzzySearch("CTN", "concatenate")).toBe(true);
+        expect(fuzzySearch("dog", "concatenate")).toBe(false);
+        expect(fuzzySearch("", "concatenate")).toBe(false);
+        expect(fuzzySearch("a", "")).toBe(false);
+    });
+
+    it("fuzzySearchCaseSensitive", () => {
+        expect(fuzzySearchCaseSensitive("cat", "concatenate")).toBe(true);
+        expect(fuzzySearchCaseSensitive("CAT", "concatenate")).toBe(false);
+        expect(fuzzySearchCaseSensitive("cne", "concatenate")).toBe(true);
+        expect(fuzzySearchCaseSensitive("eee", "concatenate")).toBe(false);
     });
 });

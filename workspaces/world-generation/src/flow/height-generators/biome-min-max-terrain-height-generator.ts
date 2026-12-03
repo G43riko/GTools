@@ -1,113 +1,156 @@
-import { makeNoise2D, PerlinNoise } from "@g43/world-generation";
 import { Grid2ArrayHolder } from "@g43/tools";
-import { type BiomeGenerator, generateBiomeMapFor } from "../biome-generators/biome-generator.ts";
+import { makeNoise2D } from "../../common/noise/make-noise-2d.ts";
+import { PerlinNoise } from "../../common/noise/perlin-noise.ts";
+import type { BiomeGenerator } from "../biome-generators/biome-generator.ts";
 import type { TerrainHeightGenerator } from "./terrain-height-generator.ts";
 
+/** `[min, max]` terrain height of every biome. */
+export type BiomeMinMaxMap<BIOME extends string | number> = {
+    readonly [key in BIOME]: readonly [min: number, max: number];
+};
+
 /**
- * This generates heights based on biomes
+ * Generates heights between per-biome min/max limits. The limits are averaged over the neighbourhood of every
+ * column (weighted by Manhattan distance) so biome borders are smooth, and a fractal noise picks the height inside
+ * the averaged range.
+ *
+ * Inspired by cuberite's `cHeiGenMinMax`.
+ *
+ * @see https://github.com/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L662
+ *
+ * @example
+ * ```ts
+ * import { assert } from "@std/assert";
+ * import { ConstantBiomeGenerator } from "../biome-generators/constant-biome-generator.ts";
+ *
+ * const generator = new BiomeMinMaxTerrainHeightGenerator(1, new ConstantBiomeGenerator("hills"), { hills: [10, 20] });
+ * const height = generator.getHeightFor(5, 7);
+ * assert(height >= 10 && height <= 20);
+ * ```
  */
 export class BiomeMinMaxTerrainHeightGenerator<BIOME extends string | number> implements TerrainHeightGenerator<BIOME> {
-    /**
-     * @see https://github.dev/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L752
-     * @private
-     */
+    /** Radius of the averaging neighbourhood, in columns (for each direction). */
+    private readonly averagingSize: number;
+    /** `(2 * averagingSize + 1)²` weights, normalized so they sum to `1`. */
+    private readonly weights: Float64Array;
 
-    /** Size of the averaging process, in columns (for each direction). Must be less than 16. */
-    private readonly AVERAGING_SIZE = 4;
-    private readonly weightsHolder = Grid2ArrayHolder.initEmpty(this.AVERAGING_SIZE, this.AVERAGING_SIZE, 0);
-    private readonly totalWeight = 0;
-
-    private readonly seed: number;
     private readonly biomeGenerator: BiomeGenerator<BIOME>;
-    private readonly minMaxMap: { [key in BIOME]: [min: number, max: number] };
+    private readonly minMaxMap: BiomeMinMaxMap<BIOME>;
+    private readonly noise: (x: number, y: number) => number;
 
+    /**
+     * Creates a new {@link BiomeMinMaxTerrainHeightGenerator}.
+     *
+     * @param seed - Noise seed.
+     * @param biomeGenerator - Biome source.
+     * @param minMaxMap - Height limits of every biome.
+     * @param averagingSize - Radius of the smoothing neighbourhood.
+     */
     public constructor(
         seed: number,
         biomeGenerator: BiomeGenerator<BIOME>,
-        minMaxMap: { [key in BIOME]: [min: number, max: number] },
+        minMaxMap: BiomeMinMaxMap<BIOME>,
+        averagingSize = 4,
     ) {
-        this.seed = seed;
         this.biomeGenerator = biomeGenerator;
         this.minMaxMap = minMaxMap;
-        // Initialize the weights:
-        for (let z = 0; z <= this.AVERAGING_SIZE * 2; z++) {
-            for (let x = 0; x <= this.AVERAGING_SIZE * 2; x++) {
-                const weight = 1 + 2 * this.AVERAGING_SIZE - Math.abs(x - this.AVERAGING_SIZE) -
-                    Math.abs(z - this.AVERAGING_SIZE);
-                this.weightsHolder.set(x, z, weight);
-                this.totalWeight += weight;
+        this.averagingSize = averagingSize;
+        // the weight grid used to be allocated with `averagingSize` columns while `2 * averagingSize + 1` were used
+        const side = averagingSize * 2 + 1;
+        this.weights = new Float64Array(side * side);
+        let totalWeight = 0;
+        for (let z = 0; z < side; z++) {
+            for (let x = 0; x < side; x++) {
+                const weight = 1 + 2 * averagingSize - Math.abs(x - averagingSize) - Math.abs(z - averagingSize);
+                this.weights[z * side + x] = weight;
+                totalWeight += weight;
             }
         }
+        for (let i = 0; i < this.weights.length; i++) {
+            this.weights[i] /= totalWeight;
+        }
+        // created once (was re-created for every chunk) and normalized to -1..1 (was 0..MAX_SAFE_INTEGER)
+        this.noise = PerlinNoise.createDynamicProvider2(makeNoise2D(seed + 13874), { frequency: 0.01, octaves: 2 });
     }
 
-    public getHeightFor(_x: number, _z: number, _biome: BIOME): number {
-        throw new Error("Not implemented");
+    /** Height limits of a biome; throws for unknown biomes. */
+    private requireMinMax(biome: BIOME): readonly [number, number] {
+        const minMax = this.minMaxMap[biome];
+        if (!minMax) {
+            throw new Error(`Missing min/max height for biome ${biome}`);
+        }
+
+        return minMax;
+    }
+
+    /** Noise driven height inside `min..max`. */
+    private heightFromRange(x: number, z: number, min: number, max: number): number {
+        return (max + min) / 2 + this.noise(x, z) * (max - min) / 2;
     }
 
     /**
-     * @see https://github.dev/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L662
-     * @param chunkDesc
+     * Height of a single column. The `biome` argument is ignored, biomes of the neighbourhood are taken from the
+     * biome generator.
      */
-    public getHeightForChunk(cX: number, cY: number, chunkSize: number, defaultBiome: BIOME): Grid2ArrayHolder<number> {
-        const result = Grid2ArrayHolder.initEmpty(chunkSize, chunkSize, 0);
-        const biomeMap = Grid2ArrayHolder.initWithProvider(3, 3, (x, y) =>
-            generateBiomeMapFor(
-                cX + x - 1,
-                cY + y - 1,
-                this.biomeGenerator,
-                chunkSize,
-                chunkSize,
-                defaultBiome,
-            ));
-        const minMap = Grid2ArrayHolder.initEmpty(chunkSize, chunkSize, 0);
-        const maxMap = Grid2ArrayHolder.initEmpty(chunkSize, chunkSize, 0);
-
-        for (let x = 0; x < chunkSize; x++) {
-            for (let z = 0; z < chunkSize; z++) {
-                // For each column, sum the min and max values of the neighborhood around it:
-                let min = 0;
-                let max = 0;
-
-                for (let relZ = 0; relZ <= this.AVERAGING_SIZE * 2; relZ++) {
-                    let bz = z + 16 + relZ - this.AVERAGING_SIZE; // Biome Z coord relative to the neighborBiomes start
-                    const cz = bz / 16; // Chunk Z coord relative to the neighborBiomes start
-                    bz %= 16; // Biome Z coord relative to cz in neighborBiomes
-                    for (let relX = 0; relX <= this.AVERAGING_SIZE * 2; relX++) {
-                        let bx = x + 16 + relX - this.AVERAGING_SIZE; // Biome X coord relative to the neighborBiomes start
-                        const cx = bx / 16; // Chunk X coord relative to the neighborBiomes start
-                        bx %= 16; // Biome X coord relative to cz in neighborBiomes
-
-                        // Get the biome's min and max heights:
-                        const biome = biomeMap.get(cx, cz).get(bx, bz);
-                        if (!biome) {
-                            throw new Error("Biome not found");
-                        }
-                        const [biomeMin, biomeMax] = this.minMaxMap[biome];
-
-                        // Add them to the total, with the weight depending on their relative position to the column:
-                        min += biomeMin * this.weightsHolder.get(relX, relZ);
-                        max += biomeMax * this.weightsHolder.get(relX, relZ);
-                    }
-                }
-                minMap.set(x, z, min / this.totalWeight);
-                maxMap.set(x, z, max / this.totalWeight);
+    public getHeightFor(x: number, z: number, _biome?: BIOME): number {
+        const size = this.averagingSize;
+        const side = size * 2 + 1;
+        let min = 0;
+        let max = 0;
+        for (let relZ = 0; relZ < side; relZ++) {
+            for (let relX = 0; relX < side; relX++) {
+                const [biomeMin, biomeMax] = this.requireMinMax(
+                    this.biomeGenerator.getBiomeFor(x + relX - size, z + relZ - size),
+                );
+                const weight = this.weights[relZ * side + relX];
+                min += biomeMin * weight;
+                max += biomeMax * weight;
             }
         }
 
-        // TODO Generate noise https://github.dev/cuberite/cuberite/blob/95bc2eac222a12c049b1aef799ac280fa9123af4/src/Generating/HeiGen.cpp#L706-L712
+        return this.heightFromRange(x, z, min, max);
+    }
 
-        const noise = PerlinNoise.createDynamicIntProvider2(makeNoise2D(this.seed + 13874), {
-            frequency: 0.01,
-            octaves: 2,
-        });
+    /**
+     * Heights of a whole chunk. Biomes of the padded neighbourhood are sampled only once per column.
+     *
+     * @param cX - Chunk X coordinate (in chunks).
+     * @param cY - Chunk Z coordinate (in chunks).
+     * @param chunkSize - Chunk size in blocks.
+     * @returns Grid of heights indexed by the block position inside the chunk.
+     */
+    public getHeightForChunk(cX: number, cY: number, chunkSize: number): Grid2ArrayHolder<number> {
+        const size = this.averagingSize;
+        const side = size * 2 + 1;
+        const paddedSize = chunkSize + 2 * size;
+        const offsetX = cX * chunkSize;
+        const offsetZ = cY * chunkSize;
+        const paddedMin = new Float64Array(paddedSize * paddedSize);
+        const paddedMax = new Float64Array(paddedSize * paddedSize);
+        for (let z = 0; z < paddedSize; z++) {
+            for (let x = 0; x < paddedSize; x++) {
+                const [min, max] = this.requireMinMax(
+                    this.biomeGenerator.getBiomeFor(offsetX + x - size, offsetZ + z - size),
+                );
+                paddedMin[z * paddedSize + x] = min;
+                paddedMax[z * paddedSize + x] = max;
+            }
+        }
 
+        const result = Grid2ArrayHolder.initEmpty(chunkSize, chunkSize, 0);
         for (let x = 0; x < chunkSize; x++) {
             for (let z = 0; z < chunkSize; z++) {
-                const min = minMap.get(x, z);
-                const max = maxMap.get(x, z);
-                const height = (max + min) / 2 + noise(x, z) * (max - min);
-
-                result.set(x, z, height);
+                let min = 0;
+                let max = 0;
+                for (let relZ = 0; relZ < side; relZ++) {
+                    const rowOffset = (z + relZ) * paddedSize + x;
+                    for (let relX = 0; relX < side; relX++) {
+                        const weight = this.weights[relZ * side + relX];
+                        min += paddedMin[rowOffset + relX] * weight;
+                        max += paddedMax[rowOffset + relX] * weight;
+                    }
+                }
+                result.set(x, z, this.heightFromRange(offsetX + x, offsetZ + z, min, max));
             }
         }
 

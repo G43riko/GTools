@@ -56,14 +56,42 @@ describe("Histogram", () => {
     });
 
     describe("reset", () => {
-        it("should clear the data map but not reset totalLength", () => {
+        it("should clear the data map and reset totalLength", () => {
             histogram.add("ITEM_A");
             histogram.add("ITEM_B");
-            const totalLengthBeforeReset = histogram.totalLength;
             histogram.reset();
 
             expect(histogram.length).toBe(0);
-            expect(histogram.totalLength).toBe(totalLengthBeforeReset);
+            expect(histogram.totalLength).toBe(0);
+        });
+    });
+
+    describe("get / merge / forEach", () => {
+        it("should return counts and merge histograms", () => {
+            histogram.add("ITEM_A");
+            const other = new Histogram<string>();
+            other.addAll(["ITEM_A", "ITEM_B"]);
+            histogram.merge(other);
+
+            expect(histogram.get("ITEM_A")).toBe(2);
+            expect(histogram.get("ITEM_B")).toBe(1);
+            expect(histogram.get("ITEM_C")).toBe(0);
+            expect(histogram.totalLength).toBe(3);
+
+            const visited: [string | number, number][] = [];
+            histogram.forEach((key, count) => visited.push([key, count]));
+            expect(visited).toEqual([["ITEM_A", 2], ["ITEM_B", 1]]);
+        });
+    });
+
+    describe("getSortedEntries", () => {
+        it("should keep the order for numeric keys and apply filters", () => {
+            const numeric = new Histogram<number>();
+            numeric.addAll([5, 5, 5, 1, 1, 3]);
+            expect(numeric.getSortedEntries()).toEqual([[5, 3], [1, 2], [3, 1]]);
+            expect(numeric.getSortedEntries("ASC")).toEqual([[3, 1], [1, 2], [5, 3]]);
+            expect(numeric.getSortedEntries("DESC", { maxOccurences: 2 })).toEqual([[1, 2], [3, 1]]);
+            expect(numeric.getSortedEntries("DESC", { minOccurences: 2, limit: 1 })).toEqual([[5, 3]]);
         });
     });
 

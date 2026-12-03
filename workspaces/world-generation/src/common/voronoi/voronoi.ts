@@ -7,10 +7,12 @@ import { VoronoiDataHolder } from "./voronoi-data.ts";
  * @see https://github.com/Azgaar/Fantasy-Map-Generator/wiki/Data-model#voronoi-data
  */
 
+/** Voronoi diagram built from a Delaunay triangulation. */
 export class Voronoi extends VoronoiDataHolder {
     private readonly delaunay: { triangles: Uint32Array; halfedges: Int32Array } | Delaunator<[number, number]>;
     private readonly points: Pair<number>[];
     private readonly pointsN: number;
+    /** Creates an instance from delaunator. */
     public static fromDelaunator(data: Delaunator<number[]>): Voronoi {
         return new Voronoi(data, pairwiseArray(data.coords), data.coords.length / 2);
     }

@@ -3,15 +3,18 @@ import { clamp } from "@g43/utils";
 import { distance2dPointPoint } from "./distances-2d.ts";
 
 /**
+ * Intersection of the segments `(x1, y1)–(x2, y2)` and `(x3, y3)–(x4, y4)`.
+ *
  * @see https://github.com/Silverwolf90/2d-visibility/blob/master/src/lineIntersection.js
- * @param x1
- * @param y1
- * @param x2
- * @param y2
- * @param x3
- * @param y3
- * @param x4
- * @param y4
+ * @returns The intersection point, `undefined` for parallel or not intersecting segments.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(intersection2dLineLine(0, 0, 2, 2, 0, 2, 2, 0), { x: 1, y: 1 });
+ * assertEquals(intersection2dLineLine(0, 0, 1, 0, 0, 1, 1, 1), undefined);
+ * ```
  */
 export function intersection2dLineLine(
     x1: number,
@@ -44,6 +47,20 @@ export function intersection2dLineLine(
     return undefined;
 }
 
+/**
+ * Intersection points of two circle outlines.
+ *
+ * @returns One point for touching circles, two points for overlapping circles, `undefined` when the outlines do
+ *  not intersect (distant, nested or concentric circles).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(intersectionCircleCircle(0, 0, 1, 2, 0, 1), [{ x: 1, y: 0 }]);
+ * assertEquals(intersectionCircleCircle(0, 0, 1, 0, 0, 1), undefined);
+ * ```
+ */
 export function intersectionCircleCircle(
     ax: number,
     ay: number,
@@ -63,7 +80,8 @@ export function intersectionCircleCircle(
     if (d > (ar + br)) {
         return;
     }
-    if (d < Math.abs(ar - br)) {
+    // nested or concentric circles (`d === 0` used to divide by zero)
+    if (d < Math.abs(ar - br) || d === 0) {
         return;
     }
 
@@ -72,7 +90,10 @@ export function intersectionCircleCircle(
     const x2 = ax + (dx * a / d);
     const y2 = ay + (dy * a / d);
 
-    const h = Math.sqrt((ar * ar) - (a * a));
+    const h = Math.sqrt(Math.max(0, (ar * ar) - (a * a)));
+    if (h === 0) {
+        return [{ x: x2, y: y2 }];
+    }
 
     const rx = -dy * (h / d);
     const ry = dx * (h / d);
@@ -94,6 +115,20 @@ export function intersectionCircleCircle(
     ];
 }
 
+/**
+ * Overlap of a circle and an axis aligned rectangle.
+ *
+ * @returns The circle center when it is inside the rectangle, otherwise the point of the rectangle closest to the
+ *  center when it is inside the circle, `undefined` when they do not overlap.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(intersection2dCircleMinMax(5, 12, 3, 0, 0, 10, 10), { x: 5, y: 10 });
+ * assertEquals(intersection2dCircleMinMax(5, 15, 3, 0, 0, 10, 10), undefined);
+ * ```
+ */
 export function intersection2dCircleMinMax(
     cx: number,
     cy: number,
@@ -108,7 +143,8 @@ export function intersection2dCircleMinMax(
     }
 
     // Find the closest point to the circle within the rectangle
-    const closestX = clamp(cx, minX, minX);
+    // used to be `clamp(cx, minX, minX)`, so x was always `minX`
+    const closestX = clamp(cx, minX, maxX);
     const closestY = clamp(cy, minY, maxY);
 
     const distance = distance2dPointPoint(
@@ -121,6 +157,8 @@ export function intersection2dCircleMinMax(
     if (distance < cr) {
         return { x: closestX, y: closestY };
     }
+
+    return undefined;
 }
 
 /**
@@ -131,17 +169,26 @@ export function intersection2dCircleMinMax(
  * Warning: passing in the middle of the rectangle will return the midpoint itself there are infinitely many half-lines projected in all directions,
  * so let's just shortcut to midpoint (GIGO).
  *
- * @param x:Number x coordinate of point to build the half-line from
- * @param y:Number y coordinate of point to build the half-line from
- * @param minX:Number the "left" side of the rectangle
- * @param minY:Number the "top" side of the rectangle
- * @param maxX:Number the "right" side of the rectangle
- * @param maxY:Number the "bottom" side of the rectangle
- * @param validate:boolean (optional) whether to treat point inside the rect as error
- * @return an object with x and y members for the intersection
- * @throws if validate == true and (x,y) is inside the rectangle
+ * @see https://stackoverflow.com/a/31254199
+ *
+ * @param x - X coordinate of point to build the half-line from.
+ * @param y - Y coordinate of point to build the half-line from.
+ * @param minX - The "left" side of the rectangle.
+ * @param minY - The "top" side of the rectangle.
+ * @param maxX - The "right" side of the rectangle.
+ * @param maxY - The "bottom" side of the rectangle.
+ * @param validate - Whether to treat a point inside the rect as an error.
+ * @returns The intersection point.
+ * @throws Error if `validate` is true and `(x, y)` is inside the rectangle.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(intersection2dRectCenterRay(20, 5, 0, 0, 10, 10), { x: 10, y: 5 });
+ * ```
  */
-function _pointOnRect(
+export function intersection2dRectCenterRay(
     x: number,
     y: number,
     minX: number,
@@ -150,8 +197,6 @@ function _pointOnRect(
     maxY: number,
     validate = false,
 ): ReadonlySimpleVector2 {
-    // assert minX <= maxX;
-    // assert minY <= maxY;
     if (validate && (minX < x && x < maxX) && (minY < y && y < maxY)) {
         throw new Error(`Point [${x}, ${y}] cannot be inside the rectangle: [${minX}, ${minY}] - [${maxX}, ${maxY}].`);
     }
@@ -193,43 +238,8 @@ function _pointOnRect(
         return { x, y };
     }
 
-    // Should never happen :) If it does, please tell me!
+    // unreachable for valid (finite, min <= max) input
     throw new Error(
         `Cannot find intersection for [${x}, ${y}] inside rectangle: [${minX}, ${minY}] - [${maxX}, ${maxY}].`,
     );
 }
-
-// intersection2dLineRect(Vector2
-// ps1, Vector2;
-// pe1, Vector2;
-// ps2, Vector2;
-// pe2;
-// )
-// {
-//     // Get A,B of first line - points : ps1 to pe1
-//     float;
-//     A1 = pe1.y - ps1.y;
-//     float;
-//     B1 = ps1.x - pe1.x;
-//     // Get A,B of second line - points : ps2 to pe2
-//     float;
-//     A2 = pe2.y - ps2.y;
-//     float;
-//     B2 = ps2.x - pe2.x;
-//
-//     // Get delta and check if the lines are parallel
-//     float;
-//     delta = A1 * B2 - A2 * B1;
-//     if (delta == 0) return null;
-//
-//     // Get C of first and second lines
-//     float;
-//     C2 = A2 * ps2.x + B2 * ps2.y;
-//     float;
-//     C1 = A1 * ps1.x + B1 * ps1.y;
-//     //invert delta to make division cheaper
-//     float;
-//     invdelta = 1 / delta;
-//     // now return the Vector2 intersection point
-//     return new Vector2((B2 * C1 - B1 * C2) * invdelta, (A1 * C2 - A2 * C1) * invdelta);
-// }

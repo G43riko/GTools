@@ -60,4 +60,20 @@ describe("Histogram.printHist", () => {
         expect(lines).toContain("1990: ######");
         expect(lines).toContain("1991: ###");
     });
+
+    it("fills missing keys including the maximal key when fillEmpty=true", () => {
+        const sparse = new Histogram<number>();
+        sparse.addAll([2000, 2000, 2003]);
+        const lines = sparse.printHist(sparse as any, 4, { fillEmpty: true }) as string[];
+        expect(lines).toEqual(["2000: #### 2", "2001: 0", "2002: 0", "2003: ## 1"]);
+    });
+
+    it("respects maxOccurences filter", () => {
+        const out = hist.printHist(hist as any, 10, { fillEmpty: false, flat: false, maxOccurences: 2 }) as Record<
+            string,
+            string
+        >;
+        expect(out["1992"]).toBeUndefined();
+        expect(out["1990"]).toBe("########## 2");
+    });
 });

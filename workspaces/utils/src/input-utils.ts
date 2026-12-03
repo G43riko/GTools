@@ -1,27 +1,34 @@
 import { Button, Keys, PointerType } from "@g43/enums";
 
-type InputEvent = TouchEvent | PointerEvent | MouseEvent;
+/** Events carrying pressed buttons. */
+export type PointerInputEvent = TouchEvent | PointerEvent | MouseEvent;
 
+/** Returns the key of a keyboard event. */
 export function extractKeyFromEvent(event: any): Keys {
     return event.code as Keys;
 }
 
+/** Whether the event key is one of `keys`. */
 export function compareEventKey(event: KeyboardEvent, ...keys: Keys[]): boolean {
     return keys.includes(extractKeyFromEvent(event));
 }
 
+/** Type guard for touch events (safe where `TouchEvent` is not defined). */
 export function isTouchEvent(event: Event): event is TouchEvent {
     return "TouchEvent" in globalThis && event instanceof TouchEvent;
 }
 
+/** Type guard for pointer events (safe where `PointerEvent` is not defined). */
 export function isPointerEvent(event: Event): event is PointerEvent {
     return "PointerEvent" in globalThis && event instanceof PointerEvent;
 }
 
-export function compareEventButton(event: InputEvent, ...buttons: Button[]): boolean {
+/** Whether the event button is one of `buttons`. */
+export function compareEventButton(event: PointerInputEvent, ...buttons: Button[]): boolean {
     return buttons.includes(extractButtonFromEvent(event));
 }
 
+/** `MouseEvent.button` values. */
 const NativePointerButton = {
     NoButton: -1,
     Left: 0,
@@ -29,9 +36,12 @@ const NativePointerButton = {
     Right: 2,
     Unknown: 3,
 };
+/** `MouseEvent.button` values. */
 export type NativePointerButton = (typeof NativePointerButton)[keyof typeof NativePointerButton];
 
 /**
+ * Short, human readable name of a key (`KeyA` → `A`, `Digit1` → `1`, `ControlLeft` → `CTRL`).
+ *
  * @param key
  * @returns
  * ```ts
@@ -49,7 +59,7 @@ export function simplifyKey(key: Keys): string {
     if (/Key[A-Z]/.test(key)) {
         return key.slice(3);
     }
-    if (/Digit[0-1]/.test(key)) {
+    if (/Digit[0-9]/.test(key)) {
         return key.slice(5);
     }
 
@@ -65,13 +75,15 @@ export function simplifyKey(key: Keys): string {
     }
 }
 
-export function extractButtonFromEvent(event: InputEvent): Button;
+/** Returns the pressed button of a pointer, mouse or touch event. */
+export function extractButtonFromEvent(event: PointerInputEvent): Button;
+/** Returns the pressed button of a pointer, mouse or touch event. */
 export function extractButtonFromEvent(
-    event: InputEvent,
+    event: PointerInputEvent,
     allowUndefined: true,
 ): Button | unknown;
 export function extractButtonFromEvent(
-    event: InputEvent,
+    event: PointerInputEvent,
     allowUndefined?: true,
 ): Button | unknown {
     if (isTouchEvent(event)) {
@@ -97,7 +109,8 @@ export function extractButtonFromEvent(
     }
 }
 
-export function extractPointerTypeFromPointerEvent(event: PointerEvent): any {
+/** Maps `PointerEvent.pointerType` to {@link PointerType}. */
+export function extractPointerTypeFromPointerEvent(event: PointerEvent): PointerType {
     switch (event.pointerType) {
         case "touch":
             return PointerType.TOUCH;

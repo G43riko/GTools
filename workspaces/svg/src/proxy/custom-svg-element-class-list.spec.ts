@@ -74,11 +74,19 @@ describe("CustomSvgElementClassList", () => {
     });
 
     it("should throw an error when calling supports", () => {
-        expect(() => classList.supports("test")).toThrow("Not implemented");
+        expect(() => classList.supports("test")).toThrow(TypeError);
     });
 
-    it("should always return false when calling toggle", () => {
+    it("should toggle tokens", () => {
+        expect(classList.toggle("test")).toBe(true);
+        expect(classList.contains("test")).toBe(true);
         expect(classList.toggle("test")).toBe(false);
-        expect(classList.toggle("test", true)).toBe(false);
+        expect(classList.contains("test")).toBe(false);
+        expect(classList.toggle("test", true)).toBe(true);
+        expect(classList.toggle("test", true)).toBe(true);
+        expect(classList.value.split(" ").filter((token) => token === "test").length).toBe(1);
+        expect(classList.toggle("test", false)).toBe(false);
+        expect(classList.toggle("test", false)).toBe(false);
+        expect(classList.contains("test")).toBe(false);
     });
 });

@@ -14,7 +14,13 @@ import {
 } from "./collisions-2d.ts";
 import type { Circle } from "./objects/2d/circle.ts";
 
+/**
+ * Collision checks between 2D objects, see the `*2dCollision` functions for the raw-coordinate variants.
+ *
+ * Rectangles use `position` as the minimal corner and `size` as their extent.
+ */
 export class CollisionTable2d {
+    /** Whether a circle overlaps a rectangle. */
     public static circleRectangle(circle: Circle, rectangle: ReadonlyPosSize2D): boolean {
         return circleRect2dCollision(
             circle.center.x,
@@ -27,6 +33,7 @@ export class CollisionTable2d {
         );
     }
 
+    /** Whether two rectangles overlap. */
     public static rectangleRectangle(rectA: ReadonlyPosSize2D, rectB: ReadonlyPosSize2D): boolean {
         return rectRect2dCollision(
             rectA.position.x,
@@ -39,6 +46,7 @@ export class CollisionTable2d {
             rectB.size.y,
         );
     }
+    /** Whether two min/max boxes overlap. */
     public static minMaxMinMax(minMaxA: MinMax2D, minMaxB: MinMax2D): boolean {
         return minMaxMinMax2dCollision(
             minMaxA.min.x,
@@ -52,6 +60,7 @@ export class CollisionTable2d {
         );
     }
 
+    /** Whether a point lies inside a circle. */
     public static pointCircle(
         pointX: number,
         pointY: number,
@@ -68,6 +77,7 @@ export class CollisionTable2d {
         );
     }
 
+    /** Whether a point lies inside a flat min/max box. */
     public static pointMinMaxFlat(point: ReadonlySimpleVector2, minMax: ReadonlyMinMaxFlat2D): boolean {
         return pointRectMinMax2dCollision(
             point.x,
@@ -79,6 +89,7 @@ export class CollisionTable2d {
         );
     }
 
+    /** Whether a point lies inside a min/max box. */
     public static pointMinMax(point: ReadonlySimpleVector2, minMax: ReadonlyMinMax2D): boolean {
         return pointRectMinMax2dCollision(
             point.x,
@@ -90,6 +101,7 @@ export class CollisionTable2d {
         );
     }
 
+    /** Whether a rectangle overlaps a min/max box. */
     public static rectangleMinMax(rectA: ReadonlyPosSize2D, minMax: ReadonlyMinMax2D): boolean {
         return rectRect2dCollision(
             rectA.position.x,

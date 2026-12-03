@@ -3,14 +3,21 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import type { VoronoiTextureData } from "./voronoi-texture-data.ts";
 import { randomInt } from "@g43/utils";
 
+/**
+ * Places `numPoints` Voronoi centers inside a `width × height` texture.
+ */
+export type VoronoiCenterGenerator = (
+    width: number,
+    height: number,
+    numPoints: number,
+    seed: number,
+) => ReadonlySimpleVector2[];
+
+/**
+ * Generates seamlessly tileable Voronoi textures.
+ */
 export class VoronoiTexture {
-    /**
-     * @param width
-     * @param height
-     * @param numPoints
-     * @param seed
-     * @returns
-     */
+    /** Uniformly distributed seeded points inside `width × height`. */
     private static generatePoints(
         width: number,
         height: number,
@@ -25,79 +32,102 @@ export class VoronoiTexture {
         }));
     }
     /**
-     * TODO: add different ways how to generate random centers
-     * @param width
-     * @param height
-     * @param numPoints
-     * @param seed
-     * @returns
+     * Uniformly distributed random centers (the default generator).
+     */
+    public static readonly randomCenters: VoronoiCenterGenerator = (width, height, numPoints, seed) =>
+        VoronoiTexture.generatePoints(width, height, numPoints, seed);
+
+    /**
+     * Centers on a jittered grid: the texture is split into `≈ numPoints` cells and every cell gets one random center.
+     * Produces more evenly sized Voronoi cells than {@link randomCenters}.
+     */
+    public static readonly jitteredGridCenters: VoronoiCenterGenerator = (width, height, numPoints, seed) => {
+        const random = new Random(seed * 1235);
+        const columns = Math.max(1, Math.round(Math.sqrt(numPoints * width / height)));
+        const rows = Math.max(1, Math.ceil(numPoints / columns));
+        const cellWidth = width / columns;
+        const cellHeight = height / rows;
+        const result: ReadonlySimpleVector2[] = [];
+        for (let i = 0; i < numPoints; i++) {
+            const column = i % columns;
+            const row = Math.floor(i / columns);
+            result.push({
+                x: Math.floor((column + random.nextFloat()) * cellWidth),
+                y: Math.floor((row + random.nextFloat()) * cellHeight),
+            });
+        }
+
+        return result;
+    };
+
+    /**
+     * Computes a seamlessly tileable Voronoi texture.
+     *
+     * For every pixel it stores the index of the closest center and `sqrt(d2 - d1)` where `d1`/`d2` are the
+     * distances to the closest and second closest center (`0` on cell borders).
+     *
+     * @param width - Width of the texture.
+     * @param height - Height of the texture.
+     * @param numPoints - Number of cell centers.
+     * @param seed - Seed of the center generator.
+     * @param centerGenerator - Strategy placing the centers, e.g. {@link randomCenters} or {@link jitteredGridCenters}.
      */
     public static generateVoronoiData(
         width = 512,
         height = 256,
         numPoints = 25,
         seed: number = randomInt(),
+        centerGenerator: VoronoiCenterGenerator = VoronoiTexture.randomCenters,
     ): VoronoiTextureData {
         const points = new Array<{ dist: number; index: number }>(width * height);
-        const centers = VoronoiTexture.generatePoints(width, height, numPoints, seed);
+        const centers = centerGenerator(width, height, numPoints, seed);
+        const centerCount = centers.length;
+        const centerX = new Float64Array(centerCount);
+        const centerY = new Float64Array(centerCount);
+        for (let i = 0; i < centerCount; i++) {
+            centerX[i] = centers[i].x;
+            centerY[i] = centers[i].y;
+        }
+        const halfWidth = width / 2;
+        const halfHeight = height / 2;
+        // distance used when there is no second center (kept from the previous implementation)
+        const noSecondDistance = width * height;
 
         let maxDist = 0;
 
-        // Check distance with all other points
+        // A single pass over squared distances finds the closest and the second closest center.
         for (let x = 0; x < width; x++) {
             for (let y = 0; y < height; y++) {
-                let dist = 0;
-                let dist2 = 0;
-                let firstPoint = 0;
-                let curMinDist = width * height;
+                let bestSq = Infinity;
+                let secondSq = Infinity;
                 let index = -1;
-                for (let i = 0; i < centers.length; i++) {
-                    let xDist = Math.abs(centers[i].x - x);
-                    let yDist = Math.abs(centers[i].y - y);
+                for (let i = 0; i < centerCount; i++) {
+                    let xDist = centerX[i] - x;
+                    let yDist = centerY[i] - y;
+                    xDist = xDist < 0 ? -xDist : xDist;
+                    yDist = yDist < 0 ? -yDist : yDist;
 
                     // for seamless tiling
-                    if (xDist > width / 2) {
+                    if (xDist > halfWidth) {
                         xDist = width - xDist;
                     }
-                    if (yDist > height / 2) {
+                    if (yDist > halfHeight) {
                         yDist = height - yDist;
                     }
-                    dist = Math.sqrt(xDist * xDist + yDist * yDist);
+                    const distSq = xDist * xDist + yDist * yDist;
 
-                    if (dist < curMinDist) {
-                        firstPoint = i;
+                    if (distSq < bestSq) {
+                        secondSq = bestSq;
+                        bestSq = distSq;
                         index = i;
-                        curMinDist = dist;
-                    }
-                }
-                let curMinDist2 = width * height;
-
-                for (let i = 0; i < centers.length; i++) {
-                    if (i !== firstPoint) {
-                        let xDist = Math.abs(centers[i].x - x);
-                        let yDist = Math.abs(centers[i].y - y);
-
-                        // for seamless tiling
-                        if (xDist > width / 2) {
-                            xDist = width - xDist;
-                        }
-                        if (yDist > height / 2) {
-                            yDist = height - yDist;
-                        }
-
-                        dist2 = Math.sqrt(xDist * xDist + yDist * yDist);
-
-                        if (dist2 < curMinDist2) {
-                            curMinDist2 = dist2;
-                        }
+                    } else if (distSq < secondSq) {
+                        secondSq = distSq;
                     }
                 }
 
-                const result = Math.sqrt(curMinDist2 - curMinDist);
-                points[y * width + x] = {
-                    index,
-                    dist: result,
-                };
+                const secondDistance = secondSq === Infinity ? noSecondDistance : Math.sqrt(secondSq);
+                const result = Math.sqrt(secondDistance - Math.sqrt(bestSq));
+                points[y * width + x] = { index, dist: result };
 
                 if (result > maxDist) {
                     maxDist = result;
@@ -108,6 +138,7 @@ export class VoronoiTexture {
         return { maxDist, points, numPoints, centers, size: { x: width, y: height } };
     }
 
+    /** Creates index data from voronoi data. */
     public static createIndexDataFromVoronoiData(
         data: VoronoiTextureData,
     ): number[][] {
@@ -124,6 +155,7 @@ export class VoronoiTexture {
         return result;
     }
 
+    /** Returns the cell vertices. */
     public static getCellVertices(
         data: VoronoiTextureData,
         vertices: [center: ReadonlySimpleVector2, indices: number[]][],
@@ -155,6 +187,7 @@ export class VoronoiTexture {
         return result;
     }
 
+    /** Finds cell vertices (pixels where 3 or more cells meet) in a cell index map. */
     public static determineVerticesFromIndexData(
         data: number[][],
     ): [center: ReadonlySimpleVector2, indices: number[]][] {
