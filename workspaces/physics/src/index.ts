@@ -20,13 +20,16 @@ export * from "./objects/2d/line-2d.ts";
 export * from "./objects/2d/ray-2d.ts";
 export * from "./objects/2d/triangle-2d.ts";
 export * from "./objects/2d/polygon-2d.ts";
+export * from "./objects/2d/object-2d.ts";
+export * from "./objects/3d/object-3d.ts";
 export * from "./objects/object-2d-convertors.ts";
+export * from "./objects/object-3d-convertors.ts";
 
 export * from "./objects/3d/box.ts";
+export * from "./objects/3d/capsule.ts";
 export * from "./objects/3d/cylinder.ts";
 export * from "./objects/3d/ellipsoid.ts";
 export * from "./objects/3d/line-3d.ts";
-export * from "./objects/3d/object-3d.ts";
 export * from "./objects/3d/plane-3d.ts";
 export * from "./objects/3d/ray-3d.ts";
 export * from "./objects/3d/sphere.ts";
@@ -39,6 +42,10 @@ export * from "./bounding-boxes/aabb2.ts";
 export * from "./bounding-boxes/aabb3.ts";
 export * from "./bounding-boxes/obb3.ts";
 
+export * from "./curves/curve.ts";
+export * from "./curves/interpolations.ts";
+export * from "./curves/arc-curve.ts";
+export * from "./curves/curve-drawer.ts";
 export * from "./curves/line-curve-2d.ts";
 export * from "./curves/cubic-bezier-curve-2d.ts";
 export * from "./curves/quadratic-bezier-curve-2d.ts";
