@@ -9,9 +9,12 @@ import {
     lineRectangle2dCollision,
     pointCircle2dCollision,
     pointMultiPolygon2dCollision,
+    pointPolygon2dCollision,
     pointPolygon2dCollision2,
     pointRect2dCollision,
     pointRectMinMax2dCollision,
+    rayRect2dCollision,
+    rayRect2dCollisionRaw,
     rectRect2dCollision,
 } from "./collisions-2d.ts";
 
@@ -364,6 +367,55 @@ describe("Collisions2d", () => {
                 expect(pointMultiPolygon2dCollision(-1, 11, [createPolygonFromRect(0, 0, 10, 10)])).toBeFalsy();
                 expect(pointMultiPolygon2dCollision(11, 11, [createPolygonFromRect(0, 0, 10, 10)])).toBeFalsy();
             });
+        });
+    });
+
+    describe("collinear line-line", () => {
+        it("collides only when collinear segments overlap", () => {
+            expect(lineLine2dCollision(0, 0, 2, 0, 1, 0, 3, 0)).toBe(true);
+            expect(lineLine2dCollision(0, 0, 2, 0, 2, 0, 3, 0)).toBe(true);
+            expect(lineLine2dCollision(0, 0, 1, 0, 2, 0, 3, 0)).toBe(false);
+            expect(lineLine2dCollision(0, 0, 0, 1, 0, 2, 0, 3)).toBe(false);
+            expect(lineLine2dCollision(0, 0, 0, 2, 0, 1, 0, 3)).toBe(true);
+            expect(lineLine2dCollision(0, 0, 1, 0, 0, 1, 1, 1)).toBe(false);
+        });
+    });
+
+    describe("ray-rect", () => {
+        it("hits rectangles in front of the origin only", () => {
+            expect(rayRect2dCollisionRaw(0, 5, 1, 0, 10, 0, 10, 10)).toBe(true);
+            expect(rayRect2dCollisionRaw(0, 5, -1, 0, 10, 0, 10, 10)).toBe(false);
+            expect(rayRect2dCollisionRaw(0, 0, 1, 1, 10, 0, 10, 10)).toBe(true);
+            expect(rayRect2dCollisionRaw(0, 20, 1, 0.1, 10, 0, 10, 10)).toBe(false);
+            expect(rayRect2dCollisionRaw(15, 5, 1, 0.3, 10, 0, 10, 10)).toBe(true);
+        });
+
+        it("scaled direction gives the same result", () => {
+            expect(rayRect2dCollision(0, 5, 1, 0, 3, 10, 0, 10, 10)).toBe(true);
+            expect(rayRect2dCollision(0, 5, -1, 0, 3, 10, 0, 10, 10)).toBe(false);
+        });
+    });
+
+    describe("point-polygon with boundary", () => {
+        const square = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]];
+
+        it("handles inside, outside and boundary", () => {
+            expect(pointPolygon2dCollision([2, 2], square, false)).toBe(true);
+            expect(pointPolygon2dCollision([5, 2], square, false)).toBe(false);
+            expect(pointPolygon2dCollision([4, 2], square, false)).toBe(true);
+            expect(pointPolygon2dCollision([4, 2], square, true)).toBe(false);
+            expect(pointPolygon2dCollision([1, 1], [], false)).toBe(false);
+        });
+
+        it("multi polygon with holes", () => {
+            const outline: Pair<number>[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+            const hole: Pair<number>[] = [[4, 4], [6, 4], [6, 6], [4, 6]];
+            expect(pointMultiPolygon2dCollision(2, 2, [outline, hole])).toBe(true);
+            expect(pointMultiPolygon2dCollision(5, 5, [outline, hole])).toBe(false);
+            expect(pointMultiPolygon2dCollision(4, 5, [outline, hole])).toBe(true);
+            expect(pointMultiPolygon2dCollision(4, 5, [outline, hole], true)).toBe(false);
+            expect(pointMultiPolygon2dCollision(11, 5, [outline, hole])).toBe(false);
+            expect(pointMultiPolygon2dCollision(1, 1, [])).toBe(false);
         });
     });
 });

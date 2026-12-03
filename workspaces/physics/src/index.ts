@@ -41,6 +41,8 @@ export * from "./bounding-boxes/aabb.ts";
 export * from "./bounding-boxes/aabb2.ts";
 export * from "./bounding-boxes/aabb3.ts";
 export * from "./bounding-boxes/obb3.ts";
+export * from "./bounding-boxes/bounding-sphere.ts";
+export * from "./colliders/collider.ts";
 
 export * from "./curves/curve.ts";
 export * from "./curves/interpolations.ts";
