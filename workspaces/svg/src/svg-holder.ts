@@ -20,19 +20,26 @@ const svgHolderAddParameter: {
     } as const,
 );
 
+/**
+ * Root `<svg>` element with helpers to add shapes.
+ *
+ * Works without a DOM (elements are then serialized with {@link SvgHolder.toString}).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const svg = SvgHolder.createNew({ x: 10, y: 10 })
+ *     .add((create) => create.circle().setCenter(5, 5).setRadius(2))
+ *     .toString();
+ * assertEquals(svg.includes('<circle cx="5" cy="5" r="2"></circle>'), true);
+ * ```
+ */
 export class SvgHolder {
-    // public static createFromSelector(selector: string): SvgHolder {
-    //     const element = document.querySelector(selector);
-    //     if (!element) {
-    //         throw new Error(`Cannot find element using selector ${selector}`);
-    //     }
-    //     if (!(element instanceof SVGSVGElement)) {
-    //         throw new Error(` ${element} is not SVG element`);
-    //     }
-    //
-    //     return new SvgHolder(element);
-    // }
-
+    /**
+     * @param size - Optional `width` and `height` attributes.
+     * @returns New holder of an empty `<svg>`.
+     */
     public static createNew(size?: ReadonlySimpleVector2): SvgHolder {
         const svgElement = SvgElementProxy.create("svg");
         if (size) {
@@ -42,11 +49,20 @@ export class SvgHolder {
 
         return new SvgHolder(svgElement);
     }
+    /** Root element. */
     public readonly svg: SvgElementProxy;
+
+    /** @param svg - Root `<svg>` element. */
     public constructor(svg: SvgElementProxy) {
         this.svg = svg;
     }
 
+    /** @returns The SVG markup. */
+    public toString(): string {
+        return this.svg.outerHTML;
+    }
+
+    /** Parses the markup into a DOM element; `undefined` without a DOM. */
     public get getSvgElement(): SVGSVGElement | undefined {
         if (typeof document === "undefined") {
             return undefined;
@@ -60,22 +76,24 @@ export class SvgHolder {
         return svgElement as SVGSVGElement;
     }
 
+    /**
+     * Adds an element created by `callback` (which gets factories of the common shapes).
+     *
+     * @returns This holder.
+     */
     public add(
         callback: (
             creator: typeof svgHolderAddParameter,
         ) => SvgElementFactory | SVGElement,
     ): this {
-        const result = callback(svgHolderAddParameter);
-
-        if (result) {
-            this.append(result);
-        } else {
-            console.warn("Cannot createStaticWorld element");
-        }
-
-        return this;
+        return this.append(callback(svgHolderAddParameter));
     }
 
+    /**
+     * Appends an element; for factories also their styles and definitions.
+     *
+     * @returns This holder.
+     */
     public append(
         element: SvgElementFactory | SVGElement | SvgElementProxy,
     ): this {
@@ -96,15 +114,24 @@ export class SvgHolder {
         return this;
     }
 
+    /**
+     * Removes the SVG previously appended to `element`.
+     *
+     * @returns This holder.
+     */
     public removeFrom(element: Element): this {
-        if (this.svg.parentElement) {
-            throw new Error("SVG Element is already in DOM");
-        }
+        // used to throw when the element was attached, i.e. exactly when removing makes sense
         this.svg.removeFrom(element);
 
         return this;
     }
 
+    /**
+     * Renders the SVG into `element` (`document.body` by default).
+     *
+     * @returns This holder.
+     * @throws Error when the SVG is already attached.
+     */
     public appendTo(element: Element = document.body): this {
         if (this.svg.parentElement) {
             throw new Error("SVG Element is already in DOM");
@@ -113,21 +140,4 @@ export class SvgHolder {
 
         return this;
     }
-
-    // async saveAs(
-    //     path: string,
-    //     encoding: BufferEncoding = "utf8",
-    // ): Promise<this> {
-    //     try {
-    //         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    //         // @ts-ignore
-    //         const fs = await import("fs");
-    //
-    //         fs.writeFileSync(path, this.svg.outerHTML, { encoding });
-    //
-    //         return this;
-    //     } catch (e) {
-    //         return this;
-    //     }
-    // }
 }

@@ -46,30 +46,37 @@ export class SvgCircleElementFactory extends SvgElementFactory {
         return this;
     }
 
+    /** Sets (or removes) the `fill` attribute. */
     public setFillColor(color?: string | Color): this {
         return this.processColorAttribute("fill", color);
     }
 
+    /** `fill` attribute. */
     public get fillColor(): string | Color {
         return this.getColorAttribute("fill");
     }
 
+    /** Sets (or removes) the `stroke` attribute. */
     public setStrokeColor(color?: string | Color): this {
         return this.processColorAttribute("stroke", color);
     }
 
+    /** `stroke` attribute. */
     public get strokeColor(): string | Color {
         return this.getColorAttribute("stroke");
     }
 
+    /** Sets (or removes) the `stroke-width` attribute. */
     public setStrokeWidth(width?: number): this {
         return this.processNumberAttribute("stroke-width", width);
     }
 
+    /** `stroke-width` attribute. */
     public get strokeWidth(): number {
         return this.getNumericAttribute("stroke-width");
     }
 
+    /** Sets `cx` and `cy`. */
     public setCenter(center: ReadonlySimpleVector2): this;
     public setCenter(x: number, y: number): this;
     public setCenter(
@@ -79,34 +86,42 @@ export class SvgCircleElementFactory extends SvgElementFactory {
         return this.processVectorAttributes("cx", "cy", valueA, valueB);
     }
 
+    /** Sets the `r` attribute. */
     public setRadius(r: number): this {
         return this.processNumberAttribute("r", r);
     }
 
+    /** `r` attribute. */
     public get radius(): number {
         return this.getNumericAttribute("r");
     }
 
+    /** Sets the `cx` attribute. */
     public setCx(x: number): this {
         return this.processNumberAttribute("cx", x);
     }
 
+    /** `cx` attribute. */
     public get cx(): number {
         return this.getNumericAttribute("cx");
     }
 
+    /** Sets the `cy` attribute. */
     public setCy(y: number): this {
         return this.processNumberAttribute("cy", y);
     }
 
+    /** `cy` attribute. */
     public get cy(): number {
         return this.getNumericAttribute("cy");
     }
 
+    /** Sets the `pathLength` attribute. */
     public setPathLength(pathLength: number): this {
         return this.processNumberAttribute("pathLength", pathLength);
     }
 
+    /** `pathLength` attribute. */
     public get pathLength(): number {
         return this.getNumericAttribute("pathLength");
     }

@@ -33,7 +33,7 @@ describe("CustomSvgElement", () => {
     it("should throw error when setting parent twice", () => {
         const parent = new CustomSvgElement("svg");
         element.setParent(parent);
-        expect(() => element.setParent(new CustomSvgElement("g"))).toThrow("Parent elready exists");
+        expect(() => element.setParent(new CustomSvgElement("g"))).toThrow("Parent already exists");
     });
 
     it("should generate correct outerHTML", () => {

@@ -124,7 +124,7 @@ export class CustomSvgElement implements SvgElementProxy {
 
     public setParent(parent: SvgElementProxy): void {
         if (this._parent) {
-            throw new Error("Parent elready exists");
+            throw new Error("Parent already exists");
         }
         this._parent = parent;
     }
