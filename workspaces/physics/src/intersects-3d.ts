@@ -1,18 +1,81 @@
 import { SimpleVector, Vector3 } from "@g43/math";
 import type { MinMax3D, ReadonlySimpleVector3, SimpleVector3 } from "@g43/types";
+import { collision3dLineRectangle } from "./collisions-3d.ts";
 
 /**
  * @see https://github.com/BennyQBD/3DGameProgrammingTutorial/blob/master/src/math/intersects.hpp
  */
 
-/**
- * @see https://github.com/BennyQBD/3DGameProgrammingTutorial/blob/master/src/math/plane.cpp
- */
-export function intersection3dPlane3dPlane(): unknown {
-    throw new Error("Not implemented");
+/** Line given by a point and a direction. */
+export interface Line3dIntersection {
+    /** A point on the line. */
+    readonly point: ReadonlySimpleVector3;
+    /** Direction of the line (`normalA × normalB`, not normalized). */
+    readonly direction: ReadonlySimpleVector3;
 }
 
 /**
+ * Computes the line where two planes intersect. Planes are given in the form `normal · x + d = 0`
+ * (the same form as `Plane3D.normal` / `Plane3D.d`).
+ *
+ * @param normalA - Normal of the first plane (does not have to be normalized).
+ * @param dA - Offset of the first plane.
+ * @param normalB - Normal of the second plane.
+ * @param dB - Offset of the second plane.
+ * @param epsilon - Planes whose normals' cross product is shorter than this are treated as parallel.
+ * @returns The intersection line, or `undefined` for parallel (or identical) planes.
+ *
+ * @see https://github.com/BennyQBD/3DGameProgrammingTutorial/blob/master/src/math/plane.cpp
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * // plane z = 0 and plane x = 2 meet in the line x = 2, z = 0 (along Y)
+ * const line = intersection3dPlane3dPlane({ x: 0, y: 0, z: 1 }, 0, { x: 1, y: 0, z: 0 }, -2);
+ * assertEquals(line?.point, { x: 2, y: 0, z: 0 });
+ * assertEquals(line?.direction, { x: 0, y: 1, z: 0 });
+ * assertEquals(intersection3dPlane3dPlane({ x: 0, y: 0, z: 1 }, 0, { x: 0, y: 0, z: 2 }, 3), undefined);
+ * ```
+ */
+export function intersection3dPlane3dPlane(
+    normalA: ReadonlySimpleVector3,
+    dA: number,
+    normalB: ReadonlySimpleVector3,
+    dB: number,
+    epsilon = 1e-12,
+): Line3dIntersection | undefined {
+    const direction = {
+        x: normalA.y * normalB.z - normalA.z * normalB.y,
+        y: normalA.z * normalB.x - normalA.x * normalB.z,
+        z: normalA.x * normalB.y - normalA.y * normalB.x,
+    };
+    const directionLengthSq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    if (directionLengthSq < epsilon) {
+        return undefined;
+    }
+
+    // point = c1 * normalA + c2 * normalB, with normal · point = -d for both planes
+    const aa = normalA.x * normalA.x + normalA.y * normalA.y + normalA.z * normalA.z;
+    const bb = normalB.x * normalB.x + normalB.y * normalB.y + normalB.z * normalB.z;
+    const ab = normalA.x * normalB.x + normalA.y * normalB.y + normalA.z * normalB.z;
+    const determinant = aa * bb - ab * ab;
+    const c1 = (-dA * bb + dB * ab) / determinant;
+    const c2 = (-dB * aa + dA * ab) / determinant;
+
+    return {
+        point: {
+            x: c1 * normalA.x + c2 * normalB.x,
+            y: c1 * normalA.y + c2 * normalB.y,
+            z: c1 * normalA.z + c2 * normalB.z,
+        },
+        direction,
+    };
+}
+
+/**
+ * Intersection points of a line and a sphere.
+ *
  * @see  https://stackoverflow.com/questions/41727704/function-to-find-point-of-intersection-between-a-ray-and-a-sphere-javascript
  */
 export function intersection3dLineSphere(
@@ -64,14 +127,17 @@ export function intersection3dLineSphere(
 }
 
 /**
- * TODO: move this to collisions-3d file
+ * Checks whether the infinite line through `R1` and `R2` crosses the rectangle with corner `S1`
+ * and edges `S1 → S2`, `S1 → S3`.
  *
- * @param R1 - point 1 of vector
- * @param R2 - point 2 of vector
- * @param S1
- * @param S2
- * @param S3
- * @param limit
+ * @deprecated Use the allocation-free {@link collision3dLineRectangle} instead.
+ *
+ * @param R1 - First point of the line.
+ * @param R2 - Second point of the line.
+ * @param S1 - Corner of the rectangle.
+ * @param S2 - End of the first edge.
+ * @param S3 - End of the second edge.
+ * @param limit - Parallel tolerance.
  */
 export function intersection3dVectorSquare_2(
     R1: SimpleVector3,
@@ -81,28 +147,119 @@ export function intersection3dVectorSquare_2(
     S3: SimpleVector3,
     limit = 1e-6,
 ): boolean {
-    const dS21 = Vector3.sub(S2, S1);
-    const dS31 = Vector3.sub(S3, S1);
-    const squareNormal = dS21.cross(dS31);
-
-    const dR = Vector3.sub(R1, R2);
-
-    const ndotdR = squareNormal.dot(dR);
-
-    if (Math.abs(ndotdR) < limit) {
-        return false;
-    }
-
-    const t = -squareNormal.dot(Vector3.sub(R1, S1)) / ndotdR;
-    const M = Vector3.sub(R1, dR.mulNum(t));
-
-    const dMS1 = M.sub(S1);
-    const u = dMS1.dot(dS21);
-    const v = dMS1.dot(dS31);
-
-    return (u >= 0 && u <= dS21.dot(dS21) && v >= 0 && v <= dS31.dot(dS31));
+    return collision3dLineRectangle(
+        R1.x,
+        R1.y,
+        R1.z,
+        R2.x,
+        R2.y,
+        R2.z,
+        S1.x,
+        S1.y,
+        S1.z,
+        S2.x,
+        S2.y,
+        S2.z,
+        S3.x,
+        S3.y,
+        S3.z,
+        limit,
+    );
 }
 
+/**
+ * Intersects a ray with a vertical (Y axis aligned) cylinder.
+ *
+ * The ray starts at `start` and goes through `end` (hits behind `start` are ignored, hits beyond `end` are not).
+ * When `start` lies inside the cylinder, the exit point is returned.
+ *
+ * @param bottomCenter - Center of the bottom cap.
+ * @param radius - Radius of the cylinder.
+ * @param height - Height of the cylinder.
+ * @param start - Origin of the ray.
+ * @param end - Another point on the ray.
+ * @returns The nearest intersection point or `undefined`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const hit = intersection3dLineCylinder({ x: 0, y: 0, z: 0 }, 1, 2, { x: -5, y: 1, z: 0 }, { x: 5, y: 1, z: 0 });
+ * assertEquals(hit, { x: -1, y: 1, z: 0 });
+ * ```
+ */
+export function intersection3dLineCylinder(
+    bottomCenter: ReadonlySimpleVector3,
+    radius: number,
+    height: number,
+    start: ReadonlySimpleVector3,
+    end: ReadonlySimpleVector3,
+): ReadonlySimpleVector3 | undefined {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dz = end.z - start.z;
+    const ox = start.x - bottomCenter.x;
+    const oz = start.z - bottomCenter.z;
+
+    // Infinite cylinder (XZ circle): solve |o + t·d|² = r².
+    let enter = -Infinity;
+    let exit = Infinity;
+    const a = dx * dx + dz * dz;
+    const c = ox * ox + oz * oz - radius * radius;
+    if (a === 0) {
+        if (c > 0) {
+            return;
+        }
+    } else {
+        const b = ox * dx + oz * dz;
+        const discriminant = b * b - a * c;
+        if (discriminant < 0) {
+            return;
+        }
+        const sqrtDiscriminant = Math.sqrt(discriminant);
+        enter = (-b - sqrtDiscriminant) / a;
+        exit = (-b + sqrtDiscriminant) / a;
+    }
+
+    // Caps (Y slab).
+    const bottom = bottomCenter.y;
+    const top = bottom + height;
+    if (dy === 0) {
+        if (start.y < bottom || start.y > top) {
+            return;
+        }
+    } else {
+        let t0 = (bottom - start.y) / dy;
+        let t1 = (top - start.y) / dy;
+        if (t0 > t1) {
+            const tmp = t0;
+            t0 = t1;
+            t1 = tmp;
+        }
+        if (t0 > enter) enter = t0;
+        if (t1 < exit) exit = t1;
+    }
+
+    if (enter > exit || exit < 0) {
+        return;
+    }
+    const t = enter >= 0 ? enter : exit;
+
+    return { x: start.x + t * dx, y: start.y + t * dy, z: start.z + t * dz };
+}
+
+/**
+ * Intersects a ray with a vertical cylinder given by the center of its axis.
+ *
+ * @deprecated Use {@link intersection3dLineCylinder}, which takes the bottom center (same as the `Cylinder` class).
+ *
+ * @param center - Center of the cylinder (in the middle of its height).
+ * @param radius - Radius of the cylinder.
+ * @param height - Height of the cylinder.
+ * @param start - Origin of the ray.
+ * @param end - Another point on the ray.
+ * @returns The nearest intersection point or `undefined`.
+ */
 export function cylinderLine(
     center: ReadonlySimpleVector3,
     radius: number,
@@ -110,163 +267,108 @@ export function cylinderLine(
     start: ReadonlySimpleVector3,
     end: ReadonlySimpleVector3,
 ): ReadonlySimpleVector3 | undefined {
-    const point = drawIntersection(
-        Vector3.sub(start, center),
-        Vector3.sub(end, start),
+    return intersection3dLineCylinder(
+        { x: center.x, y: center.y - height / 2, z: center.z },
         radius,
         height,
+        start,
+        end,
     );
-
-    if (point) {
-        return {
-            x: point.x + center.x,
-            y: point.y + center.y,
-            z: point.z + center.z,
-        };
-    }
 }
 
-function drawIntersection(
-    P: ReadonlySimpleVector3,
-    RD: ReadonlySimpleVector3,
-    Radius: number,
-    Height: number,
-): undefined | ReadonlySimpleVector3 {
-    Vector3.normalize(RD);
-
-    const RD2D = new Vector3();
-    RD2D.set(RD);
-    RD2D.y = 0;
-    RD2D.normalize();
-
-    const C = new Vector3(0, P.y, 0);
-    const CP = new Vector3();
-    Vector3.sub(C, P, CP);
-
-    const CPLen = CP.length;
-    const TP = CP.dot(RD2D);
-    const TC = Math.sqrt(CPLen * CPLen - TP * TP);
-
-    // Discard ray.
-    if (TC > Radius) {
-        return;
-    }
-
-    const TI = Math.sqrt(Math.max(Radius * Radius - TC * TC, 0));
-    const IP = TP - TI;
-
-    const CPnorm = new Vector3();
-    CPnorm.set(CP);
-    CPnorm.normalize();
-    const cosB = Vector3.dot(RD, CPnorm);
-    const PpP = IP / cosB;
-
-    const Pinter = new Vector3();
-    Pinter.set(P);
-    Pinter.add(Vector3.mulNum(RD, PpP));
-
-    // Finally, we need to check for the cylinder height:
-    Pinter.y = Math.abs(Pinter.y); // Flip point y
-
-    const halfCylinderHeight = Height * 0.5;
-    if (Pinter.y > halfCylinderHeight) {
-        // Check if we hit the cylinder cap:
-        let YDir = new Vector3(0, -1, 0);
-        if (RD.y > 0) {
-            YDir = new Vector3(0, 1, 0);
-        }
-        const H = Math.abs(P.y) - halfCylinderHeight; // Flip y!
-        const cosw = Vector3.dot(RD, YDir);
-        const D = H / cosw;
-
-        const Pcap = new Vector3();
-        Pcap.set(P); // we now copy the original point
-        Pcap.add(Vector3.mulNum(RD, D)); // Also use original dir
-        const rad = Math.sqrt(Pcap.x * Pcap.x + Pcap.z * Pcap.z);
-        if (rad > Radius) {
-            // Discard, ray misses the cap
-            return;
-        }
-
-        return Vector3.sum(P, Vector3.mulNum(Vector3.normalize(RD), D));
-    }
-
-    return Vector3.sum(P, Vector3.mulNum(Vector3.normalize(RD), PpP));
-}
-
+/**
+ * Intersects a ray with an axis-aligned box (slab method).
+ *
+ * The ray starts at `start` and goes through `end` (hits behind `start` are ignored, hits beyond `end` are not).
+ * When `start` lies inside the box, the exit point is returned.
+ *
+ * @param start - Origin of the ray.
+ * @param end - Another point on the ray.
+ * @param minMax - The box.
+ * @returns The nearest intersection point or `undefined`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const box = { min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } };
+ * assertEquals(intersection3dLineMinMax({ x: -5, y: 0, z: 0 }, { x: 5, y: 0, z: 0 }, box), { x: -1, y: 0, z: 0 });
+ * assertEquals(intersection3dLineMinMax({ x: -5, y: 3, z: 0 }, { x: 5, y: 3, z: 0 }, box), undefined);
+ * ```
+ */
 export function intersection3dLineMinMax(
     start: ReadonlySimpleVector3,
     end: ReadonlySimpleVector3,
     minMax: MinMax3D,
 ): ReadonlySimpleVector3 | undefined {
-    const dir = Vector3.sub(end, start);
-    const dirInv = {
-        x: dir.x !== 0 ? 1 / dir.x : 0,
-        y: dir.y !== 0 ? 1 / dir.y : 0,
-        z: dir.z !== 0 ? 1 / dir.z : 0,
-    };
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dz = end.z - start.z;
+    let enter = -Infinity;
+    let exit = Infinity;
 
-    // This should be done outside and cached at the ray level for reuse on an array of aabb boxes. This sort of thing is only optimization for AABB checking.
-    const b = [
-        (dirInv.x < 0) ? 1 : 0,
-        (dirInv.y < 0) ? 1 : 0,
-        (dirInv.z < 0) ? 1 : 0,
-    ];
-    const bounds = [minMax.min, minMax.max];
+    // X slab
+    if (dx === 0) {
+        if (start.x < minMax.min.x || start.x > minMax.max.x) return;
+    } else {
+        const inv = 1 / dx;
+        let t0 = (minMax.min.x - start.x) * inv;
+        let t1 = (minMax.max.x - start.x) * inv;
+        if (t0 > t1) {
+            const tmp = t0;
+            t0 = t1;
+            t1 = tmp;
+        }
+        enter = t0;
+        exit = t1;
+    }
 
-    let tMin = (bounds[b[0]].x - start.x) * dirInv.x;
-    let tMax = (bounds[1 - b[0]].x - start.x) * dirInv.x;
+    // Y slab
+    if (dy === 0) {
+        if (start.y < minMax.min.y || start.y > minMax.max.y) return;
+    } else {
+        const inv = 1 / dy;
+        let t0 = (minMax.min.y - start.y) * inv;
+        let t1 = (minMax.max.y - start.y) * inv;
+        if (t0 > t1) {
+            const tmp = t0;
+            t0 = t1;
+            t1 = tmp;
+        }
+        if (t0 > enter) enter = t0;
+        if (t1 < exit) exit = t1;
+        if (enter > exit) return;
+    }
 
-    // Y Axis ---------------------------
-    let min = (bounds[b[1]].y - start.y) * dirInv.y;
-    let max = (bounds[1 - b[1]].y - start.y) * dirInv.y;
+    // Z slab
+    if (dz === 0) {
+        if (start.z < minMax.min.z || start.z > minMax.max.z) return;
+    } else {
+        const inv = 1 / dz;
+        let t0 = (minMax.min.z - start.z) * inv;
+        let t1 = (minMax.max.z - start.z) * inv;
+        if (t0 > t1) {
+            const tmp = t0;
+            t0 = t1;
+            t1 = tmp;
+        }
+        if (t0 > enter) enter = t0;
+        if (t1 < exit) exit = t1;
+    }
 
-    if (max < tMin || min > tMax) {
+    if (enter > exit || exit < 0) {
         return;
-    } // if it criss crosses, its a miss
-    if (min > tMin) {
-        tMin = min;
-    } // Get the greatest coordinates
-    if (max < tMax) {
-        tMax = max;
-    } // Get the smallest imageSize
+    }
+    const t = enter >= 0 ? enter : exit;
 
-    // Z Axis ---------------------------
-    min = (bounds[b[2]].z - start.z) * dirInv.z;
-    max = (bounds[1 - b[2]].z - start.z) * dirInv.z;
-
-    if (max < tMin || min > tMax) {
-        return;
-    } // if criss crosses, its a miss
-    if (min > tMin) {
-        tMin = min;
-    } // Get the greatest coordinates
-    if (max < tMax) {
-        tMax = max;
-    } // Get the smallest imageSize
-
-    // Finish ------------------------------
-    return Vector3.mulNum(dir, tMin, new Vector3()).add(start);
+    return { x: start.x + t * dx, y: start.y + t * dy, z: start.z + t * dz };
 }
 
 /**
- * TODO: move this to collisions-3d file
+ * Checks whether the infinite line through `r1` and `r2` crosses the rectangle with corner `s1`
+ * and edges `s1 → s2`, `s1 → s3`.
  *
- * @param r1x
- * @param r1y
- * @param r1z
- * @param r2x
- * @param r2y
- * @param r2z
- * @param s1x
- * @param s1y
- * @param s1z
- * @param s2x
- * @param s2y
- * @param s2z
- * @param s3x
- * @param s3y
- * @param s3z
+ * @deprecated Use {@link collision3dLineRectangle} (same arguments) instead.
  */
 export function intersection3dVectorSquare(
     r1x: number,
@@ -285,13 +387,7 @@ export function intersection3dVectorSquare(
     s3y: number,
     s3z: number,
 ): boolean {
-    return intersection3dVectorSquare_2(
-        new Vector3(r1x, r1y, r1z),
-        new Vector3(r2x, r2y, r2z),
-        new Vector3(s1x, s1y, s1z),
-        new Vector3(s2x, s2y, s2z),
-        new Vector3(s3x, s3y, s3z),
-    );
+    return collision3dLineRectangle(r1x, r1y, r1z, r2x, r2y, r2z, s1x, s1y, s1z, s2x, s2y, s2z, s3x, s3y, s3z);
 }
 
 /**
@@ -325,6 +421,7 @@ export function intersection3dPlaneLineIntersectionAdvanced(
     return unitLineDirection.mulNum(t).add(linePoint);
 }
 
+/** Intersection of a plane and a line. */
 export function intersection3dPlaneLine(
     planePointX: number,
     planePointY: number,

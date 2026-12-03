@@ -5,7 +5,9 @@ import type { AABB } from "./aabb.ts";
  * @see AABBShadowedBbox
  */
 // eslint-disable-next-line no-use-before-define
+/** 3D axis aligned bounding box. */
 export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
+    /** Creates an instance from pos and size. */
     public static fromPosAndSize(pos: ReadonlySimpleVector3, size: ReadonlySimpleVector3): AABB3 {
         return new AABB3(
             {
@@ -21,6 +23,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         );
     }
 
+    /** Creates an instance from center and size. */
     public static fromCenterAndSize(center: ReadonlySimpleVector3, size: ReadonlySimpleVector3): AABB3 {
         const halfSize = {
             x: size.x / 2,
@@ -42,6 +45,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         );
     }
 
+    /** Creates the smallest instance containing all points. */
     public static fromPoints(points: ReadonlySimpleVector3[]): AABB3 {
         let minX = Infinity;
         let minY = Infinity;
@@ -83,14 +87,18 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
             },
         );
     }
+    /** Minimal corner. */
     protected readonly min: SimpleVector3;
+    /** Maximal corner. */
     protected readonly max: SimpleVector3;
 
+    /** Creates a new `AABB3`. */
     public constructor(min: SimpleVector3, max: SimpleVector3) {
         this.min = min;
         this.max = max;
     }
 
+    /** Grows by the same amount in every direction. */
     public expandByScalar(distance: number): void {
         this.min.x -= distance;
         this.min.y -= distance;
@@ -100,6 +108,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z += distance;
     }
 
+    /** Grows by a vector in every direction. */
     public expandByVector(vec: ReadonlySimpleVector3): void {
         this.min.x -= vec.x;
         this.min.y -= vec.y;
@@ -109,6 +118,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z += vec.z;
     }
 
+    /** Grows to contain the point. */
     public expandByPoint(point: ReadonlySimpleVector3): void {
         this.min.x = Math.min(this.min.x, point.x);
         this.min.y = Math.min(this.min.y, point.y);
@@ -119,6 +129,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z = Math.max(this.max.z, point.z);
     }
 
+    /** Grows to contain another bounding box. */
     public expandByAABB(other: AABB3): void {
         this.min.x = Math.min(this.min.x, other.min.x);
         this.min.y = Math.min(this.min.y, other.min.y);
@@ -129,6 +140,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z = Math.max(this.max.z, other.max.z);
     }
 
+    /** Moves by the same amount along every axis. */
     public moveByScalar(distance: number): void {
         this.min.x += distance;
         this.min.y += distance;
@@ -138,6 +150,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z += distance;
     }
 
+    /** Returns the center point. */
     public getCenter(): ReadonlySimpleVector3 {
         return {
             x: (this.max.x + this.min.x) / 2,
@@ -146,18 +159,22 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         };
     }
 
+    /** Width (size along x). */
     public get width(): number {
         return this.max.x - this.min.x;
     }
 
+    /** Height (size along y). */
     public get height(): number {
         return this.max.y - this.min.y;
     }
 
+    /** Depth (size along z). */
     public get depth(): number {
         return this.max.z - this.min.z;
     }
 
+    /** Returns the size. */
     public getSize(): ReadonlySimpleVector3 {
         return {
             x: this.width,
@@ -166,6 +183,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         };
     }
 
+    /** Returns the union with another bounding box. */
     public combine(other: AABB3): AABB3 {
         return new AABB3(
             {
@@ -181,12 +199,14 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         );
     }
 
+    /** Returns the volume. */
     public getVolume(): number {
         const size = this.getSize();
 
         return size.x * size.y * size.z;
     }
 
+    /** Moves by a vector. */
     public moveByVector(vec: ReadonlySimpleVector3): void {
         this.min.x += vec.x;
         this.min.y += vec.y;
@@ -196,6 +216,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         this.max.z += vec.z;
     }
 
+    /** Returns the bounding box. */
     public getMinMax(): MinMax3D {
         return {
             min: this.min,
@@ -203,6 +224,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         };
     }
 
+    /** Returns the position. */
     public getPosition(): ReadonlySimpleVector3 {
         return {
             x: this.min.x,
@@ -211,6 +233,7 @@ export class AABB3 implements AABB<AABB3, SimpleVector3, MinMax3D> {
         };
     }
 
+    /** Moves the object so its center is at the given point. */
     public moveCenterTo(center: ReadonlySimpleVector3): void {
         const offset = {
             x: center.x - (this.max.x + this.min.x) / 2,

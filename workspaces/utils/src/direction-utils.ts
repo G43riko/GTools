@@ -83,9 +83,7 @@ export function getAdjacentPositionByData(
             return SimpleVector.create3(x, y, z - offset);
         case Direction7.BACK:
             return SimpleVector.create3(x, y, z + offset);
-        /**
-         * TODO: add warning or somethings here
-         */
+        // CENTER has no offset, the position itself is the "adjacent" position
         case Direction7.CENTER:
             return SimpleVector.create3(x, y, z);
         default:

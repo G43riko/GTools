@@ -1,28 +1,69 @@
-/**
- * 00 03 06
- * 01 04 07
- * 02 05 08
- */
-
 import type { SimpleVector2 } from "@g43/types";
 import { SimpleVector } from "./simple-vector.ts";
 
+/**
+ * 3×3 matrix for 2D affine transformations, stored in **column-major** order (same layout as gl-matrix / WebGL):
+ *
+ * ```text
+ * data[0] data[3] data[6]      m00 m01 tx
+ * data[1] data[4] data[7]  =   m10 m11 ty
+ * data[2] data[5] data[8]      0   0   1
+ * ```
+ *
+ * Instance-mutating helpers (`translate`, `rotate`, `scale`) post-multiply, i.e. `translate(m, …)` returns `m × T`.
+ *
+ * @example
+ * ```ts
+ * import { assertAlmostEquals, assertEquals } from "@std/assert";
+ *
+ * const mat = SimpleMat3.getTransformationMatrix(10, 20, Math.PI / 2, 2, 2);
+ * assertEquals(SimpleMat3.getTranslate(mat), { x: 10, y: 20 });
+ * assertAlmostEquals(SimpleMat3.getRotation(mat), Math.PI / 2);
+ * assertAlmostEquals(SimpleMat3.getScale(mat).x, 2);
+ * ```
+ */
 export class SimpleMat3 {
+    /** Matrix values in column-major order. */
     public readonly data: number[];
+    /**
+     * Creates a new {@link SimpleMat3}.
+     *
+     * @param data - 9 values in column-major order.
+     */
     public constructor(
         data: number[],
     ) {
         this.data = data;
     }
 
-    public set(x: number, y: number, value: number): void {
-        this.data[x * 3 + y] = value;
+    /**
+     * Sets a single value.
+     *
+     * @param column - Column index (0..2).
+     * @param row - Row index (0..2).
+     * @param value - New value.
+     */
+    public set(column: number, row: number, value: number): void {
+        this.data[column * 3 + row] = value;
     }
 
-    public get(x: number, y: number): number {
-        return this.data[x * 3 + y];
+    /**
+     * Returns a single value.
+     *
+     * @param column - Column index (0..2).
+     * @param row - Row index (0..2).
+     * @returns The value at the given position.
+     */
+    public get(column: number, row: number): number {
+        return this.data[column * 3 + row];
     }
 
+    /**
+     * Writes the identity matrix into `data`.
+     *
+     * @param data - Array to override (at least 9 items).
+     * @returns The same array.
+     */
     public static setIdentity(data: number[]): number[] {
         data[0] = 1;
         data[1] = 0;
@@ -37,13 +78,15 @@ export class SimpleMat3 {
         return data;
     }
 
+    /** Sets the translation. */
     private static setTranslation(x: number, y: number, data: number[]): number[] {
-        data[2] = x;
-        data[5] = y;
+        data[6] = x;
+        data[7] = y;
 
         return data;
     }
 
+    /** Sets the scale. */
     private static setScale(x: number, y: number, data: number[]): number[] {
         data[0] = x;
         data[4] = y;
@@ -51,7 +94,23 @@ export class SimpleMat3 {
         return data;
     }
 
+    /**
+     * Creates a translation matrix.
+     *
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The translation matrix.
+     */
     public static fromTranslation(x: number, y: number): SimpleMat3;
+    /**
+     * Creates a translation matrix.
+     *
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The translation matrix.
+     */
     public static fromTranslation<T extends SimpleMat3>(x: number, y: number, out: T): T;
     public static fromTranslation<T extends SimpleMat3>(
         x: number,
@@ -64,7 +123,23 @@ export class SimpleMat3 {
         return out as T;
     }
 
+    /**
+     * Creates a scaling matrix.
+     *
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The scaling matrix.
+     */
     public static fromScale(x: number, y: number): SimpleMat3;
+    /**
+     * Creates a scaling matrix.
+     *
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The scaling matrix.
+     */
     public static fromScale<T extends SimpleMat3>(x: number, y: number, out: T): T;
     public static fromScale<T extends SimpleMat3>(
         x: number,
@@ -77,27 +152,34 @@ export class SimpleMat3 {
         return out as T;
     }
 
-    /**
-     * @param angle in radians
-     * @param data
-     * @returns
-     */
+    /** Writes a counter-clockwise rotation (in radians) into the upper-left 2×2 block. */
     private static setRotation(angle: number, data: number[]): number[] {
-        data[0] = Math.cos(angle);
-        data[1] = -Math.sin(angle);
-        data[3] = Math.sin(angle);
-        data[4] = Math.cos(angle);
+        const s = Math.sin(angle);
+        const c = Math.cos(angle);
+        data[0] = c;
+        data[1] = s;
+        data[3] = -s;
+        data[4] = c;
 
         return data;
     }
 
-    public static fromRotation(angle: number): SimpleMat3;
-    public static fromRotation<T extends SimpleMat3>(angle: number, out: T): T;
     /**
-     * @param angle in radians
-     * @param out
-     * @returns
+     * Creates a rotation matrix.
+     *
+     * @param angle - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix.
+     * @returns The rotation matrix.
      */
+    public static fromRotation(angle: number): SimpleMat3;
+    /**
+     * Creates a rotation matrix.
+     *
+     * @param angle - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix.
+     * @returns The rotation matrix.
+     */
+    public static fromRotation<T extends SimpleMat3>(angle: number, out: T): T;
     public static fromRotation<T extends SimpleMat3>(angle: number, out: T = SimpleMat3.create() as unknown as T): T {
         SimpleMat3.setIdentity(out.data);
         SimpleMat3.setRotation(angle, out.data);
@@ -105,6 +187,11 @@ export class SimpleMat3 {
         return out as T;
     }
 
+    /**
+     * Creates an identity matrix.
+     *
+     * @returns A new identity matrix.
+     */
     public static create(): SimpleMat3 {
         return new SimpleMat3([
             1,
@@ -119,6 +206,11 @@ export class SimpleMat3 {
         ]);
     }
 
+    /**
+     * Pretty-prints the matrix row by row.
+     *
+     * @returns JSON with one array per row.
+     */
     public stringify(): string {
         return JSON.stringify(
             [
@@ -131,7 +223,25 @@ export class SimpleMat3 {
         );
     }
 
+    /**
+     * Post-multiplies `a` by a translation matrix (`a × T`).
+     *
+     * @param a - Source matrix.
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The translated matrix.
+     */
     public static translate(a: SimpleMat3, x: number, y: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a translation matrix (`a × T`).
+     *
+     * @param a - Source matrix.
+     * @param x - Translation along the x axis.
+     * @param y - Translation along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The translated matrix.
+     */
     public static translate<T extends SimpleMat3>(a: SimpleMat3, x: number, y: number, out: T): T;
     public static translate<T extends SimpleMat3>(
         a: SimpleMat3,
@@ -161,7 +271,23 @@ export class SimpleMat3 {
         return out as T;
     }
 
+    /**
+     * Post-multiplies `a` by a rotation matrix (`a × R`).
+     *
+     * @param a - Source matrix.
+     * @param rad - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The rotated matrix.
+     */
     public static rotate(a: SimpleMat3, rad: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a rotation matrix (`a × R`).
+     *
+     * @param a - Source matrix.
+     * @param rad - Counter-clockwise rotation in radians.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The rotated matrix.
+     */
     public static rotate<T extends SimpleMat3>(a: SimpleMat3, rad: number, out: T): T;
     public static rotate<T extends SimpleMat3>(
         a: SimpleMat3,
@@ -192,6 +318,12 @@ export class SimpleMat3 {
         return out as T;
     }
 
+    /**
+     * Compares the matrix with raw column-major values (strict equality).
+     *
+     * @param data - Values to compare.
+     * @returns `true` when all 9 values are equal.
+     */
     public equalsArray(data: readonly number[]): boolean {
         if (!data?.length) {
             return false;
@@ -206,33 +338,65 @@ export class SimpleMat3 {
         return true;
     }
 
+    /**
+     * Extracts the translation.
+     *
+     * @param mat - Source matrix.
+     * @returns Translation vector.
+     */
     public static getTranslate(mat: SimpleMat3): SimpleVector2 {
-        return SimpleVector.create2(mat.data[2], mat.data[5]);
+        return SimpleVector.create2(mat.data[6], mat.data[7]);
     }
 
+    /**
+     * Returns the absolute scale along the (transformed) x axis.
+     *
+     * @returns Length of the first column.
+     */
     public getScaleX(): number {
-        // absolute scale of the matrix (we lose sign so need to add it back)
-        const xScaleSq = this.data[0] * this.data[0] + this.data[2] * this.data[2];
-
-        return Math.sqrt(xScaleSq);
+        return Math.hypot(this.data[0], this.data[1]);
     }
 
+    /**
+     * Returns the absolute scale along the (transformed) y axis.
+     *
+     * @returns Length of the second column.
+     */
     public getScaleY(): number {
-        // absolute scale of the matrix (we lose sign so need to add it back)
-        const yScaleSq = this.data[1] * this.data[1] + this.data[3] * this.data[3];
-
-        return Math.sqrt(yScaleSq);
+        return Math.hypot(this.data[3], this.data[4]);
     }
+
+    /**
+     * Extracts the absolute scale (signs are lost).
+     *
+     * @param mat - Source matrix.
+     * @returns Scale along both axes.
+     */
     public static getScale(mat: SimpleMat3): SimpleVector2 {
-        const sx = Math.sqrt(mat.data[0] * mat.data[0] + mat.data[3] * mat.data[3]);
-        const sy = Math.sqrt(mat.data[1] * mat.data[1] + mat.data[4] * mat.data[4]);
-        return SimpleVector.create2(sx, sy);
+        return SimpleVector.create2(mat.getScaleX(), mat.getScaleY());
     }
 
+    /**
+     * Extracts the rotation, assuming a positive scale.
+     *
+     * @param mat - Source matrix.
+     * @returns Counter-clockwise rotation in radians (`-π..π`).
+     */
     public static getRotation(mat: SimpleMat3): number {
-        return Math.atan2(mat.data[3], mat.data[0]);
+        return Math.atan2(mat.data[1], mat.data[0]);
     }
 
+    /**
+     * Creates a matrix which scales, then rotates and finally translates a point (`T × R × S`).
+     *
+     * @param transitionX - Translation along the x axis.
+     * @param transitionY - Translation along the y axis.
+     * @param rotation - Counter-clockwise rotation in radians.
+     * @param scaleX - Scale along the x axis.
+     * @param scaleY - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The transformation matrix.
+     */
     public static getTransformationMatrix(
         transitionX: number,
         transitionY: number,
@@ -240,6 +404,17 @@ export class SimpleMat3 {
         scaleX: number,
         scaleY: number,
     ): SimpleMat3;
+    /**
+     * Creates a matrix which scales, then rotates and finally translates a point (`T × R × S`).
+     *
+     * @param transitionX - Translation along the x axis.
+     * @param transitionY - Translation along the y axis.
+     * @param rotation - Counter-clockwise rotation in radians.
+     * @param scaleX - Scale along the x axis.
+     * @param scaleY - Scale along the y axis.
+     * @param out - Optional output matrix.
+     * @returns The transformation matrix.
+     */
     public static getTransformationMatrix<T extends SimpleMat3>(
         transitionX: number,
         transitionY: number,
@@ -256,25 +431,29 @@ export class SimpleMat3 {
         scaleY: number,
         out: T = SimpleMat3.create() as unknown as T,
     ): T {
-        SimpleMat3.setIdentity(out.data);
+        // Built directly instead of `I × T × R × S` (avoids three matrix multiplications).
+        const s = Math.sin(rotation);
+        const c = Math.cos(rotation);
+        const data = out.data;
+        data[0] = c * scaleX;
+        data[1] = s * scaleX;
+        data[2] = 0;
+        data[3] = -s * scaleY;
+        data[4] = c * scaleY;
+        data[5] = 0;
+        data[6] = transitionX;
+        data[7] = transitionY;
+        data[8] = 1;
 
-        return SimpleMat3.translate(
-            SimpleMat3.rotate(
-                SimpleMat3.scale(
-                    out,
-                    scaleX,
-                    scaleY,
-                    out,
-                ),
-                rotation,
-                out,
-            ),
-            transitionX,
-            transitionY,
-            out,
-        );
+        return out;
     }
 
+    /**
+     * Compares two matrices (strict equality).
+     *
+     * @param mat - Matrix to compare.
+     * @returns `true` when all values are equal.
+     */
     public equals(mat: SimpleMat3): boolean {
         if (!mat) {
             return false;
@@ -282,7 +461,25 @@ export class SimpleMat3 {
 
         return this.equalsArray(mat.data);
     }
+    /**
+     * Post-multiplies `a` by a scaling matrix (`a × S`).
+     *
+     * @param a - Source matrix.
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The scaled matrix.
+     */
     public static scale(a: SimpleMat3, x: number, y: number): SimpleMat3;
+    /**
+     * Post-multiplies `a` by a scaling matrix (`a × S`).
+     *
+     * @param a - Source matrix.
+     * @param x - Scale along the x axis.
+     * @param y - Scale along the y axis.
+     * @param out - Optional output matrix (may be `a`).
+     * @returns The scaled matrix.
+     */
     public static scale<T extends SimpleMat3>(a: SimpleMat3, x: number, y: number, out: T): T;
     public static scale<T extends SimpleMat3>(
         a: SimpleMat3,

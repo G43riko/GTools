@@ -4,15 +4,20 @@ import { SvgElementProxy } from "../proxy/svg-element-proxy.ts";
 import { SvgDiagram } from "./svg-diagram.ts";
 import type { SimpleVector2 } from "@g43/types";
 
-type DiagramProvider<PropType, DataType> = PropType | ((data: DataType, index: number) => PropType);
-type DiagramColorProvider<DataType> = DiagramProvider<string | Color, DataType>;
-type DiagramNumberProvider<DataType> = DiagramProvider<number, DataType>;
+/** Constant value or a function of the data item. */
+export type DiagramProvider<PropType, DataType> = PropType | ((data: DataType, index: number) => PropType);
+/** Color or a color provider. */
+export type DiagramColorProvider<DataType> = DiagramProvider<string | Color, DataType>;
+/** Number or a number provider. */
+export type DiagramNumberProvider<DataType> = DiagramProvider<number, DataType>;
 
 function isDiagramProviderFunction<S, T>(item: DiagramProvider<S, T>): item is (data: T, index: number) => S {
     return typeof item === "function";
 }
 
+/** Options of {@link SvgBarDiagram}. */
 export interface SvgBarDiagramOptions<DataType = unknown> {
+    /** Grid line settings. */
     grid: {
         color: string | Color;
         width: number;
@@ -20,6 +25,7 @@ export interface SvgBarDiagramOptions<DataType = unknown> {
         y: boolean;
     };
 
+    /** Axis. */
     axis: {
         color: string | Color;
         width: number;
@@ -27,15 +33,22 @@ export interface SvgBarDiagramOptions<DataType = unknown> {
         y: boolean;
     };
 
+    /** Width (size along x). */
     width: number;
+    /** Height (size along y). */
     height: number;
 
+    /** Gap. */
     gap?: number;
+    /** Vertical padding. */
     verticalPadding?: number;
+    /** Max column width. */
     maxColumnWidth?: number;
 
+    /** Max columns. */
     maxColumns?: number;
 
+    /** Column. */
     column: {
         fillColor: DiagramColorProvider<DataType>;
         strokeColor: DiagramColorProvider<DataType>;
@@ -43,9 +56,11 @@ export interface SvgBarDiagramOptions<DataType = unknown> {
     };
 
     // diagram
+    /** Fill color. */
     fillColor: string | Color;
 }
 
+/** Bar chart rendered as SVG. */
 export class SvgBarDiagram<T = unknown> extends SvgDiagram {
     private readonly options: SvgBarDiagramOptions<T> = {
         axis: {
@@ -71,8 +86,10 @@ export class SvgBarDiagram<T = unknown> extends SvgDiagram {
         width: 320,
         height: 240,
     };
+    /** Position (top-left corner). */
     public readonly position: SimpleVector2;
 
+    /** Creates a new `SvgBarDiagram`. */
     public constructor(
         position: SimpleVector2 = { x: 0, y: 0 },
     ) {
@@ -80,6 +97,7 @@ export class SvgBarDiagram<T = unknown> extends SvgDiagram {
         this.position = position;
     }
 
+    /** Returns the wrapper proxy. */
     public getWrapperProxy(): SvgElementProxy {
         const result = SvgElementProxy.create("g");
 
@@ -109,10 +127,12 @@ export class SvgBarDiagram<T = unknown> extends SvgDiagram {
         return result;
     }
 
+    /** Returns the value for. */
     private getValueFor(item: T): number {
         return item as unknown as number;
     }
 
+    /** Returns the property for. */
     public getPropertyFor<S>(provider: DiagramProvider<S, T>, item: T, index: number): S {
         if (isDiagramProviderFunction(provider)) {
             return provider(item, index);
@@ -121,6 +141,7 @@ export class SvgBarDiagram<T = unknown> extends SvgDiagram {
         return provider;
     }
 
+    /** Returns the bar for. */
     private getBarFor(barWidth: number, item: T, index: number, maxValue: number): SvgElementProxy {
         const value = this.getValueFor(item);
         const ratio = value / maxValue;
@@ -141,6 +162,7 @@ export class SvgBarDiagram<T = unknown> extends SvgDiagram {
             .element;
     }
 
+    /** Returns the background rect. */
     public getBackgroundRect(): SvgElementProxy {
         return new SvgRectElementFactory()
             .setSize(this.options.width, this.options.height)

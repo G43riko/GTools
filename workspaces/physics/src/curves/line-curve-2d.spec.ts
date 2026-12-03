@@ -29,4 +29,21 @@ describe("LineCurve2D", () => {
             { x: 8, y: 0 },
         ]);
     });
+
+    it("should interpolate by index with getPointAtLinear", () => {
+        const curve = new LineCurve2d([
+            SimpleVector.create(0, 0),
+            SimpleVector.create(1, 0),
+            SimpleVector.create(5, 0),
+        ]);
+        expect(curve.getPointAtLinear(0)).toEqual({ x: 0, y: 0 });
+        expect(curve.getPointAtLinear(0.25)).toEqual({ x: 0.5, y: 0 });
+        expect(curve.getPointAtLinear(0.5)).toEqual({ x: 1, y: 0 });
+        expect(curve.getPointAtLinear(0.75)).toEqual({ x: 3, y: 0 });
+        expect(curve.getPointAtLinear(1)).toEqual({ x: 5, y: 0 });
+        expect(() => curve.getPointAtLinear(2)).toThrow();
+        expect(() => curve.getPointAt(-1)).toThrow();
+        expect(curve.getPointAt(0.1)).toEqual({ x: 0.5, y: 0 });
+        expect(curve.getSpacedPoints(2)).toEqual([{ x: 0, y: 0 }, { x: 2.5, y: 0 }, { x: 5, y: 0 }]);
+    });
 });

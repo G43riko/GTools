@@ -1,11 +1,19 @@
+/** Filters applied when reading a {@link Histogram}. */
 export interface HistogramQueryParams {
+    /** Only keys with at least this many occurrences are returned (default `0`). */
     readonly minOccurences?: number;
+    /** Only keys with at most this many occurrences are returned (default `Infinity`). */
+    readonly maxOccurences?: number;
+    /** Maximal number of returned keys, applied after sorting (default `Infinity`). */
+    readonly limit?: number;
 }
 
 /**
+ * Counts occurrences of keys.
+ *
  * @example
  * ```ts
- * import { assertEquals } from "jsr:@std/assert/equals";
+ * import { assertEquals } from "@std/assert";
  *
  * const histogram = new Histogram();
  * histogram.add("ITEM_A");
@@ -17,7 +25,7 @@ export interface HistogramQueryParams {
  * assertEquals(histogram.totalLength, 3);
  * ```
  *
- * TODO: add function to return print histogram if key is numeric value for instance year
+ * Use {@link Histogram.printHist} to render numeric keys (e.g. years) as a text bar chart.
  */
 export class Histogram<Key extends string | number = string | number> {
     private readonly options: { includeFalsyValues?: boolean };
@@ -49,10 +57,42 @@ export class Histogram<Key extends string | number = string | number> {
     }
 
     /**
-     * Clears all data from the histogram
+     * Clears all data from the histogram (including {@link totalLength}).
      */
     public reset(): void {
         this._data.clear();
+        this._totalLength = 0;
+    }
+
+    /**
+     * Returns the number of occurrences of `key`.
+     *
+     * @param key - Key to look up.
+     * @returns Number of occurrences (`0` for unknown keys).
+     */
+    public get(key: Key): number {
+        return this._data.get(key) ?? 0;
+    }
+
+    /**
+     * Iterates over all keys and their counts in insertion order.
+     *
+     * @param callback - Called for every key.
+     */
+    public forEach(callback: (key: Key, count: number) => void): void {
+        this._data.forEach((count, key) => callback(key, count));
+    }
+
+    /**
+     * Adds all counts of another histogram to this one.
+     *
+     * @param other - Histogram to merge into this one.
+     */
+    public merge(other: Histogram<Key>): void {
+        other.forEach((key, count) => {
+            this._data.set(key, (this._data.get(key) ?? 0) + count);
+            this._totalLength += count;
+        });
     }
 
     /**
@@ -66,12 +106,11 @@ export class Histogram<Key extends string | number = string | number> {
      * the minimal and maximal observed keys. Missing keys get count 0. Keys are
      * treated as strings but coerced via Number(...) to determine range bounds.
      *
-     * TODO: add maxOccurences
-     *
      * @param histogram - Source histogram (typically built with numeric keys such as years)
      * @param length - Maximum number of '#' chars for the bucket with the highest count
      * @param options - Rendering options
      * @param options.minOccurences - Buckets with occurrences below this threshold are ignored
+     * @param options.maxOccurences - Buckets with occurrences above this threshold are ignored
      * @param options.fillEmpty - Whether to print entries for missing keys between min and max
      * @param options.appendValue - Whether to append the raw count after the bar
      * @param options.flat - When true returns an array of 'label: bar [count]'; when false an object
@@ -82,6 +121,7 @@ export class Histogram<Key extends string | number = string | number> {
         length: number,
         {
             minOccurences = 1,
+            maxOccurences = Infinity,
             fillEmpty = true,
             appendValue = true,
             flat = true,
@@ -91,8 +131,9 @@ export class Histogram<Key extends string | number = string | number> {
         let maxYear = -Infinity;
         let maxKeyLength = 0;
         let maxCount = 0;
-        const yearMap = histogram.getSorted("DESC", { minOccurences });
-        const yearEntries = Object.entries(yearMap);
+        const yearEntries = histogram.getSortedEntries("DESC", { minOccurences, maxOccurences })
+            .map(([key, count]) => [String(key), count] as const);
+        const yearMap: Record<string, number> = Object.fromEntries(yearEntries);
         yearEntries.forEach(([yearString, count]) => {
             const year = Number(yearString);
             if (minYear > year) {
@@ -120,9 +161,10 @@ export class Histogram<Key extends string | number = string | number> {
         };
         const createEntries = () => {
             if (fillEmpty) {
-                return Array.from({ length: maxYear - minYear }, (_, i) => {
+                // `+ 1`: the range is inclusive, so the maximal key is printed as well.
+                return Array.from({ length: maxYear - minYear + 1 }, (_, i) => {
                     const year = minYear + i;
-                    const count = yearMap[year] ?? 0;
+                    const count = yearMap[String(year)] ?? 0;
 
                     return createEntry(year, count);
                 });
@@ -139,32 +181,61 @@ export class Histogram<Key extends string | number = string | number> {
         return Object.fromEntries(entries);
     }
     /**
-     * Returns the histogram data as a sorted object
-     * @param sort - Sort direction ("ASC" or "DESC")
-     * @param options - Additional options
-     * @param options.minOccurences - Minimum number of occurrences to include in the result
-     * @returns An object with keys and their counts, sorted by count
+     * Returns `[key, count]` pairs sorted by count.
      *
-     * TODO: add maxOccurences
-     * TODO: add maxNumber
+     * Unlike {@link getSorted}, the order is always preserved (also for numeric keys).
+     *
+     * @param sort - Sort direction ("ASC" or "DESC")
+     * @param params - Filters, see {@link HistogramQueryParams}
+     * @returns Sorted entries.
+     *
+     * @example
+     * ```ts
+     * import { assertEquals } from "@std/assert";
+     *
+     * const histogram = new Histogram<number>();
+     * histogram.addAll([10, 9, 9, 2, 2, 2]);
+     * assertEquals(histogram.getSortedEntries(), [[2, 3], [9, 2], [10, 1]]);
+     * assertEquals(histogram.getSortedEntries("ASC", { limit: 1 }), [[10, 1]]);
+     * ```
      */
-    public getSorted(
+    public getSortedEntries(
         sort: "ASC" | "DESC" = "DESC",
-        { minOccurences = 0 }: HistogramQueryParams = {},
-    ): Record<Key, number> {
+        { minOccurences = 0, maxOccurences = Infinity, limit = Infinity }: HistogramQueryParams = {},
+    ): [key: Key, count: number][] {
         const entries = new Array<[key: Key, value: number]>();
 
         for (const [key, count] of this._data) {
-            if (count >= minOccurences) {
+            if (count >= minOccurences && count <= maxOccurences) {
                 entries.push([key, count]);
             }
         }
-        // TODO: fix issue with sorting if key is number
         entries.sort(
             sort === "ASC" ? (a, b) => a[1] - b[1] : (a, b) => b[1] - a[1],
         );
 
-        return Object.fromEntries(entries) as Record<Key, number>;
+        if (entries.length > limit) {
+            entries.length = limit;
+        }
+
+        return entries;
+    }
+
+    /**
+     * Returns the histogram data as an object sorted by count.
+     *
+     * Note: JavaScript objects always enumerate integer-like keys in ascending numeric order,
+     * so for numeric keys the sort order is lost. Use {@link getSortedEntries} in that case.
+     *
+     * @param sort - Sort direction ("ASC" or "DESC")
+     * @param params - Filters, see {@link HistogramQueryParams}
+     * @returns An object with keys and their counts, sorted by count
+     */
+    public getSorted(
+        sort: "ASC" | "DESC" = "DESC",
+        params: HistogramQueryParams = {},
+    ): Record<Key, number> {
+        return Object.fromEntries(this.getSortedEntries(sort, params)) as Record<Key, number>;
     }
 
     /**
@@ -172,7 +243,9 @@ export class Histogram<Key extends string | number = string | number> {
      * @param keys - Array of keys to add
      */
     public addAll(keys: readonly Key[]): void {
-        keys.forEach((key) => this.add(key));
+        for (const key of keys) {
+            this.add(key);
+        }
     }
 
     /**
@@ -188,9 +261,11 @@ export class Histogram<Key extends string | number = string | number> {
     }
 
     /**
-     * Creates a JSON representation of the histogram
-     * @returns An object with keys and their counts, sorted in descending order
-     * TODO: add same params as `getSorted`
+     * Creates a JSON representation of the histogram (same as {@link getSorted}).
+     *
+     * @param order - Sort direction (default "DESC")
+     * @param params - Filters, see {@link HistogramQueryParams}
+     * @returns An object with keys and their counts
      */
     public toJSON(
         order?: "ASC" | "DESC",

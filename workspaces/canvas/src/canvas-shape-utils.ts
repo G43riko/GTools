@@ -3,9 +3,11 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import { DrawerUtils } from "./drawer-utils.ts";
 
 /**
- * @param ctx
- * @param min
- * @returns
+ * Draws a polygon translated so that `min` is at the origin of the context.
+ *
+ * @param polygon - Polygon to draw (uses its fill and stroke styles).
+ * @param ctx - Target context.
+ * @param min - Point mapped to `(0, 0)`.
  */
 export function renderAdvancedPolygonAtPosition(
     polygon: AdvancedPolygon2d,

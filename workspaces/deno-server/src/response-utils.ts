@@ -1,4 +1,9 @@
 /**
+ * Helpers creating common JSON `Response`s.
+ *
+ * @module
+ */
+/**
  * Creates a HTTP redirect response with the specified URL.
  *
  * @param url - The URL to redirect to.
@@ -35,9 +40,14 @@ export function createErrorResponse(error: string): Response {
  * @param error - Optional error message to include in the response body. Defaults to "Unauthorized".
  * @returns A `Response` object with a `401` status and an error message in the JSON body.
  */
-export function createUnathorizedResponse(error = "Unauthorized"): Response {
+export function createUnauthorizedResponse(error = "Unauthorized"): Response {
     return Response.json({ error }, { status: 401 });
 }
+
+/**
+ * @deprecated Misspelled, use {@link createUnauthorizedResponse}.
+ */
+export const createUnathorizedResponse: typeof createUnauthorizedResponse = createUnauthorizedResponse;
 
 /**
  * Creates a HTTP success response with a `200` status code.

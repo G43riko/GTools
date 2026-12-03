@@ -1,5 +1,8 @@
 /**
- * TODO: remove dependency to @g43/canvas
+ * Renderer independent descriptions of drawable objects (shapes, texts, gradients) and their style interfaces.
+ *
+ * The objects are plain data, so they can be rendered by any backend (`@g43/canvas`, `@g43/svg`, ...).
+ *
  * @module
  */
 export * from "./drawing-object-type.ts";

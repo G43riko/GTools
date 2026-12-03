@@ -5,26 +5,36 @@ import type { VolumeAble3D } from "./object-3d.ts";
 import { Cylinder } from "./cylinder.ts";
 import { Sphere } from "./sphere.ts";
 
+/** Capsule: a segment swept by a sphere. */
 export class Capsule implements VolumeAble3D {
+    /** Position (top-left corner). */
     public readonly position: ReadonlySimpleVector3;
+    /** Radius. */
     public readonly radius: number;
+    /** Height (size along y). */
     public readonly height: number;
+    /** Creates an instance from cylinder. */
     public static fromCylinder(cylinder: Cylinder): Capsule {
         return new Capsule(cylinder.position, cylinder.radius, cylinder.height);
     }
 
+    /** Collision tests with other shapes, keyed by the shape type. */
     public readonly collideWith = {
         point: (point: ReadonlySimpleVector3): boolean => CollisionTable3d.pointCapsule(point, this),
     };
 
+    /** Volume. */
     public get volume(): number {
-        return Cylinder.getVolume(this.radius, this.height - this.radius * 2) + Sphere.getVolume(this.radius);
+        // cylindrical middle part + two half spheres
+        return Cylinder.getVolume(this.height - this.radius * 2, this.radius) + Sphere.getVolume(this.radius);
     }
 
     /**
-     * @param position - bottom center of bottom center of bottom sphere
-     * @param radius
-     * @param height - height from the bottom  of  bottom sphere to the top of the top sphere
+     * Creates a new {@link Capsule}.
+     *
+     * @param position - Lowest point of the capsule (bottom of the bottom hemisphere).
+     * @param radius - Radius of the hemispheres and of the cylindrical part.
+     * @param height - Total height, from the bottom of the bottom hemisphere to the top of the top hemisphere.
      */
     public constructor(
         position: ReadonlySimpleVector3,
@@ -35,6 +45,7 @@ export class Capsule implements VolumeAble3D {
         this.radius = radius;
         this.height = height;
     }
+    /** Whether both objects are equal. */
     public equals(capsule: any): boolean {
         if (!capsule) {
             return false;
@@ -48,6 +59,7 @@ export class Capsule implements VolumeAble3D {
             Vector3.equals(this.position, capsule.position);
     }
 
+    /** Returns the center point. */
     public getCenter(): ReadonlySimpleVector3 {
         return {
             x: this.position.x,
@@ -56,6 +68,7 @@ export class Capsule implements VolumeAble3D {
         };
     }
 
+    /** Converts to a min/max (bounding box) representation. */
     public toMinMax(): MinMax3D {
         return {
             min: {

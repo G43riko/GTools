@@ -3,7 +3,7 @@ export interface SimpleWrapper {
     count: number;
 }
 /**
- * @deprecated use {@link Historgram} instead
+ * @deprecated use {@link Histogram} instead
  * It is not used anywhere so it is safe to remove.
  */
 export class KeyValueCounter {

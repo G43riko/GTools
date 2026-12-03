@@ -1,3 +1,4 @@
+/** Unit of length. */
 export const DistanceUnit = {
     MM: "MM", // millimeter
     CM: "CM", // centimeter
@@ -14,8 +15,10 @@ export const DistanceUnit = {
     PC: "PC", // parsec
 };
 
+/** Unit of length. */
 export type DistanceUnit = (typeof DistanceUnit)[keyof typeof DistanceUnit];
 
+/** Distance units grouped by unit system. */
 export const DistanceUnitGroups = {
     metric: [DistanceUnit.MM, DistanceUnit.CM, DistanceUnit.M, DistanceUnit.KM],
     imperial: [

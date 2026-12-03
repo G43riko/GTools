@@ -1,23 +1,10 @@
-import { formatBytes, formatElapsed, formatElapsedNew } from "./format-utils.ts";
+import { formatElapsed, formatElapsedNew, type FormatElapsedOptions } from "./format-utils.ts";
 
 // ---------------------------------------------------------------------------
-// formatElapsed — optimised variant
+// Previous implementations kept as baselines
 // ---------------------------------------------------------------------------
 
-/**
- * Optimised `formatElapsed`.
- *
- * Problems with the original:
- *   1. Allocates a `string[]`, calls `push` up to 4 times, then `join(" ")`.
- *      Each push may trigger an array reallocation; join always allocates a
- *      new string by concatenating all parts.
- *   2. The conditional `if (hours || parts.length)` etc. reads `.length`
- *      on every check.
- *
- * Fix: Each possible output shape is a single template-literal expression —
- * no array, no join, no push, no `.length` reads.
- */
-function formatElapsedFast(ms: number): string {
+function formatElapsedOld(ms: number): string {
     if (ms < 1000) {
         return ms < 1 ? `${ms.toFixed(2)} ms` : ms < 10 ? `${ms.toFixed(1)} ms` : `${Math.round(ms)} ms`;
     }
@@ -28,81 +15,107 @@ function formatElapsedFast(ms: number): string {
     const minutes = Math.floor((sec % 3600) / 60);
     const seconds = sec % 60;
 
-    // One template literal per output shape; no intermediate array.
-    if (days) return `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    if (hours) return `${hours}h ${minutes}m ${seconds}s`;
-    if (minutes) return `${minutes}m ${seconds}s`;
-    return `${seconds}s`;
+    const parts: string[] = [];
+    if (days) {
+        parts.push(`${days}d`);
+    }
+    if (hours || parts.length) {
+        parts.push(`${hours}h`);
+    }
+    if (minutes || parts.length) {
+        parts.push(`${minutes}m`);
+    }
+    parts.push(`${seconds}s`);
+
+    return parts.join(" ");
+}
+
+const INTERVAL_ENTRIES = [
+    { short: "y", ms: 365 * 24 * 60 * 60 * 1000 },
+    { short: "mo", ms: 30 * 24 * 60 * 60 * 1000 },
+    { short: "w", ms: 7 * 24 * 60 * 60 * 1000 },
+    { short: "d", ms: 24 * 60 * 60 * 1000 },
+    { short: "h", ms: 60 * 60 * 1000 },
+    { short: "m", ms: 60 * 1000 },
+    { short: "s", ms: 1000 },
+];
+
+function formatElapsedNewOld(ms: number, options: FormatElapsedOptions = {}): string {
+    const { msDecimals = 2, maxUnits = Infinity, includeZero = true, trim = true } = options;
+
+    if (!Number.isFinite(ms)) {
+        return String(ms);
+    }
+
+    const sign = ms < 0 ? "-" : "";
+    let remaining = Math.abs(ms);
+
+    if (remaining < 1000) {
+        let value: string;
+        if (remaining < 1) {
+            value = remaining.toFixed(msDecimals);
+        } else if (remaining < 10) {
+            value = remaining.toFixed(Math.min(msDecimals, 1));
+        } else {
+            value = Math.round(remaining).toString();
+        }
+
+        return `${sign}${value} ms`;
+    }
+
+    const parts: string[] = [];
+    for (const unit of INTERVAL_ENTRIES) {
+        if (parts.length >= maxUnits) break;
+        const value = Math.floor(remaining / unit.ms);
+        remaining %= unit.ms;
+        if (value > 0 || (includeZero && parts.length > 0)) {
+            parts.push(`${value}${unit.short}`);
+        }
+    }
+
+    let result = parts.join(" ");
+    if (trim) {
+        result = result.trim();
+    }
+
+    return sign + (result || "0s");
 }
 
 // ---------------------------------------------------------------------------
-// formatBytes — optimised variant
-// ---------------------------------------------------------------------------
-
-const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-
-/**
- * Optimised `formatBytes`.
- *
- * Problem with the original:
- *   - Computes `Math.log(k)` inside the function on every call where `k = 1024`
- *     is a local constant — the JIT *may* hoist it, but it is not guaranteed
- *     across all invocations. `Math.log` is a non-trivial transcendental call.
- *
- * Fix: hoist `LOG_1024 = Math.log(1024)` to module level so it is computed
- * exactly once, making the hot division a simple register-to-register op.
- */
-const LOG_1024 = Math.log(1024);
-
-function formatBytesFast(bytes: number, decimals = 2): string {
-    if (bytes === 0) return "0 B";
-    const i = Math.floor(Math.log(bytes) / LOG_1024);
-    const size = bytes / Math.pow(1024, i);
-    return `${parseFloat(size.toFixed(decimals))} ${FILE_SIZE_UNITS[i]}`;
-}
-
-// ---------------------------------------------------------------------------
-// Benchmark data
+// Benchmarks
 // ---------------------------------------------------------------------------
 
 const elapsedSamples = [
-    0.42,         // sub-ms
-    7.3,          // single-digit ms
-    850,          // whole ms
-    1_234,        // ~1 s
-    90_000,       // 1m 30s
-    3_661_000,    // 1h 1m 1s
-    90_061_000,   // 1d + hours + minutes + seconds
+    0.42, // sub-ms
+    7.3, // single-digit ms
+    850, // whole ms
+    1_234, // ~1 s
+    90_000, // 1m 30s
+    3_661_000, // 1h 1m 1s
+    90_061_000, // 1d + hours + minutes + seconds
 ];
 
-const bytesSamples = [
-    0,
-    500,
-    1_024,
-    1_234_567,
-    9_876_543_210,
-    Number.MAX_SAFE_INTEGER,
-];
+Deno.bench("formatElapsed old", { group: "format-utils.formatElapsed", baseline: true }, () => {
+    for (const ms of elapsedSamples) formatElapsedOld(ms);
+});
+Deno.bench("formatElapsed new", { group: "format-utils.formatElapsed" }, () => {
+    for (const ms of elapsedSamples) formatElapsed(ms);
+});
 
-for (const ms of elapsedSamples) {
-    const label = `formatElapsed(${ms})`;
-    Deno.bench(`formatElapsed     ${label}`, { group: label }, () => {
-        formatElapsed(ms);
-    });
-    Deno.bench(`formatElapsedFast ${label}`, { group: label, baseline: true }, () => {
-        formatElapsedFast(ms);
-    });
-    Deno.bench(`formatElapsedNew ${label}`, { group: label, baseline: true }, () => {
-        formatElapsedNew(ms);
-    });
-}
+Deno.bench("formatElapsedNew old", { group: "format-utils.formatElapsedNew", baseline: true }, () => {
+    for (const ms of elapsedSamples) formatElapsedNewOld(ms);
+});
+Deno.bench("formatElapsedNew new", { group: "format-utils.formatElapsedNew" }, () => {
+    for (const ms of elapsedSamples) formatElapsedNew(ms);
+});
 
-for (const bytes of bytesSamples) {
-    const label = `formatBytes(${bytes})`;
-    Deno.bench(`formatBytes     ${label}`, { group: label }, () => {
-        formatBytes(bytes);
-    });
-    Deno.bench(`formatBytesFast ${label}`, { group: label, baseline: true }, () => {
-        formatBytesFast(bytes);
-    });
-}
+Deno.bench(
+    "formatElapsedNew old (options)",
+    { group: "format-utils.formatElapsedNew(options)", baseline: true },
+    () => {
+        for (const ms of elapsedSamples) formatElapsedNewOld(ms, { maxUnits: 2, includeZero: false });
+    },
+);
+Deno.bench("formatElapsedNew new (options)", { group: "format-utils.formatElapsedNew(options)" }, () => {
+    for (const ms of elapsedSamples) formatElapsedNew(ms, { maxUnits: 2, includeZero: false });
+});

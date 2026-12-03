@@ -3,6 +3,7 @@ import type { ReadonlySimpleVector3 } from "@g43/types";
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { Curve3D } from "./curve-3d.ts";
+import { QuadraticBezierCurve3D } from "./quadratic-bezier-curve-3d.ts";
 
 // Concrete implementation of Curve3D for testing
 class LineCurve3D extends Curve3D {
@@ -44,7 +45,7 @@ describe("Curve3D", () => {
     });
 
     describe("getPointAtArc", () => {
-        it("should return the same result as getPointAt", () => {
+        it("should return (almost) the same result as getPointAt for uniformly parametrized curves", () => {
             const start = { x: 0, y: 0, z: 0 };
             const end = { x: 10, y: 20, z: 30 };
             const curve = new LineCurve3D(start, end);
@@ -52,7 +53,31 @@ describe("Curve3D", () => {
             const point1 = curve.getPointAt(0.5);
             const point2 = curve.getPointAtArc(0.5);
 
-            expect(point1).toEqual(point2);
+            expect(point2.x).toBeCloseTo(point1.x);
+            expect(point2.y).toBeCloseTo(point1.y);
+            expect(point2.z).toBeCloseTo(point1.z);
+            expect(curve.getCurveLength()).toBeCloseTo(Math.sqrt(100 + 400 + 900));
+        });
+
+        it("should return equidistant points for non uniform curves", () => {
+            const curve = new QuadraticBezierCurve3D(
+                { x: 0, y: 0, z: 0 },
+                { x: 0, y: 10, z: 0 },
+                { x: 100, y: 10, z: 0 },
+            );
+            // maximal relative deviation of chord lengths between consecutive points
+            const spread = (points: readonly ReadonlySimpleVector3[]) => {
+                const distances = points.slice(1).map((point, i) => Vector3.dist(points[i], point));
+                const average = distances.reduce((a, b) => a + b) / distances.length;
+                return Math.max(...distances.map((distance) => Math.abs(distance - average) / average));
+            };
+            const spaced = curve.getSpacedPoints(10);
+            expect(spaced.length).toBe(11);
+            // chords are slightly shorter than arcs in the bend, so allow a few percent
+            expect(spread(spaced)).toBeLessThan(0.06);
+            expect(spread(curve.getPoints(10))).toBeGreaterThan(0.5);
+            expect(curve.getUtoTmapping(0)).toBe(0);
+            expect(curve.getUtoTmapping(1)).toBe(1);
         });
     });
 

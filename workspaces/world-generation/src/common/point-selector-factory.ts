@@ -3,7 +3,20 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
 import { SimpleVector } from "@g43/math";
 import { JitterGrid } from "./jitter-grid.ts";
 
+/**
+ * Factories of point generators used as seeds of Voronoi diagrams.
+ *
+ * Every factory returns a function generating `points` points inside a `size × size` square (minus `offset`).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(PointSelectorFactory.generateSquare(10)(4), [{ x: 2.5, y: 2.5 }, { x: 2.5, y: 7.5 }, { x: 7.5, y: 2.5 }, { x: 7.5, y: 7.5 }]);
+ * ```
+ */
 export class PointSelectorFactory {
+    /** One point per cell of a jitter grid with cells of size `jitterSize`, shuffled (see {@link JitterGrid}). */
     public static generateJitter(
         size: number,
         jitterSize: number,
@@ -33,6 +46,7 @@ export class PointSelectorFactory {
                 .slice(0, realPoints);
         };
     }
+    /** Points in the centers of a regular `√points × √points` grid. */
     public static generateSquare(size: number, offset = 0): (points: number) => readonly ReadonlySimpleVector2[] {
         const realSize = size - offset * 2;
 
@@ -54,17 +68,7 @@ export class PointSelectorFactory {
         };
     }
 
-    // public static generateRelaxed(size: number, seed: number): (points: number) => readonly ReadonlySimpleVector2[] {
-    //     const NUM_LLOYD_RELAXATIONS = 2;
-    //     return (points) => {
-    //         const points = PointSelectorFactory.generateRandom(size, seed)(points);
-    //
-    //         for (let i = 0; i < NUM_LLOYD_RELAXATIONS; i++) {
-    //
-    //         }
-    //     };
-    // }
-
+    /** Uniformly random integer points (seeded). */
     public static generateRandom(
         size: number,
         seed: number,
@@ -80,6 +84,7 @@ export class PointSelectorFactory {
                 ));
     }
 
+    /** Regular grid with every other column shifted by half a cell. */
     public static generateHexagon(size: number, offset = 0): (points: number) => readonly ReadonlySimpleVector2[] {
         const realSize = size - offset * 2;
 
@@ -92,7 +97,8 @@ export class PointSelectorFactory {
                 for (let y = 0; y < n; y++) {
                     result[counter++] = {
                         x: offset + (0.5 + x) / n * realSize,
-                        y: offset + (0.25 + 0.5 * x % 2 + y) / n * realSize,
+                        // every other column is shifted by half a cell (`0.5 * x % 2` used to be `(0.5 * x) % 2`)
+                        y: offset + (0.25 + 0.5 * (x % 2) + y) / n * realSize,
                     };
                 }
             }

@@ -1,15 +1,27 @@
 /**
+ * Formatting helpers for durations, byte sizes, relative dates and JSON.
+ *
+ * @module
+ */
+
+/**
  * Formats an elapsed time duration given in milliseconds into a human-readable string.
  * - For durations < 1s, it returns milliseconds with decimal precision.
  * - For durations ≥ 1s, it returns a breakdown like "1d 3h 15m 42s".
- * @todo
- *  TODO: formatEllapsed() // should be "1d" and not "1d 0h 0m 0s"
+ *
+ * Once a larger unit is present, all smaller units are printed (`"1d 0h 0m 0s"`).
+ * Use {@link formatElapsedNew} with `{ includeZero: false }` to get compact output like `"1d"`.
+ *
  * @param ms - The elapsed time in milliseconds.
  * @returns A human-readable string representing the duration.
  *
  * @example
- * formatElapsed(1234);       // "1s"
- * formatElapsed(9654321);    // "2h 40m 54s"
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(formatElapsed(1234), "1s");
+ * assertEquals(formatElapsed(9654321), "2h 40m 54s");
+ * ```
  */
 export function formatElapsed(ms: number): string {
     if (ms < 1000) {
@@ -22,19 +34,19 @@ export function formatElapsed(ms: number): string {
     const minutes = Math.floor((sec % 3600) / 60);
     const seconds = sec % 60;
 
-    const parts: string[] = [];
+    // One template literal per output shape instead of building and joining an array
+    // (~5x faster, see format-utils.bench.ts).
     if (days) {
-        parts.push(`${days}d`);
+        return `${days}d ${hours}h ${minutes}m ${seconds}s`;
     }
-    if (hours || parts.length) {
-        parts.push(`${hours}h`);
+    if (hours) {
+        return `${hours}h ${minutes}m ${seconds}s`;
     }
-    if (minutes || parts.length) {
-        parts.push(`${minutes}m`);
+    if (minutes) {
+        return `${minutes}m ${seconds}s`;
     }
-    parts.push(`${seconds}s`);
 
-    return parts.join(" ");
+    return `${seconds}s`;
 }
 
 const INTERVALS = {
@@ -50,9 +62,12 @@ const INTERVALS = {
 const INTERVAL_ENTRIES = Object.entries(INTERVALS).map(
     ([label, { short, ms }]) => ({ label, short, ms }),
 );
+const INTERVAL_MS: readonly number[] = INTERVAL_ENTRIES.map((entry) => entry.ms);
+const INTERVAL_SHORT: readonly string[] = INTERVAL_ENTRIES.map((entry) => entry.short);
+const INTERVAL_COUNT = INTERVAL_ENTRIES.length;
 
 /**
- * Options for {@link formatElapsed}.
+ * Options for {@link formatElapsedNew}.
  */
 export interface FormatElapsedOptions {
     /**
@@ -85,7 +100,9 @@ export interface FormatElapsedOptions {
     includeZero?: boolean;
 
     /**
-     * Trim trailing spaces/units aggressively.
+     * Trim surrounding whitespace.
+     *
+     * The output never contains surrounding whitespace anymore, the option is kept for backwards compatibility.
      *
      * @default true
      */
@@ -128,21 +145,19 @@ export interface FormatElapsedOptions {
  */
 export function formatElapsedNew(
     ms: number,
-    options: FormatElapsedOptions = {},
+    options?: FormatElapsedOptions,
 ): string {
-    const {
-        msDecimals = 2,
-        maxUnits = Infinity,
-        includeZero = true,
-        trim = true,
-    } = options;
+    // Reading options directly is cheaper than destructuring a default `{}` on every call.
+    const msDecimals = options?.msDecimals ?? 2;
+    const maxUnits = options?.maxUnits ?? Infinity;
+    const includeZero = options?.includeZero ?? true;
 
     if (!Number.isFinite(ms)) {
         return String(ms);
     }
 
     const sign = ms < 0 ? "-" : "";
-    let remaining = Math.abs(ms);
+    let remaining = ms < 0 ? -ms : ms;
 
     // Sub-second formatting
     if (remaining < 1000) {
@@ -159,35 +174,34 @@ export function formatElapsedNew(
         return `${sign}${value} ms`;
     }
 
-    const parts: string[] = [];
+    // String concatenation over parallel arrays instead of `parts.push` + `join`
+    // (see format-utils.bench.ts).
+    let result = "";
+    let units = 0;
 
-    for (const unit of INTERVAL_ENTRIES) {
-        if (parts.length >= maxUnits) break;
+    for (let i = 0; i < INTERVAL_COUNT && units < maxUnits; i++) {
+        const unitMs = INTERVAL_MS[i];
+        const value = Math.floor(remaining / unitMs);
+        remaining %= unitMs;
 
-        const value = Math.floor(remaining / unit.ms);
-        remaining %= unit.ms;
-
-        if (value > 0 || (includeZero && parts.length > 0)) {
-            parts.push(`${value}${unit.short}`);
+        if (value > 0 || (includeZero && units > 0)) {
+            result += units === 0 ? `${value}${INTERVAL_SHORT[i]}` : ` ${value}${INTERVAL_SHORT[i]}`;
+            units++;
         }
-    }
-
-    let result = parts.join(" ");
-
-    if (trim) {
-        result = result.trim();
     }
 
     return sign + (result || "0s");
 }
 
+const LOG_1024 = Math.log(1024);
 const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 const FILE_SIZE_UNITS_LONG = [
     "Bytes",
     "Kilobytes",
     "Megabytes",
     "Gigabytes",
-    "Pettabytes",
+    "Terabytes",
+    "Petabytes",
     "Exabytes",
     "Zettabytes",
     "Yottabytes",
@@ -196,12 +210,18 @@ const FILE_SIZE_UNITS_LONG = [
  * Converts a byte size into a human-readable string with appropriate units.
  *
  * @param bytes - The size in bytes.
- * @param decimals - Optional number of decimal places to include (default is 2).
+ * @param decimalsOrOptions - Number of decimal places (default `2`) or an options object
+ *   with `decimals` and `long` (full unit names such as `"Kilobytes"`).
  * @returns A formatted string like "5.67 MB", "1.2 GB", etc.
  *
  * @example
- * formatBytes(1024);           // "1 KB"
- * formatBytes(123456789);      // "117.74 MB"
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(formatBytes(1024), "1 KB");
+ * assertEquals(formatBytes(123456789), "117.74 MB");
+ * assertEquals(formatBytes(1024 ** 4, { long: true }), "1 Terabytes");
+ * ```
  */
 export function formatBytes(
     bytes: number,
@@ -219,9 +239,10 @@ export function formatBytes(
         return `0 ${sizes[0]}`;
     }
 
-    const k = 1024;
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    const size = bytes / Math.pow(k, i);
+    const exponent = Math.floor(Math.log(Math.abs(bytes)) / LOG_1024);
+    // Clamp so sub-byte values and values above the largest unit still map to a valid unit.
+    const i = exponent < 0 ? 0 : exponent >= sizes.length ? sizes.length - 1 : exponent;
+    const size = bytes / Math.pow(1024, i);
 
     return `${parseFloat(size.toFixed(decimals))} ${sizes[i]}`;
 }
@@ -236,8 +257,11 @@ export function formatBytes(
  * @returns A formatted string indicating how long ago the date was.
  *
  * @example
- * dateAgo(new Date(Date.now() - 90_000)); // "1 minute ago"
- * dateAgo("2022-01-01");                 // "2 years ago"
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(formatDateAgo(new Date(Date.now() - 90_000)), "1 minute ago");
+ * ```
  */
 export function formatDateAgo(input: number | string | Date): string {
     const now = Date.now();
@@ -282,7 +306,7 @@ export function formatDateAgo(input: number | string | Date): string {
  *
  * @example
  * ```ts
- * import { formatRelative } from "./render-utils.ts";
+ * import { formatRelative } from "./format-utils.ts";
  *
  * // Relative to current time: "2h ago"
  * formatRelative(new Date(Date.now() - 7_200_000));
@@ -299,7 +323,7 @@ export function formatDateAgo(input: number | string | Date): string {
  *
  * @example
  * ```ts
- * import { formatRelative } from "./render-utils.ts";
+ * import { formatRelative } from "./format-utils.ts";
  *
  * // Long format with full words
  * formatRelative(new Date(Date.now() - 86_400_000), { short: false });
@@ -366,8 +390,21 @@ export function formatRelative(
 }
 
 /**
- * Pretty-print JSON. Returns original string on parse error.
- * @param value
+ * Pretty-prints JSON with 2-space indentation.
+ *
+ * Strings are parsed first, so already serialized JSON is re-formatted.
+ * Returns `String(value)` when parsing or serialization fails.
+ *
+ * @param value - JSON string or any serializable value.
+ * @returns Formatted JSON.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(formatJson('{"a":1}'), '{\n  "a": 1\n}');
+ * assertEquals(formatJson("not json"), "not json");
+ * ```
  */
 export function formatJson(value: unknown): string {
     try {

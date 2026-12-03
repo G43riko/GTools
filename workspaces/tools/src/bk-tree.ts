@@ -87,6 +87,7 @@ export class BKTree {
         }
     }
 
+    /** Inserts a node into the subtree of `idx`. */
     private _add(idx: number, node: BKNode): void {
         if (this.root.word === "") {
             this.root.setWord(node.word);
@@ -106,6 +107,7 @@ export class BKTree {
         }
     }
 
+    /** Collects words within `tolerance` edits of `word` in the subtree of `idx`. */
     private _simWords(idx: number | null, word: string, tolerance: number): string[] {
         if (idx === null || idx >= this.tree.length) {
             return [];

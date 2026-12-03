@@ -1,5 +1,4 @@
 /**
- * @enum {string} Origin
  * Represents the origin points commonly used for alignment or positioning.
  *
  * The values correspond to abbreviations for different directions:
@@ -42,4 +41,5 @@ export const Origin = {
     B: "B",
 };
 
+/** Anchor point of a box (e.g. `TOP_LEFT`, `CENTER`). */
 export type Origin = (typeof Origin)[keyof typeof Origin];

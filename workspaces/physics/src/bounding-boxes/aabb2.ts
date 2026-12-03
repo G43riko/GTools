@@ -9,7 +9,9 @@ import type { AABB } from "./aabb.ts";
  * @see AABB2_Old
  */
 // eslint-disable-next-line no-use-before-define
+/** 2D axis aligned bounding box. */
 export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
+    /** Creates an instance from pos and size. */
     public static fromPosAndSize(pos: ReadonlySimpleVector2, size: ReadonlySimpleVector2): AABB2 {
         return new AABB2(
             pos.x,
@@ -19,6 +21,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         );
     }
 
+    /** Creates an instance from center and size. */
     public static fromCenterAndSize(center: ReadonlySimpleVector2, size: ReadonlySimpleVector2): AABB2 {
         const halfSizeX = size.x / 2;
         const halfSizeY = size.y / 2;
@@ -31,6 +34,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         );
     }
 
+    /** Creates an instance from dimension. */
     public static fromDimension(
         width: number,
         height: number,
@@ -45,6 +49,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         );
     }
 
+    /** Creates the smallest instance containing all points. */
     public static fromPoints(points: ReadonlySimpleVector2[]): AABB2 {
         let minX = Infinity;
         let minY = Infinity;
@@ -68,10 +73,15 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         return new AABB2(minX, minY, maxX, maxY);
     }
 
+    /** Left. */
     public left: number;
+    /** Top. */
     public top: number;
+    /** Right. */
     public right: number;
+    /** Bottom. */
     public bottom: number;
+    /** Creates a new `AABB2`. */
     public constructor(
         left = 0,
         top = 0,
@@ -84,6 +94,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom = bottom;
     }
 
+    /** Ray cast cast. */
     public rayCast(result: RaycastResult, ray: RayCast2D, maxFraction = Infinity): boolean {
         // From Real-time Collision Detection, p179.
 
@@ -180,6 +191,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         return true;
     }
 
+    /** Grows by the same amount in every direction. */
     public expandByScalar(distance: number): void {
         this.left -= distance;
         this.top -= distance;
@@ -187,6 +199,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom += distance;
     }
 
+    /** Grows by a vector in every direction. */
     public expandByVector(vec: ReadonlySimpleVector2): void {
         this.left -= vec.x;
         this.top -= vec.y;
@@ -194,6 +207,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom += vec.y;
     }
 
+    /** Applies a scale. */
     public scale(scaleX: number, scaleY: number): this {
         this.left *= scaleX;
         this.top *= scaleY;
@@ -203,10 +217,12 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         return this;
     }
 
+    /** Returns the scaled. */
     public getScaled(scaleX: number, scaleY: number): AABB2 {
         return new AABB2(this.left * scaleX, this.top * scaleY, this.right * scaleX, this.bottom * scaleY);
     }
 
+    /** Applies a rotation. */
     public rotate(angle: number, anchor: ReadonlySimpleVector2 = SimpleVector.ZERO_2): this {
         const sin = Math.sin(angle);
         const cos = Math.cos(angle);
@@ -237,6 +253,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         return this;
     }
 
+    /** Returns the rotated. */
     public getRotated(angle: number, anchor: ReadonlySimpleVector2 = SimpleVector.ZERO_2): AABB2 {
         const sin = Math.sin(angle);
         const cos = Math.cos(angle);
@@ -267,10 +284,12 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         );
     }
 
+    /** Translates vec. */
     public translateVec(pos: ReadonlySimpleVector2): this {
         return this.translate(pos.x, pos.y);
     }
 
+    /** Applies a translation. */
     public translate(posX: number, posY: number): this {
         this.left += posX;
         this.top += posY;
@@ -280,6 +299,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         return this;
     }
 
+    /** Returns the points. */
     public getPoints(): ReadonlySimpleVector2[] {
         return [
             { x: this.left, y: this.top },
@@ -289,10 +309,12 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         ];
     }
 
+    /** Returns the translated. */
     public getTranslated(posX: number, posY: number): AABB2 {
         return new AABB2(this.left + posX, this.top + posY, this.right + posX, this.bottom + posY);
     }
 
+    /** Returns the union with another bounding box. */
     public combine(other: AABB2): AABB2 {
         return new AABB2(
             Math.min(this.left, other.left),
@@ -302,6 +324,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         );
     }
 
+    /** Grows to contain the point. */
     public expandByPoint(point: ReadonlySimpleVector2): void {
         this.left = Math.min(this.left, point.x);
         this.top = Math.min(this.top, point.y);
@@ -310,6 +333,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom = Math.max(this.bottom, point.y);
     }
 
+    /** Grows to contain another bounding box. */
     public expandByAABB(other: AABB2): void {
         this.left = Math.min(this.left, other.left);
         this.top = Math.min(this.top, other.top);
@@ -318,6 +342,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom = Math.max(this.bottom, other.bottom);
     }
 
+    /** Moves by the same amount along every axis. */
     public moveByScalar(distance: number): void {
         this.left += distance;
         this.top += distance;
@@ -325,6 +350,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom += distance;
     }
 
+    /** Returns the center point. */
     public getCenter(result?: SimpleVector2): ReadonlySimpleVector2 {
         if (result) {
             result.x = (this.right + this.left) / 2;
@@ -339,14 +365,17 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         };
     }
 
+    /** Width (size along x). */
     public get width(): number {
         return this.right - this.left;
     }
 
+    /** Height (size along y). */
     public get height(): number {
         return this.bottom - this.top;
     }
 
+    /** Returns the size. */
     public getSize(result?: SimpleVector2): ReadonlySimpleVector2 {
         if (result) {
             result.x = this.right - this.left;
@@ -361,10 +390,12 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         };
     }
 
+    /** Returns the volume. */
     public getVolume(): number {
         return (this.right - this.left) * (this.bottom - this.top);
     }
 
+    /** Moves by a vector. */
     public moveByVector(vec: ReadonlySimpleVector2): void {
         this.left += vec.x;
         this.top += vec.y;
@@ -372,6 +403,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         this.bottom += vec.y;
     }
 
+    /** Returns the bounding box. */
     public getMinMax(result?: MinMax2D): MinMax2D {
         if (result) {
             result.min.x = this.left;
@@ -394,6 +426,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         };
     }
 
+    /** Returns the position. */
     public getPosition(result?: SimpleVector2): ReadonlySimpleVector2 {
         if (result) {
             result.x = this.left;
@@ -408,6 +441,7 @@ export class AABB2 implements AABB<AABB2, SimpleVector2, MinMax2D> {
         };
     }
 
+    /** Moves the object so its center is at the given point. */
     public moveCenterTo(center: ReadonlySimpleVector2): void {
         const offsetX = center.x - (this.right + this.left) / 2;
         const offsetY = center.y - (this.bottom + this.top) / 2;

@@ -7,7 +7,9 @@ import type { Object2D } from "./object-2d.ts";
  * @see https://github.com/schteppe/p2.js/blob/master/src/shapes/Line.js
  */
 export class Line2D implements Object2D {
+    /** First point. */
     public readonly pointA: ReadonlySimpleVector2;
+    /** Second point. */
     public readonly pointB: ReadonlySimpleVector2;
     /** Array containing the two points that define the line segment */
     public readonly points: readonly [pointA: ReadonlySimpleVector2, pointB: ReadonlySimpleVector2];

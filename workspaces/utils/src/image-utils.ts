@@ -1,11 +1,15 @@
 import { getAverageColorFromArrayData } from "./color-utils.ts";
 
 /**
- * @throws error if getting context form canvas failed
- * @param image
- * @param pixelSize
- * @param canvas
- * @returns
+ * Pixelizes an image: every `pixelSize × pixelSize` block is filled with the color of its top-left pixel.
+ *
+ * Requires a DOM.
+ *
+ * @param image - Loaded source image.
+ * @param pixelSize - Size of the resulting "pixels".
+ * @param canvas - Canvas used for drawing (a new one by default).
+ * @returns New image with the pixelized content.
+ * @throws Error if the canvas context is not available.
  */
 export function pixelizeImage(
     image: HTMLImageElement,
@@ -59,9 +63,8 @@ export function pixelizeImage(
  * @return {HTMLImageElement} The generated image element with the content from the canvas.
  */
 export function canvasToImage(canvas: HTMLCanvasElement, format = "image/png"): HTMLImageElement {
-    const url = canvas.toDataURL(format);
-    const image = loadImage(url);
-    image.src = canvas.toDataURL(format);
+    // the canvas used to be encoded twice
+    const image = loadImage(canvas.toDataURL(format));
     image.width = canvas.width;
     image.height = canvas.height;
 
@@ -69,9 +72,11 @@ export function canvasToImage(canvas: HTMLCanvasElement, format = "image/png"): 
 }
 
 /**
- * @throws will throw if image is not completed
- * @throws error if getting context form canvas failed
- * @param image
+ * Averages all pixels of an image.
+ *
+ * @param image - Loaded image.
+ * @returns Average `[red, green, blue, alpha]`, see {@link getAverageColorFromArrayData}.
+ * @throws Error if the image is not loaded yet or the canvas context is not available.
  */
 export function getAverageColorFromImage(
     image: HTMLImageElement,
@@ -104,15 +109,16 @@ export function imageAsPromise(src: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((success, reject) => {
         const image = document.createElement("img");
         const callback = (e: Event): void => {
-            (image.dataset as { hasError: string }).hasError = e ? "true" : "false";
-            if (e.type === "error") {
-                reject(e);
-
-                return console.error("Error during loading image ", src);
-            }
+            const hasError = e.type === "error";
+            // used to be "true" for every event
+            image.dataset.hasError = hasError ? "true" : "false";
             image.removeEventListener("load", callback);
             image.removeEventListener("error", callback);
-            success(image);
+            if (hasError) {
+                reject(e);
+            } else {
+                success(image);
+            }
         };
         image.addEventListener("load", callback);
         image.addEventListener("error", callback);
@@ -121,9 +127,11 @@ export function imageAsPromise(src: string): Promise<HTMLImageElement> {
     });
 }
 /**
- * Encode image as Base64 URL
- * @throws error if getting context form canvas failed
- * @param image
+ * Encodes an image as a PNG data URL.
+ *
+ * @param image - Loaded image.
+ * @returns `data:image/png;base64,...` URL.
+ * @throws Error if the canvas context is not available.
  */
 export function serializeImage(image: HTMLImageElement): string {
     const canvas = document.createElement("canvas");
@@ -172,10 +180,13 @@ export function loadImageAnd(src: string, transform: (image: HTMLImageElement) =
 }
 
 /**
- * @throws error if getting context form canvas failed
- * @param image
- * @param params
- * @returns
+ * Draws an image (optionally rotated around its center) on a new canvas.
+ *
+ * @param image - Loaded image.
+ * @param params - Options.
+ * @param params.rotate - Rotation in radians.
+ * @returns Context of the new canvas.
+ * @throws Error if the canvas context is not available.
  */
 export function imageToContext(image: HTMLImageElement, params: {
     readonly rotate?: number;
@@ -188,11 +199,11 @@ export function imageToContext(image: HTMLImageElement, params: {
         throw new Error("Cannot get context");
     }
     if (params.rotate) {
+        ctx.save();
         ctx.translate(image.width / 2, image.height / 2);
         ctx.rotate(params.rotate);
         ctx.drawImage(image, -image.width / 2, -image.height / 2);
-        ctx.rotate(-params.rotate);
-        ctx.translate(-image.width / 2, -image.height / 2);
+        ctx.restore();
     } else {
         ctx.drawImage(image, 0, 0);
     }
@@ -205,7 +216,7 @@ export function imageToContext(image: HTMLImageElement, params: {
  *
  * @param {HTMLImageElement} image - The image element to be rendered onto the canvas.
  * @param {Object} [params] - Optional parameters to modify the rendering.
- * @param {number} [params.rotate] - The rotation angle in degrees to apply to the image.
+ * @param {number} [params.rotate] - The rotation angle in radians to apply to the image.
  * @return {HTMLCanvasElement} The resulting canvas element with the image drawn onto it.
  */
 export function imageToCanvas(image: HTMLImageElement, params: {

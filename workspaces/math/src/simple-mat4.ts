@@ -2,40 +2,56 @@ import type { ReadonlySimpleVector3, ReadonlyTrinity, SimpleVector3 } from "@g43
 import { Quaternion } from "./quaternion.ts";
 import { SimpleVector } from "./simple-vector.ts";
 
+/** Raw storage of a {@link SimpleMat4}: 16 numbers in column-major order. */
 export type mat4type = number[];
 
 /**
+ * Column-major 4x4 matrix stored in a `Float32Array`.
+ *
  * @see https://github.com/mrdoob/three.js/blob/dev/src/math/Matrix4.js
  * @see https://github.com/BennyQBD/3DEngineCpp/blob/master/src/core/math3d.h
  * @see https://glmatrix.net/docs/mat4.js.html
  * @see https://github.com/fynnfluegge/oreon-engine/blob/master/oreonengine/oe-core/src/main/java/org/oreon/core/math/Matrix4f.java
  *
+ * 4×4 matrix stored in column-major order (OpenGL / glMatrix convention):
+ *
+ * ```text
  * 00 04 08 12
  * 01 05 09 13
  * 02 06 10 14
- * 03 07 11 14
+ * 03 07 11 15
+ * ```
+ *
+ * Indices 12, 13 and 14 hold the translation.
  */
 export class SimpleMat4 {
+    /** Underlying data. */
     public readonly data: mat4type;
+    /** Creates a new `SimpleMat4`. */
     public constructor(data: mat4type) {
         this.data = data;
     }
 
+    /** Sets the value. */
     public set(matrix: SimpleMat4): void {
         for (let i = 0; i < 16; i++) {
             this.data[i] = matrix.data[i];
         }
     }
 
+    /** Sets the item. */
     public setItem(x: number, y: number, value: number): void {
         this.data[x * 4 + y] = value;
     }
 
+    /** Returns the value. */
     public get(x: number, y: number): number {
         return this.data[x * 4 + y];
     }
 
     /**
+     * Extracts the rotation of this matrix as a quaternion.
+     *
      * @see https://glmatrix.net/docs/mat4.js.html#line1224
      */
     public getRotation(out: Quaternion = new Quaternion()): Quaternion {
@@ -85,7 +101,9 @@ export class SimpleMat4 {
         return out;
     }
 
+    /** Returns the translation. */
     public getTranslation(): SimpleVector3;
+    /** Returns the translation. */
     public getTranslation<T extends SimpleVector3>(out: T): T;
     public getTranslation<T extends SimpleVector3>(out: T = SimpleVector.empty3() as unknown as T): T {
         out.x = this.data[12];
@@ -95,7 +113,17 @@ export class SimpleMat4 {
         return out;
     }
 
+    /**
+     * Extracts the scaling of this matrix.
+     *
+     * @see https://glmatrix.net/docs/mat4.js.html#line1197
+     */
     public getScaling(): SimpleVector3;
+    /**
+     * Extracts the scaling of this matrix.
+     *
+     * @see https://glmatrix.net/docs/mat4.js.html#line1197
+     */
     public getScaling<T extends SimpleVector3>(out: T): T;
     /**
      * @see https://glmatrix.net/docs/mat4.js.html#line1197
@@ -111,13 +139,15 @@ export class SimpleMat4 {
         const m32 = this.data[9];
         const m33 = this.data[10];
 
-        out.x = Math.hypot(m11, m12, m13);
-        out.y = Math.hypot(m21, m22, m23);
-        out.z = Math.hypot(m31, m32, m33);
+        // `Math.sqrt` of a sum is several times faster than the variadic `Math.hypot` (see simple-mat4.bench.ts).
+        out.x = Math.sqrt(m11 * m11 + m12 * m12 + m13 * m13);
+        out.y = Math.sqrt(m21 * m21 + m22 * m22 + m23 * m23);
+        out.z = Math.sqrt(m31 * m31 + m32 * m32 + m33 * m33);
 
         return out;
     }
 
+    /** Returns the scale. */
     public getScale(): SimpleVector3 {
         return {
             x: this.data[0],
@@ -126,6 +156,7 @@ export class SimpleMat4 {
         };
     }
 
+    /** Whether the matrix data equals the array. */
     public equalsArray(data: number[]): boolean {
         if (!data?.length) {
             return false;
@@ -140,6 +171,7 @@ export class SimpleMat4 {
         return true;
     }
 
+    /** Whether both objects are equal. */
     public equals(mat: SimpleMat4): boolean {
         if (!mat) {
             return false;
@@ -148,6 +180,7 @@ export class SimpleMat4 {
         return this.equalsArray(mat.data);
     }
 
+    /** Creates a new instance. */
     public static create(): SimpleMat4 {
         return new SimpleMat4([
             1,
@@ -169,6 +202,7 @@ export class SimpleMat4 {
         ]);
     }
 
+    /** Sets the identity. */
     public static setIdentity(result: SimpleMat4): SimpleMat4 {
         result.data[0] = 1;
         result.data[1] = 0;
@@ -190,6 +224,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Sets the translation. */
     private static setTranslation(x: number, y: number, z: number, result: number[]): number[] {
         result[12] = x;
         result[13] = y;
@@ -198,6 +233,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Sets the scale. */
     private static setScale(x: number, y: number, z: number, result: number[]): number[] {
         result[0] = x;
         result[5] = y;
@@ -206,6 +242,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Applies a scale. */
     public scale(x: number, y: number, z: number): this {
         this.data[0] *= x;
         this.data[1] *= x;
@@ -223,7 +260,21 @@ export class SimpleMat4 {
         return this;
     }
 
+    /**
+     * same as
+     * ```ts ignore
+     *  Mat4.setIdentity(result);
+     *  Mat4.translate(translation.x, translation.y, translation.z, result.data);
+     * ```
+     */
     public static fromTranslation(translation: SimpleVector3): SimpleMat4;
+    /**
+     * same as
+     * ```ts ignore
+     *  Mat4.setIdentity(result);
+     *  Mat4.translate(translation.x, translation.y, translation.z, result.data);
+     * ```
+     */
     public static fromTranslation<T extends SimpleMat4>(translation: SimpleVector3, result: T): T;
     /**
      * same as
@@ -242,7 +293,27 @@ export class SimpleMat4 {
         return result;
     }
 
+    /**
+     * same as
+     * ```ts ignore
+     *  Mat4.setIdentity(result);
+     *  Mat4.setScale(scale.x, scale.y, scale.z, result.data);
+     *  // or
+     *  Mat4.setIdentity(result);
+     *  result.scale(scale.x, scale.y, scale.z, result.data);
+     * ```
+     */
     public static fromScale(scale: SimpleVector3): SimpleMat4;
+    /**
+     * same as
+     * ```ts ignore
+     *  Mat4.setIdentity(result);
+     *  Mat4.setScale(scale.x, scale.y, scale.z, result.data);
+     *  // or
+     *  Mat4.setIdentity(result);
+     *  result.scale(scale.x, scale.y, scale.z, result.data);
+     * ```
+     */
     public static fromScale<T extends SimpleMat4>(scale: SimpleVector3, result: T): T;
     /**
      * same as
@@ -279,6 +350,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Applies a translation. */
     public translate(x: number, y: number, z: number): this {
         this.data[12] = this.data[0] * x + this.data[4] * y + this.data[8] * z + this.data[12];
         this.data[13] = this.data[1] * x + this.data[5] * y + this.data[9] * z + this.data[13];
@@ -288,11 +360,33 @@ export class SimpleMat4 {
         return this;
     }
 
+    /**
+     * Same as
+     * ```ts ignore
+     *  mat4.identity(dest);
+     *  mat4.translate(dest, vec);
+     *  const quatMat = mat4.create();
+     *  quat4.toMat4(quat, quatMat);
+     *  mat4.multiply(dest, quatMat);
+     *  mat4.scale(dest, scale)
+     * ```
+     */
     public static fromRotationTranslationScale(
         rotation: Quaternion,
         translation: ReadonlySimpleVector3,
         scale: ReadonlySimpleVector3,
     ): SimpleMat4;
+    /**
+     * Same as
+     * ```ts ignore
+     *  mat4.identity(dest);
+     *  mat4.translate(dest, vec);
+     *  const quatMat = mat4.create();
+     *  quat4.toMat4(quat, quatMat);
+     *  mat4.multiply(dest, quatMat);
+     *  mat4.scale(dest, scale)
+     * ```
+     */
     public static fromRotationTranslationScale<T extends SimpleMat4>(
         rotation: Quaternion,
         translation: ReadonlySimpleVector3,
@@ -358,6 +452,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Creates an instance from the given values. */
     public static from(param: {
         scale?: ReadonlySimpleVector3 | ReadonlyTrinity<number>;
         translation?: ReadonlySimpleVector3 | ReadonlyTrinity<number>;
@@ -368,6 +463,7 @@ export class SimpleMat4 {
         rotY?: number;
         rotZ?: number;
     }): SimpleMat4;
+    /** Creates an instance from the given values. */
     public static from<T extends SimpleMat4>(param: {
         scale?: ReadonlySimpleVector3 | ReadonlyTrinity<number>;
         translation?: ReadonlySimpleVector3 | ReadonlyTrinity<number>;
@@ -414,7 +510,9 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Creates an instance from quaternion. */
     public static fromQuaternion(v: Quaternion): SimpleMat4;
+    /** Creates an instance from quaternion. */
     public static fromQuaternion<T extends SimpleMat4>(v: Quaternion, result: T): T;
     public static fromQuaternion<T extends SimpleMat4>(
         v: Quaternion,
@@ -454,6 +552,8 @@ export class SimpleMat4 {
     }
 
     /**
+     * Sets this matrix to a transformation placing an object at `eye` looking at `target`.
+     *
      * @see https://glmatrix.net/docs/mat4.js.html#line1708
      * @param eye
      * @param target
@@ -508,6 +608,7 @@ export class SimpleMat4 {
         this.data[15] = 1;
     }
 
+    /** Applies a rotation. */
     public rotate(angle: number, axis: ReadonlySimpleVector3): this {
         const { x, y, z } = axis;
 
@@ -533,26 +634,53 @@ export class SimpleMat4 {
         const f21 = yz * oneminusc - xs;
         const f22 = z * z * oneminusc + c;
 
-        const res = SimpleMat4.create();
-        res.setItem(0, 0, this.get(0, 0) * f00 + this.get(1, 0) * f01 + this.get(2, 0) * f02);
-        res.setItem(0, 1, this.get(0, 1) * f00 + this.get(1, 1) * f01 + this.get(2, 1) * f02);
-        res.setItem(0, 2, this.get(0, 2) * f00 + this.get(1, 2) * f01 + this.get(2, 2) * f02);
-        res.setItem(0, 3, this.get(0, 3) * f00 + this.get(1, 3) * f01 + this.get(2, 3) * f02);
-        res.setItem(1, 0, this.get(0, 0) * f10 + this.get(1, 0) * f11 + this.get(2, 0) * f12);
-        res.setItem(1, 1, this.get(0, 1) * f10 + this.get(1, 1) * f11 + this.get(2, 1) * f12);
-        res.setItem(1, 2, this.get(0, 2) * f10 + this.get(1, 2) * f11 + this.get(2, 2) * f12);
-        res.setItem(1, 3, this.get(0, 3) * f10 + this.get(1, 3) * f11 + this.get(2, 3) * f12);
-        res.setItem(2, 0, this.get(0, 0) * f20 + this.get(1, 0) * f21 + this.get(2, 0) * f22);
-        res.setItem(2, 1, this.get(0, 1) * f20 + this.get(1, 1) * f21 + this.get(2, 1) * f22);
-        res.setItem(2, 2, this.get(0, 2) * f20 + this.get(1, 2) * f21 + this.get(2, 2) * f22);
-        res.setItem(2, 3, this.get(0, 3) * f20 + this.get(1, 3) * f21 + this.get(2, 3) * f22);
+        // Computed in place from cached locals: no temporary matrix, no `get`/`setItem` calls and the
+        // translation column (12..15) is preserved (see simple-mat4.bench.ts).
+        const m = this.data;
+        const a00 = m[0];
+        const a01 = m[1];
+        const a02 = m[2];
+        const a03 = m[3];
+        const a10 = m[4];
+        const a11 = m[5];
+        const a12 = m[6];
+        const a13 = m[7];
+        const a20 = m[8];
+        const a21 = m[9];
+        const a22 = m[10];
+        const a23 = m[11];
 
-        res.data.forEach((item, index) => this.data[index] = item);
+        m[0] = a00 * f00 + a10 * f01 + a20 * f02;
+        m[1] = a01 * f00 + a11 * f01 + a21 * f02;
+        m[2] = a02 * f00 + a12 * f01 + a22 * f02;
+        m[3] = a03 * f00 + a13 * f01 + a23 * f02;
+        m[4] = a00 * f10 + a10 * f11 + a20 * f12;
+        m[5] = a01 * f10 + a11 * f11 + a21 * f12;
+        m[6] = a02 * f10 + a12 * f11 + a22 * f12;
+        m[7] = a03 * f10 + a13 * f11 + a23 * f12;
+        m[8] = a00 * f20 + a10 * f21 + a20 * f22;
+        m[9] = a01 * f20 + a11 * f21 + a21 * f22;
+        m[10] = a02 * f20 + a12 * f21 + a22 * f22;
+        m[11] = a03 * f20 + a13 * f21 + a23 * f22;
 
         return this;
     }
 
+    /**
+     * Same as
+     * ```ts ignore
+     *  mat4.identity(dest);
+     *  mat4.rotate(dest, dest, rad, axis);
+     * ```
+     */
     public static fromRotation(rad: number, axis: SimpleVector3): SimpleMat4;
+    /**
+     * Same as
+     * ```ts ignore
+     *  mat4.identity(dest);
+     *  mat4.rotate(dest, dest, rad, axis);
+     * ```
+     */
     public static fromRotation<T extends SimpleMat4>(rad: number, axis: SimpleVector3, result: T): T;
     /**
      * Same as
@@ -566,7 +694,7 @@ export class SimpleMat4 {
         axis: SimpleVector3,
         result: T = SimpleMat4.create() as unknown as T,
     ): T | null {
-        let len = Math.hypot(axis.x, axis.y, axis.z);
+        let len = Math.sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
         if (len < Number.EPSILON) {
             return null;
         }
@@ -598,6 +726,7 @@ export class SimpleMat4 {
         return result;
     }
 
+    /** Writes a rotation around a single axis (given by its sine and cosine) into `mat`. */
     private static staticSetAngleRotation<T extends SimpleMat4>(
         sin: number,
         cos: number,
@@ -634,24 +763,31 @@ export class SimpleMat4 {
         }
     }
 
+    /** Creates an instance from x rotation. */
     public static fromXRotation(rad: number): SimpleMat4;
+    /** Creates an instance from x rotation. */
     public static fromXRotation<T extends SimpleMat4>(rad: number, result: T): T;
     public static fromXRotation<T extends SimpleMat4>(rad: number, result: T = SimpleMat4.create() as unknown as T): T {
         return SimpleMat4.staticSetAngleRotation(Math.sin(rad), Math.cos(rad), "X", result);
     }
 
+    /** Creates an instance from y rotation. */
     public static fromYRotation(rad: number): SimpleMat4;
+    /** Creates an instance from y rotation. */
     public static fromYRotation<T extends SimpleMat4>(rad: number, result: T): T;
     public static fromYRotation<T extends SimpleMat4>(rad: number, result: T = SimpleMat4.create() as unknown as T): T {
         return SimpleMat4.staticSetAngleRotation(Math.sin(rad), Math.cos(rad), "Y", result);
     }
 
+    /** Creates an instance from z rotation. */
     public static fromZRotation(rad: number): SimpleMat4;
+    /** Creates an instance from z rotation. */
     public static fromZRotation<T extends SimpleMat4>(rad: number, result: T): T;
     public static fromZRotation<T extends SimpleMat4>(rad: number, result: T = SimpleMat4.create() as unknown as T): T {
         return SimpleMat4.staticSetAngleRotation(Math.sin(rad), Math.cos(rad), "Z", result);
     }
 
+    /** Transforms a vector by this matrix. */
     public transformVector(a: SimpleVector3): SimpleVector3 {
         const m = this.data;
         const x = a.x;
@@ -666,6 +802,7 @@ export class SimpleMat4 {
         return a;
     }
 
+    /** Returns the transformed vector. */
     public getTransformedVector(a: ReadonlySimpleVector3): SimpleVector3 {
         const m = this.data;
         const x = a.x;
@@ -681,6 +818,7 @@ export class SimpleMat4 {
         };
     }
 
+    /** Matrix product `matA × matB`. */
     public static multiply(matA: SimpleMat4, matB: SimpleMat4, result: SimpleMat4 = SimpleMat4.create()): SimpleMat4 {
         const a = matA.data;
         const b = matB.data;

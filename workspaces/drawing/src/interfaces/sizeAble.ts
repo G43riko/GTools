@@ -1,15 +1,19 @@
 import { Vector2 } from "@g43/math";
 import type { ReadonlySimpleVector2 } from "@g43/types";
 
+/** Object with a size, given either as `size` or as `width` and `height`. */
 export interface SizeAble {
     /**
      * @deprecated use {@link width} and {@link height} instead
      */
     size: ReadonlySimpleVector2;
+    /** Width (size along x). */
     width: number;
+    /** Height (size along y). */
     height: number;
 }
 
+/** Object with a size, given either as `size` or as `width` and `height`. */
 export const SizeAble: {
     extractSize(sizeable: Partial<SizeAble>): ReadonlySimpleVector2;
 } = {

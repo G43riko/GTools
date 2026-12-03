@@ -19,4 +19,5 @@ export const Button = {
     /** Indicates no button was pressed */
     NO_BUTTON: -2,
 };
+/** Pointer button. */
 export type Button = (typeof Button)[keyof typeof Button];

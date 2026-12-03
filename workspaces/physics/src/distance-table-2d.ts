@@ -8,13 +8,17 @@ import {
 import type { Circle } from "./objects/2d/circle.ts";
 import type { Line2D } from "./objects/2d/line-2d.ts";
 
+/** Distances between 2D objects, see the `distance2d*` functions for the raw-coordinate variants. */
 export class DistanceTable2d {
     /**
-     * TODO: use {@link distance2dPointLineNew}
-     * @see distance2dPointLine
-     * @param point
-     * @param line
-     * @param signed
+     * Distance of a point from the infinite line through `line.pointA` and `line.pointB`.
+     *
+     * Same formula as `distance2dPointLineNew`, applied to a {@link Line2D}.
+     * For the distance to the line *segment* use `distance2dPointLine`.
+     *
+     * @param point - Measured point.
+     * @param line - The line.
+     * @param signed - When `true`, the sign tells on which side of the line the point is.
      */
     public static pointLine(point: ReadonlySimpleVector2, line: Line2D, signed = false): number {
         const dy = line.pointB.y - line.pointA.y;
@@ -25,6 +29,7 @@ export class DistanceTable2d {
         return signed ? distance : Math.abs(distance);
     }
 
+    /** Distance between the boundaries of two circles (`0` when they overlap). */
     public static circleCircle(circleA: Circle, circleB: Circle): number {
         return distance2dCircleCircle(
             circleA.center.x,
@@ -36,6 +41,7 @@ export class DistanceTable2d {
         );
     }
 
+    /** Distance between two points. */
     public static pointPoint(pointA: ReadonlySimpleVector2, pointB: ReadonlySimpleVector2): number {
         return distance2dPointPoint(
             pointA.x,
@@ -45,6 +51,7 @@ export class DistanceTable2d {
         );
     }
 
+    /** Squared distance between two points. */
     public static pointPointSqr(pointA: ReadonlySimpleVector2, pointB: ReadonlySimpleVector2): number {
         return distance2dPointPointSqr(
             pointA.x,
@@ -54,6 +61,7 @@ export class DistanceTable2d {
         );
     }
 
+    /** Distance between a point and a circle (`0` when the point is inside). */
     public static pointCircle(point: ReadonlySimpleVector2, circle: Circle): number {
         return distance2dPointCircle(
             point.x,

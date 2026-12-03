@@ -11,7 +11,9 @@ import type { ReadonlySimpleLatLong, SimpleLatLong } from "@g43/types";
  * ```
  */
 export class LatLong {
+    /** Latitude in degrees. */
     public lat = 0;
+    /** Longitude in degrees. */
     public long = 0;
 
     /**
@@ -96,6 +98,8 @@ export class LatLong {
     }
 
     /**
+     * Creates a new {@link LatLong}.
+     *
      * @param lat - Initial latitude. Defaults to `0`.
      * @param long - Initial longitude. Defaults to `0`.
      */

@@ -9,6 +9,7 @@ import type { ReadonlySimpleVector2 } from "@g43/types";
  * @template T - The type of points in the path, must extend ReadonlySimpleVector2
  */
 export class Path2D<T extends ReadonlySimpleVector2 = ReadonlySimpleVector2> {
+    /** Vertices. */
     protected readonly points: readonly T[];
     /**
      * Creates a new Path2D instance.

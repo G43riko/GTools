@@ -1,28 +1,56 @@
 import { AbstractArrayHolder } from "./abstract-array-holder.ts";
 
+/** A 4-bit unsigned integer. */
 export type NibbleType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
-class NibbleUtils {
-    public static readonly getLowerNibble = (byte: number): NibbleType => (byte & 0x0F) as NibbleType;
+/** Returns the lower 4 bits of a byte. */
+const getLowerNibble = (byte: number): NibbleType => (byte & 0x0F) as NibbleType;
+/** Returns the upper 4 bits of a byte. */
+const getUpperNibble = (byte: number): NibbleType => ((byte >> 4) & 0x0F) as NibbleType;
+/** Packs two nibbles into one byte. */
+const combineNibbles = (upper: number, lower: number): number => ((upper & 0x0F) << 4) | (lower & 0x0F);
 
-    public static readonly getUpperNibble = (byte: number): NibbleType => ((byte & 0xF0) >> 4) as NibbleType;
-
-    public static readonly combineNibbles = (upper: NibbleType, lower: NibbleType): number =>
-        (upper << 4) | (lower & 0x0F);
-}
-
+/**
+ * Stores two 4-bit values ({@link NibbleType}) per array element.
+ *
+ * Nibble `2 * i` is stored in the upper and nibble `2 * i + 1` in the lower half of `data[i]`.
+ * {@link length} is the number of nibbles, i.e. twice the length of the underlying data.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const holder = ArrayNibbleHolder.fromNibbles([1, 2, 3, 4]);
+ * assertEquals(holder.getData(), [0x12, 0x34]);
+ * assertEquals(holder.length, 4);
+ * holder.set(3, 15);
+ * assertEquals(holder.toReadonlyArray(), [1, 2, 3, 15]);
+ * ```
+ */
 export class ArrayNibbleHolder extends AbstractArrayHolder<NibbleType, number[]> {
-    public static fromNibbles(values: NibbleType[]): ArrayNibbleHolder {
-        const data = new Array<number>();
-        for (let i = 0; i < values.length;) {
-            data.push(NibbleUtils.combineNibbles(values[i++], values[i++]));
-        }
-
-        return new ArrayNibbleHolder(data);
+    /**
+     * Creates a holder from unpacked nibbles. An odd number of nibbles is padded with `0`.
+     */
+    public static fromNibbles(values: readonly NibbleType[]): ArrayNibbleHolder {
+        return new ArrayNibbleHolder(ArrayNibbleHolder.pack(values));
     }
 
+    /**
+     * Creates a holder from packed bytes (used directly, not copied).
+     *
+     * @throws Error when `values` contains non-integers.
+     */
     public static fromData(values: number[]): ArrayNibbleHolder {
         return new ArrayNibbleHolder(values);
+    }
+
+    private static pack(values: readonly NibbleType[]): number[] {
+        const data = new Array<number>((values.length + 1) >> 1);
+        for (let i = 0, j = 0; j < data.length; i += 2, j++) {
+            data[j] = combineNibbles(values[i], values[i + 1] ?? 0);
+        }
+
+        return data;
     }
 
     private constructor(
@@ -34,58 +62,72 @@ export class ArrayNibbleHolder extends AbstractArrayHolder<NibbleType, number[]>
         super(data);
     }
 
+    /** Number of stored nibbles (twice the number of bytes). */
+    public override get length(): number {
+        return this.data.length * 2;
+    }
+
+    /** Returns a copy of the packed bytes. */
     public getData(): number[] {
-        return [...this.data];
+        return this.data.slice();
     }
 
+    /** Sets every nibble to `item`. */
     public override fill(item: NibbleType): void {
-        const mergedValue = NibbleUtils.combineNibbles(item, item);
-
-        this.data.fill(mergedValue);
+        this.data.fill(combineNibbles(item, item));
     }
 
+    /** Returns all nibbles unpacked. */
     public toReadonlyArray(): readonly NibbleType[] {
-        const result = new Array<NibbleType>(this.data.length / 2);
-
-        this.data.forEach((item, i) => {
-            result[i * 2 + 1] = NibbleUtils.getLowerNibble(item) as NibbleType;
-            result[i * 2] = NibbleUtils.getUpperNibble(item) as NibbleType;
-        });
+        const data = this.data;
+        const result = new Array<NibbleType>(data.length * 2);
+        for (let i = 0; i < data.length; i++) {
+            const item = data[i];
+            result[i * 2] = getUpperNibble(item);
+            result[i * 2 + 1] = getLowerNibble(item);
+        }
 
         return result;
     }
 
+    /**
+     * Copies all nibbles from another holder.
+     *
+     * @throws RangeError when the lengths differ.
+     */
     public setData(data: ArrayNibbleHolder): void {
-        return this.overrideData(data.toReadonlyArray());
+        this.assertLength(data.length);
+        const source = data.data;
+        for (let i = 0; i < source.length; i++) {
+            this.data[i] = source[i];
+        }
     }
 
     /**
-     * TODO: check length
-     * @param data
+     * Replaces all nibbles.
+     *
+     * @throws RangeError when `values` does not have exactly {@link length} items.
      */
     public overrideData(values: readonly NibbleType[]): void {
-        const data = new Array<number>();
-        for (let i = 0; i < values.length;) {
-            data.push(NibbleUtils.combineNibbles(values[i++], values[i++]));
+        this.assertLength(values.length);
+        for (let i = 0, j = 0; j < this.data.length; i += 2, j++) {
+            this.data[j] = combineNibbles(values[i], values[i + 1]);
         }
-        this.data.splice(0, this.data.length, ...data);
     }
 
+    /** Returns the nibble at `index`. */
     public get(index: number): NibbleType {
-        const realIndex = Math.floor(index / 2);
-        const item = this.data[realIndex];
+        const item = this.data[index >> 1];
 
-        return (index % 2 ? NibbleUtils.getLowerNibble(item) : NibbleUtils.getUpperNibble(item));
+        return (index & 1 ? item & 0x0F : (item >> 4) & 0x0F) as NibbleType;
     }
 
+    /** Sets the nibble at `index` (`undefined` is stored as `0`). */
     public set(index: number, item: NibbleType = 0): void {
-        const realIndex = Math.floor(index / 2);
+        const realIndex = index >> 1;
         const prevItem = this.data[realIndex];
-        // we set lower value
-        if (index % 2) {
-            this.data[realIndex] = NibbleUtils.combineNibbles(NibbleUtils.getUpperNibble(prevItem), item);
-        } else {
-            this.data[realIndex] = NibbleUtils.combineNibbles(item, NibbleUtils.getLowerNibble(prevItem));
-        }
+        this.data[realIndex] = index & 1
+            ? (prevItem & 0xF0) | (item & 0x0F) // lower nibble
+            : ((item & 0x0F) << 4) | (prevItem & 0x0F); // upper nibble
     }
 }

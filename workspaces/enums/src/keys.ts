@@ -73,6 +73,7 @@ export const Keys = {
     DIGIT_0: "Digit0",
 };
 
+/** Keyboard key (`KeyboardEvent.key` value). */
 export type Keys = (typeof Keys)[keyof typeof Keys];
 /**
  * A class containing constants for keyboard key codes using the older numeric values.
@@ -81,22 +82,40 @@ export type Keys = (typeof Keys)[keyof typeof Keys];
  * from KeyboardEvent.code that are more reliable across different keyboard layouts.
  */
 export class KeysOld {
+    /** Enter. */
     public static readonly ENTER = 13;
+    /** Tab. */
     public static readonly TAB = 9;
+    /** Key code of `W`. */
     public static readonly W = 87;
+    /** Key code of `A`. */
     public static readonly A = 65;
+    /** Key code of `S`. */
     public static readonly S = 83;
+    /** Key code of `D`. */
     public static readonly D = 68;
+    /** Key code of `Q`. */
     public static readonly Q = 81;
+    /** Key code of `E`. */
     public static readonly E = 69;
+    /** Key code of `F`. */
     public static readonly F = 70;
+    /** Key code of the left Control key. */
     public static readonly LCONTROL = 17;
+    /** Escape. */
     public static readonly ESCAPE = 27;
+    /** Key code of the left Alt key. */
     public static readonly LALT = 18;
+    /** Key code of the left Shift key. */
     public static readonly LSHIFT = 16;
+    /** Space. */
     public static readonly SPACE = 32;
+    /** Arrow up. */
     public static readonly ARROW_UP = 38;
+    /** Arrow down. */
     public static readonly ARROW_DOWN = 40;
+    /** Arrow right. */
     public static readonly ARROW_RIGHT = 39;
+    /** Arrow left. */
     public static readonly ARROW_LEFT = 37;
 }

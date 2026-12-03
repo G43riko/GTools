@@ -14,9 +14,13 @@
 
 export * from "./units.ts";
 export * from "./nearest/spatial-hash-grid-fast.ts";
+export * from "./observable/observable-types.ts";
+export * from "./holder/grid-filters.ts";
+export * from "./holder/grid2-block-accessor.ts";
 export * from "./observable/observable.ts";
 export * from "./observable/observable-non-reentrant.ts";
 export * from "./nearest/nearest-item.ts";
+export * from "./nearest/naive-nearest-item.ts";
 export * from "./range.ts";
 export * from "./bk-tree.ts";
 export * from "./g-map.ts";

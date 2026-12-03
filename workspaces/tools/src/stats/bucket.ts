@@ -1,12 +1,18 @@
+/** Options of {@link Bucket}. */
 export interface BucketOptions {
+    /** Minimal corner. */
     readonly min: number;
+    /** Maximal corner. */
     readonly max: number;
+    /** Whether values out of range throw or are ignored. */
     readonly outliers: "ERROR" | "IGNORE";
 }
+/** Fixed size bucket of numeric samples with statistics. */
 export class Bucket {
     readonly #values = new Array<number>();
     readonly #options: BucketOptions;
 
+    /** Creates key mapper. */
     public static createKeyMapper(
         bucket: Bucket,
         valueMapper: (value: number) => string = (value: number) => value.toFixed(2),
@@ -18,6 +24,7 @@ export class Bucket {
                 valueMapper(bucket.#options.min + Number(index) * step + step)
             }`;
     }
+    /** Creates a new `Bucket`. */
     public constructor(
         buckets = 10,
         options: Partial<BucketOptions> = {},
@@ -32,12 +39,14 @@ export class Bucket {
         this.#values.fill(0);
     }
 
+    /** Calculates the step. */
     private calculateStep(): number {
         const range = this.#options.max - this.#options.min;
 
         return range / this.#values.length;
     }
 
+    /** Checks outlier. */
     private checkOutlier(value: number): boolean {
         if (value < this.#options.min) {
             if (this.#options.outliers === "IGNORE") {
@@ -55,6 +64,7 @@ export class Bucket {
 
         return false;
     }
+    /** Calculates the bucket index value. */
     private calculateBucketIndexValue(value: number): number {
         const step = this.calculateStep();
         // Clamp max to last bucket
@@ -68,6 +78,7 @@ export class Bucket {
         return index;
     }
 
+    /** Adds a vector component-wise. */
     public add(value: number): void {
         const isOutlier = this.checkOutlier(value);
         if (isOutlier) {
@@ -77,6 +88,7 @@ export class Bucket {
         this.#values[index]++;
     }
 
+    /** Returns the map. */
     public getMap(): Record<string, number> {
         return Object.fromEntries(
             this.#values.map((value, index) => [index, value]),

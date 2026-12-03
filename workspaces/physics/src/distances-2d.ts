@@ -1,5 +1,14 @@
+/**
+ * Distances between 2D primitives.
+ *
+ * Functions take raw coordinates (no object allocation). Distances between shapes are clamped to `0` when the shapes
+ * overlap. `*Sqr` variants return the squared distance and avoid a square root where possible.
+ *
+ * @module
+ */
 import { clamp } from "@g43/utils";
 
+/** Squared distance between the points `a` and `b`. */
 export function distance2dPointPointSqr(ax: number, ay: number, bx: number, by: number): number {
     const distX = ax - bx;
     const distY = ay - by;
@@ -7,10 +16,12 @@ export function distance2dPointPointSqr(ax: number, ay: number, bx: number, by: 
     return distX * distX + distY * distY;
 }
 
+/** Distance between the points `a` and `b`. */
 export function distance2dPointPoint(ax: number, ay: number, bx: number, by: number): number {
     return Math.sqrt(distance2dPointPointSqr(ax, ay, bx, by));
 }
 
+/** Distance between the boundaries of two circles (`0` when they overlap). */
 export function distance2dCircleCircle(
     ax: number,
     ay: number,
@@ -22,6 +33,11 @@ export function distance2dCircleCircle(
     return Math.max(distance2dPointPoint(ax, ay, bx, by) - br - ar, 0);
 }
 
+/**
+ * Squared distance between a circle and an axis-aligned rectangle (`0` when they overlap).
+ *
+ * Note: previous versions returned `distance² - radius`, which is not a meaningful value.
+ */
 export function distance2dCircleMinMaxSqr(
     cx: number,
     cy: number,
@@ -31,18 +47,12 @@ export function distance2dCircleMinMaxSqr(
     maxX: number,
     maxY: number,
 ): number {
-    // Find the closest point to the circle within the rectangle
-    const closestX = clamp(cx, minX, maxX);
-    const closestY = clamp(cy, minY, maxY);
+    const distance = distance2dCircleMinMax(cx, cy, cr, minX, minY, maxX, maxY);
 
-    return distance2dPointPointSqr(
-        closestX,
-        closestY,
-        cx,
-        cy,
-    ) - cr;
+    return distance * distance;
 }
 
+/** Distance between a circle and an axis-aligned rectangle (`0` when they overlap). */
 export function distance2dCircleMinMax(
     cx: number,
     cy: number,
@@ -52,13 +62,18 @@ export function distance2dCircleMinMax(
     maxX: number,
     maxY: number,
 ): number {
-    const sqrtDistance = distance2dCircleMinMaxSqr(cx, cy, cr, minX, minY, maxX, maxY);
-    if (sqrtDistance < 0) {
+    // Closest point of the rectangle to the circle center.
+    const closestX = clamp(cx, minX, maxX);
+    const closestY = clamp(cy, minY, maxY);
+    const distanceSq = distance2dPointPointSqr(closestX, closestY, cx, cy);
+    if (distanceSq <= cr * cr) {
         return 0;
     }
-    return Math.sqrt(sqrtDistance);
+
+    return Math.sqrt(distanceSq) - cr;
 }
 
+/** Squared distance between the boundaries of two circles (`0` when they overlap). */
 export function distance2dCircleCircleSqr(
     ax: number,
     ay: number,
@@ -67,9 +82,12 @@ export function distance2dCircleCircleSqr(
     by: number,
     br: number,
 ): number {
-    return Math.max(distance2dPointPointSqr(ax, ay, bx, by) - br - ar);
+    const distance = distance2dCircleCircle(ax, ay, ar, bx, by, br);
+
+    return distance * distance;
 }
 
+/** Distance between a point and a circle (`0` when the point is inside). */
 export function distance2dPointCircle(
     ax: number,
     ay: number,
@@ -80,6 +98,7 @@ export function distance2dPointCircle(
     return Math.max(distance2dPointPoint(ax, ay, bx, by) - br, 0);
 }
 
+/** Squared distance between a point and a circle (`0` when the point is inside). */
 export function distance2dPointCircleSqr(
     ax: number,
     ay: number,
@@ -87,9 +106,12 @@ export function distance2dPointCircleSqr(
     by: number,
     br: number,
 ): number {
-    return Math.max(distance2dPointPointSqr(ax, ay, bx, by) - br, 0);
+    const distance = distance2dPointCircle(ax, ay, bx, by, br);
+
+    return distance * distance;
 }
 
+/** Squared distance between the point `p` and the line segment `a → b`. */
 export function distance2dPointLineSqr(
     aX: number,
     aY: number,
@@ -130,6 +152,11 @@ export function distance2dPointLineSqr(
     return dx * dx + dy * dy;
 }
 
+/**
+ * Distance between the point `p` and the infinite line through `a` and `b`.
+ *
+ * @param signed - When `true`, the sign tells on which side of the line the point lies.
+ */
 export function distance2dPointLineNew(
     aX: number,
     aY: number,
@@ -147,6 +174,7 @@ export function distance2dPointLineNew(
 
     return signed ? distance : Math.abs(distance);
 }
+/** Distance between the point `p` and the line segment `a → b`. */
 export function distance2dPointLine(
     aX: number,
     aY: number,

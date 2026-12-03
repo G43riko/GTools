@@ -12,10 +12,53 @@ import type { MassAble2D } from "./object-2d.ts";
 export class Polygon2d implements MassAble2D {
     private readonly points: readonly ReadonlySimpleVector2[];
     /**
-     * Gets the radius of the smallest circle that completely contains the polygon
+     * Gets the radius of a circle around the {@link centroid} that completely contains the polygon
+     * (the largest distance between the centroid and a vertex).
      */
     public get boundingRadius(): number {
-        throw new Error("Not implemented");
+        const centroid = this.centroid;
+        let maxSq = 0;
+        for (const point of this.points) {
+            const dx = point.x - centroid.x;
+            const dy = point.y - centroid.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq > maxSq) {
+                maxSq = distSq;
+            }
+        }
+
+        return Math.sqrt(maxSq);
+    }
+
+    /**
+     * Gets the center of mass of the polygon (falls back to the average of the vertices for degenerated polygons).
+     */
+    public get centroid(): ReadonlySimpleVector2 {
+        const points = this.points;
+        let area2 = 0;
+        let cx = 0;
+        let cy = 0;
+        for (let i = 0; i < points.length; i++) {
+            const a = points[i];
+            const b = points[i + 1 === points.length ? 0 : i + 1];
+            const cross = a.x * b.y - b.x * a.y;
+            area2 += cross;
+            cx += (a.x + b.x) * cross;
+            cy += (a.y + b.y) * cross;
+        }
+
+        if (area2 === 0) {
+            let sumX = 0;
+            let sumY = 0;
+            for (const point of points) {
+                sumX += point.x;
+                sumY += point.y;
+            }
+
+            return { x: sumX / points.length, y: sumY / points.length };
+        }
+
+        return { x: cx / (3 * area2), y: cy / (3 * area2) };
     }
 
     /**
@@ -128,15 +171,86 @@ export class Polygon2d implements MassAble2D {
     }
 
     /**
+     * Decomposes a simple (non self-intersecting) polygon into triangles using ear clipping (`O(n²)`).
+     *
+     * Works for both clockwise and counter-clockwise vertex order.
+     *
      * @see https://github.com/excaliburjs/Excalibur/blob/57443406c943ceebc208d120ece978fc46297dc2/src/engine/Collision/Colliders/PolygonCollider.ts#L140
+     * @returns `n - 2` triangles (fewer for degenerated input).
+     *
+     * @example
+     * ```ts
+     * import { assertEquals } from "@std/assert";
+     *
+     * const square = new Polygon2d([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]);
+     * assertEquals(square.triangulate().length, 2);
+     * ```
      */
-    /**
-     * Decomposes the polygon into triangles
-     * Used for complex collision detection and physics calculations
-     * @throws Error when the implementation is not available
-     */
-    public triangulate(): void {
-        throw new Error("Not implemented");
+    public triangulate(): [ReadonlySimpleVector2, ReadonlySimpleVector2, ReadonlySimpleVector2][] {
+        const result: [ReadonlySimpleVector2, ReadonlySimpleVector2, ReadonlySimpleVector2][] = [];
+        const points = this.points;
+        if (points.length < 3) {
+            return result;
+        }
+
+        // signed area decides the orientation
+        let area2 = 0;
+        for (let i = 0; i < points.length; i++) {
+            const a = points[i];
+            const b = points[(i + 1) % points.length];
+            area2 += a.x * b.y - b.x * a.y;
+        }
+        const orientation = area2 >= 0 ? 1 : -1;
+        const cross = (a: ReadonlySimpleVector2, b: ReadonlySimpleVector2, c: ReadonlySimpleVector2) =>
+            ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * orientation;
+
+        const indices = points.map((_, i) => i);
+        let guard = indices.length * indices.length;
+        while (indices.length > 3 && guard-- > 0) {
+            let earFound = false;
+            for (let i = 0; i < indices.length; i++) {
+                const prev = points[indices[(i + indices.length - 1) % indices.length]];
+                const current = points[indices[i]];
+                const next = points[indices[(i + 1) % indices.length]];
+                if (cross(prev, current, next) <= 0) {
+                    continue; // reflex or collinear vertex
+                }
+
+                let containsOther = false;
+                for (let j = 0; j < indices.length; j++) {
+                    const point = points[indices[j]];
+                    if (point === prev || point === current || point === next) {
+                        continue;
+                    }
+                    if (
+                        cross(prev, current, point) >= 0 && cross(current, next, point) >= 0 &&
+                        cross(next, prev, point) >= 0
+                    ) {
+                        containsOther = true;
+                        break;
+                    }
+                }
+                if (containsOther) {
+                    continue;
+                }
+
+                result.push([prev, current, next]);
+                indices.splice(i, 1);
+                earFound = true;
+                break;
+            }
+
+            if (!earFound) {
+                // degenerated polygon (e.g. collinear points), drop a vertex to make progress
+                indices.splice(0, 1);
+            }
+        }
+
+        if (indices.length === 3) {
+            result.push([points[indices[0]], points[indices[1]], points[indices[2]]]);
+        }
+
+        return result;
     }
 
     /**
@@ -147,7 +261,7 @@ export class Polygon2d implements MassAble2D {
         let sum = 0;
         for (let i = 1; i < this.points.length; i++) {
             const p1 = this.points[i - 1];
-            const p2 = this.points[1];
+            const p2 = this.points[i];
             sum += Vector2.dist(p1, p2);
         }
 

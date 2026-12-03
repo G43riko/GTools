@@ -4,13 +4,35 @@ import Delaunator from "delaunator";
 import type { GraphCellId, GraphVertexId } from "./graph-holder.ts";
 import type { JitterGrid } from "./jitter-grid.ts";
 
+/**
+ * Delaunay triangulation (via the `delaunator` package) with convenience accessors.
+ *
+ * Index arrays follow the delaunator conventions: half-edge `e` starts at vertex `triangleIndices[e]`, belongs to
+ * triangle `⌊e / 3⌋` and its twin is `halfEdgeIndices[e]` (`-1` on the hull).
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ * import Delaunator from "delaunator";
+ *
+ * const holder = new DelaunatorHolder(new Delaunator([0, 0, 10, 0, 0, 10, 10, 10]));
+ * assertEquals(holder.vertices.length, 4);
+ * assertEquals(holder.triangleIndices.length / 3, 2);
+ * ```
+ */
 export class DelaunatorHolder {
+    /** The triangulation. */
     public readonly delaunator: Delaunator<number[]>;
+    /** Vertex indices of the convex hull (counter-clockwise). */
     public readonly hullIndices: readonly number[];
+    /** Vertex index where every half-edge starts (three per triangle). */
     public readonly triangleIndices: readonly number[];
+    /** Twin half-edge of every half-edge (`-1` for hull edges). */
     public readonly halfEdgeIndices: readonly number[];
-    public readonly vertices: readonly ReadonlySimpleVector2[] = this.createVertexArray();
+    /** Input points. */
+    public readonly vertices: readonly ReadonlySimpleVector2[];
 
+    /** Creates vertex array. */
     private createVertexArray(): readonly ReadonlySimpleVector2[] {
         const result = new Array<ReadonlySimpleVector2>();
 
@@ -24,15 +46,25 @@ export class DelaunatorHolder {
         return result;
     }
 
+    /** Creates a new `DelaunatorHolder`. */
     public constructor(
         delaunator: Delaunator<number[]>,
     ) {
         this.delaunator = delaunator;
+        // Assigned here: as a field initializer it ran before `delaunator` was set, so every construction threw.
+        this.vertices = this.createVertexArray();
         this.hullIndices = Array.from(this.delaunator.hull);
         this.triangleIndices = Array.from(this.delaunator.triangles);
         this.halfEdgeIndices = Array.from(this.delaunator.halfedges);
     }
 
+    /**
+     * Triangulates the points of a jitter grid plus a ring of boundary points around it.
+     *
+     * @param jitter - Source points.
+     * @param totalOffset - Offset added to all points.
+     * @returns The triangulation.
+     */
     public static fromJitter(jitter: JitterGrid, totalOffset?: number): DelaunatorHolder {
         function rn(v: number, d = 0): number {
             const m = 10 ** d;
@@ -67,6 +99,14 @@ export class DelaunatorHolder {
         );
     }
 
+    /**
+     * Triangulates all points of a grid (plus optional additional points).
+     *
+     * @param grid - Source points.
+     * @param additional - Extra `[x, y]` points.
+     * @param offset - Offset added to all points.
+     * @returns The triangulation.
+     */
     public static fromGridOfVectors(
         grid: Grid2Holder<ReadonlySimpleVector2>,
         additional?: readonly ReadonlyPair<number>[],
@@ -74,17 +114,21 @@ export class DelaunatorHolder {
     ): DelaunatorHolder {
         const data = new Array<number>();
 
-        grid.forEach((item) => data.push(item.x + offset, item.y + offset) as unknown as boolean);
+        grid.forEach((item) => {
+            data.push(item.x + offset, item.y + offset);
+        });
 
         additional?.forEach(([x, y]) => data.push(x + offset, y + offset));
 
         return new DelaunatorHolder(new Delaunator(data));
     }
 
+    /** Points of the convex hull. */
     public getHullVertices(): readonly ReadonlySimpleVector2[] {
         return this.hullIndices.map((index) => this.vertices[index]);
     }
 
+    /** The three points of a triangle. */
     public getTriangleVertices(
         triangleIndex: GraphCellId,
     ): [ReadonlySimpleVector2, ReadonlySimpleVector2, ReadonlySimpleVector2] {
@@ -95,14 +139,17 @@ export class DelaunatorHolder {
         ];
     }
 
+    /** Whether the vertex lies on the convex hull. */
     public isHull(vertexIndex: GraphVertexId): boolean {
         return this.hullIndices.includes(vertexIndex);
     }
 
+    /** Position of a vertex. */
     public getVertex(vertexIndex: GraphVertexId): ReadonlySimpleVector2 {
         return this.vertices[vertexIndex];
     }
 
+    /** Midpoints of the edges ending in the vertex, sorted by angle. */
     public getVertexHalfEdges(vertexIndex: GraphVertexId): readonly ReadonlySimpleVector2[] {
         const result = new Array<ReadonlySimpleVector2>();
         const vertexPosition = this.vertices[vertexIndex];
@@ -124,8 +171,10 @@ export class DelaunatorHolder {
     }
 
     /**
-     * Return indices of triangles which are adjacent to the given vertex
-     * @param vertexIndex
+     * Returns indices of the triangles containing the given vertex.
+     *
+     * @param vertexIndex - Index of the vertex.
+     * @returns Triangle indices in ascending order.
      */
     public getAdjacentTrianglesIndices(vertexIndex: GraphVertexId): readonly GraphCellId[] {
         const result = new Array<GraphCellId>();
@@ -142,6 +191,7 @@ export class DelaunatorHolder {
         return result;
     }
 
+    /** Centroids of the triangles containing the vertex, sorted by angle around it. */
     public getAdjacentTriangleCenters(vertexIndex: GraphVertexId): readonly ReadonlySimpleVector2[] {
         const vertexPosition = this.vertices[vertexIndex];
 
@@ -153,6 +203,7 @@ export class DelaunatorHolder {
             );
     }
 
+    /** Positions of the vertices connected to the vertex by an edge. */
     public getAdjacentVerticesOf(vertexIndex: GraphVertexId): readonly ReadonlySimpleVector2[] {
         const adjacentVerticesIndices = new Set<number>();
 
@@ -179,41 +230,43 @@ export class DelaunatorHolder {
         return finalResult;
     }
 
+    /**
+     * Calls `callback` for every half-edge with its end point first and its start point second
+     * (internal edges are therefore visited twice, once per direction).
+     *
+     * Hull edges used to produce `undefined` points (their twin is `-1`).
+     *
+     * @param callback - Receives both points and the indices of the end and start vertex.
+     */
     public iterateHalfEdges(
         callback: (
             pointA: ReadonlySimpleVector2,
             pointB: ReadonlySimpleVector2,
-            triangleAIndex: GraphCellId,
-            triangleBIndex: GraphCellId,
+            vertexAIndex: GraphCellId,
+            vertexBIndex: GraphCellId,
         ) => unknown,
     ): void {
-        this.delaunator.halfedges.forEach((halfEdge: any, vertexIndex: any) => {
-            const triangleAIndex = this.delaunator.triangles[halfEdge] as GraphCellId;
-            const triangleBIndex = this.delaunator.triangles[vertexIndex] as GraphCellId;
+        const triangles = this.delaunator.triangles;
+        const halfEdges = this.delaunator.halfedges;
+        for (let edge = 0; edge < triangles.length; edge++) {
+            const twin = halfEdges[edge];
+            // the end vertex of `edge` is the start vertex of its twin (or of the next half-edge in the triangle)
+            const endEdge = twin >= 0 ? twin : (edge % 3 === 2 ? edge - 2 : edge + 1);
+            const vertexAIndex = triangles[endEdge] as GraphCellId;
+            const vertexBIndex = triangles[edge] as GraphCellId;
 
-            callback(
-                this.vertices[triangleAIndex],
-                this.vertices[triangleBIndex],
-                // {
-                //     x: this.delaunator.coords[triangleAIndex * 2],
-                //     y: this.delaunator.coords[triangleAIndex * 2 + 1],
-                // },
-                // {
-                //     x: this.delaunator.coords[triangleBIndex * 2],
-                //     y: this.delaunator.coords[triangleBIndex * 2 + 1],
-                // },
-                triangleAIndex,
-                triangleBIndex,
-            );
-        });
+            callback(this.vertices[vertexAIndex], this.vertices[vertexBIndex], vertexAIndex, vertexBIndex);
+        }
     }
 
+    /** Centroid of a triangle. */
     public getTriangleCenter(triangleIndex: GraphCellId): ReadonlySimpleVector2 {
         const vertices = this.getTriangleVertices(triangleIndex);
 
         return this.getCenterBetweenVertices(vertices[0], vertices[1], vertices[2]);
     }
 
+    /** Returns the center between vertices. */
     private getCenterBetweenVertices(
         a: ReadonlySimpleVector2,
         b: ReadonlySimpleVector2,
@@ -225,6 +278,7 @@ export class DelaunatorHolder {
         };
     }
 
+    /** Centroids of all triangles. */
     public getTriangleCenters(): readonly ReadonlySimpleVector2[] {
         const result = new Array<ReadonlySimpleVector2>();
 
@@ -239,6 +293,11 @@ export class DelaunatorHolder {
         return result;
     }
 
+    /**
+     * Calls `callback` for every triangle with its points and the indices of its three half-edges.
+     *
+     * @param callback - Receives the points and half-edge indices of the triangle.
+     */
     public iterateTriangles(
         callback: (
             points: [ReadonlySimpleVector2, ReadonlySimpleVector2, ReadonlySimpleVector2],

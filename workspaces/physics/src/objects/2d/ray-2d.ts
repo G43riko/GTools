@@ -5,8 +5,11 @@ import type { ReadonlySimpleVector2, SimpleVector2 } from "@g43/types";
  * Represents a 2D ray with an origin point, direction vector, and length
  */
 export class Ray2D {
+    /** Origin point. */
     public readonly origin: ReadonlySimpleVector2;
+    /** Direction vector. */
     public readonly direction: ReadonlySimpleVector2;
+    /** Number of items. */
     public readonly length: number;
     /**
      * Creates a new Ray2D instance
@@ -24,10 +27,12 @@ export class Ray2D {
         this.length = length;
     }
 
+    /** End point. */
     public get end(): SimpleVector2 {
         return Vector2.from(this.direction.x, this.direction.y).mulNum(this.length).add(this.origin);
     }
 
+    /** Creates an instance from a line segment. */
     public static fromLine(start: ReadonlySimpleVector2, end: ReadonlySimpleVector2): Ray2D {
         const direction = Vector2.sub(end, start);
         const length = direction.length;
@@ -36,6 +41,7 @@ export class Ray2D {
     }
 }
 
+/** How a ray cast handles multiple intersections. */
 export const RayMode = {
     /**
      * This raycasting mode will make the Ray2D stop when it finds the first intersection point.
@@ -50,6 +56,7 @@ export const RayMode = {
      */
     ALL: "ALL",
 };
+/** How a ray cast handles multiple intersections. */
 export type RayMode = (typeof RayMode)[keyof typeof RayMode];
 
 /**
@@ -63,12 +70,13 @@ export class RaycastResult {
     /** The body that was hit by the ray */
     public body?: any;
     /** The index of the face that was hit (-1 if no hit) */
-    public faceIndex = -1;
+    public faceIndex: number = -1;
     /** The fraction of the ray length where the hit occurred (-1 if no hit) */
-    public fraction = -1;
+    public fraction: number = -1;
     /** Indicates if the raycast operation was manually stopped */
     public isStopped = false;
 
+    /** Resets the state. */
     public reset(): void {
         this.normal.setData(0, 0);
         this.shape = null;
@@ -78,26 +86,32 @@ export class RaycastResult {
         this.isStopped = false;
     }
 
+    /** Returns the hit distance. */
     public getHitDistance(ray: RayCast2D): number {
         return Vector2.dist(ray.from, ray.to) * this.fraction;
     }
 
+    /** Whether this has hit. */
     public hasHit(): boolean {
         return this.fraction !== -1;
     }
 
+    /** Returns the hit point. */
     public getHitPoint(ray: RayCast2D): SimpleVector2 {
         return Vector2.lerp(ray.from, ray.to, this.fraction);
     }
 
+    /** Stops the current operation. */
     public stop(): void {
         this.isStopped = true;
     }
 
+    /** Whether it should stop. */
     public shouldStop(ray: RayCast2D): boolean {
         return this.isStopped || (this.fraction !== -1 && ray.mode === RayMode.ANY);
     }
 
+    /** Sets the value. */
     public set(
         normal: SimpleVector2,
         shape: any,
@@ -122,31 +136,37 @@ export class RayCast2D {
     /** Whether to skip intersections where the ray hits the back of a face */
     public skipBackfaces = false;
     /** Bitmask used for collision filtering */
-    public collisionMask = -1;
+    public collisionMask: number = -1;
     /** Collision group identifier for filtering */
-    public collisionGroup = -1;
+    public collisionGroup: number = -1;
     /** The mode determining how intersections are processed */
     public mode: RayMode = RayMode.ANY;
     /** Optional callback function called for each intersection in ALL mode */
     public callback?: (arg: any) => any;
 
+    /** Start point of the ray. */
     public get from(): SimpleVector2 {
         return this.ray.origin;
     }
 
+    /** End point. */
     public get to(): SimpleVector2 {
         return this.ray.end;
     }
 
+    /** Direction vector. */
     public get direction(): SimpleVector2 {
         return this.ray.direction;
     }
 
+    /** Ray. */
     public readonly ray: Ray2D;
+    /** Creates a new `RayCast2D`. */
     public constructor(ray: Ray2D) {
         this.ray = ray;
     }
 
+    /** Reports intersection. */
     public reportIntersection(result: RaycastResult, fraction: number, normal: SimpleVector2, faceIndex: number): void {
         const shape = null; // this.currentShape;
         const body = null; // this.currentBody;

@@ -1,7 +1,24 @@
-import { SimpleVector } from "@g43/math";
-import type { Pair, ReadonlyPair, SimpleVector2 } from "@g43/types";
-import { distance2dPointPoint } from "./distances-2d.ts";
+import type { ReadonlyPair } from "@g43/types";
 
+/**
+ * Checks whether a circle collides with (or touches) an axis-aligned rectangle.
+ *
+ * @param cPosX - Center X of the circle.
+ * @param cPosY - Center Y of the circle.
+ * @param cRadius - Radius of the circle.
+ * @param rPosX - Left (minimal X) of the rectangle.
+ * @param rPosY - Top (minimal Y) of the rectangle.
+ * @param rSizeX - Width of the rectangle.
+ * @param rSizeY - Height of the rectangle.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(circleRect2dCollision(-5, 5, 5, 0, 0, 10, 10), true); // touching the left side
+ * assertEquals(circleRect2dCollision(-5, -5, 5, 0, 0, 10, 10), false); // close to the corner
+ * ```
+ */
 export function circleRect2dCollision(
     cPosX: number,
     cPosY: number,
@@ -11,39 +28,33 @@ export function circleRect2dCollision(
     rSizeX: number,
     rSizeY: number,
 ): boolean {
-    const circleDistanceX = Math.abs(cPosX - rPosX);
-    const circleDistanceY = Math.abs(cPosY - rPosY);
-
-    if (circleDistanceX > rSizeX / 2 + cRadius) {
+    // distance from the circle center to the closest point of the rectangle, with early exits per axis
+    const maxX = rPosX + rSizeX;
+    const dx = cPosX < rPosX ? rPosX - cPosX : cPosX > maxX ? cPosX - maxX : 0;
+    if (dx > cRadius) {
         return false;
     }
-    if (circleDistanceY > rSizeY / 2 + cRadius) {
+    const maxY = rPosY + rSizeY;
+    const dy = cPosY < rPosY ? rPosY - cPosY : cPosY > maxY ? cPosY - maxY : 0;
+    if (dy > cRadius) {
         return false;
     }
 
-    if (circleDistanceX <= rSizeX / 2) {
-        return true;
-    }
-    if (circleDistanceY <= rSizeY / 2) {
-        return true;
-    }
-
-    const cornerDistanceSQ = (circleDistanceX - rPosX / 2) ** 2 +
-        (circleDistanceY - rPosY / 2) ** 2;
-
-    return cornerDistanceSQ <= cRadius ** 2;
+    return dx * dx + dy * dy <= cRadius * cRadius;
 }
 
 /**
+ * Whether a segment touches a rectangle: an end point is inside, or the segment crosses one of its diagonals.
+ *
  * @see https://gist.github.com/ChickenProp/3194723
- * @param aStartX
- * @param aStartY
- * @param aEndX
- * @param aEndY
- * @param bPosX
- * @param bPosY
- * @param bSizeX
- * @param bSizeY
+ * @param aStartX - Segment start X.
+ * @param aStartY - Segment start Y.
+ * @param aEndX - Segment end X.
+ * @param aEndY - Segment end Y.
+ * @param bPosX - Rectangle left.
+ * @param bPosY - Rectangle top.
+ * @param bSizeX - Rectangle width.
+ * @param bSizeY - Rectangle height.
  */
 export function lineRectangle2dCollision(
     aStartX: number,
@@ -61,6 +72,18 @@ export function lineRectangle2dCollision(
         lineLine2dCollision(aStartX, aStartY, aEndX, aEndY, bPosX + bSizeX, bPosY, bPosX, bPosY + bSizeY);
 }
 
+/**
+ * Whether two segments intersect (touching end points and overlapping collinear segments included).
+ *
+ * @example
+ * ```ts
+ * import { assert, assertFalse } from "@std/assert";
+ *
+ * assert(lineLine2dCollision(0, 0, 2, 2, 0, 2, 2, 0));
+ * assert(lineLine2dCollision(0, 0, 2, 0, 1, 0, 3, 0));
+ * assertFalse(lineLine2dCollision(0, 0, 1, 0, 2, 0, 3, 0));
+ * ```
+ */
 export function lineLine2dCollision(
     aStartX: number,
     aStartY: number,
@@ -75,9 +98,20 @@ export function lineLine2dCollision(
     const numerator1 = (aStartY - bStartY) * (bEndX - bStartX) - (aStartX - bStartX) * (bEndY - bStartY);
     const numerator2 = (aStartY - bStartY) * (aEndX - aStartX) - (aStartX - bStartX) * (aEndY - aStartY);
 
-    // Detect coincident lines (contains a problem, read below)
     if (denominator === 0) {
-        return numerator1 === 0 && numerator2 === 0;
+        if (numerator1 !== 0 || numerator2 !== 0) {
+            // parallel
+            return false;
+        }
+
+        // collinear: the segments must overlap (used to return true for any two collinear segments)
+        const useX = aStartX !== aEndX || bStartX !== bEndX;
+        const aMin = useX ? Math.min(aStartX, aEndX) : Math.min(aStartY, aEndY);
+        const aMax = useX ? Math.max(aStartX, aEndX) : Math.max(aStartY, aEndY);
+        const bMin = useX ? Math.min(bStartX, bEndX) : Math.min(bStartY, bEndY);
+        const bMax = useX ? Math.max(bStartX, bEndX) : Math.max(bStartY, bEndY);
+
+        return aMin <= bMax && bMin <= aMax;
     }
 
     const r = numerator1 / denominator;
@@ -87,7 +121,9 @@ export function lineLine2dCollision(
 }
 
 /**
- * @returns true if the line from (a,b)->(c,d) intersection2dLineLine with (p,q)->(r,s)
+ * Strict variant of {@link lineLine2dCollision}: touching end points and collinear segments do not collide.
+ *
+ * @returns true if the segment `(a, b)–(c, d)` crosses `(p, q)–(r, s)`.
  */
 export function lineLine2dCollision2(
     a: number,
@@ -110,6 +146,7 @@ export function lineLine2dCollision2(
     return (0 < lambda && lambda < 1) && (0 < gamma && gamma < 1);
 }
 
+/** Whether two `x, y, w, h` rectangles overlap or touch. */
 export function rectRect2dCollision(
     ax: number,
     ay: number,
@@ -123,6 +160,7 @@ export function rectRect2dCollision(
     return bx + bw >= ax && by + bh >= ay && bx <= ax + aw && by <= ay + ah;
 }
 
+/** Whether two circles overlap or touch. */
 export function circleCircle2dCollision(
     aX: number,
     aY: number,
@@ -131,9 +169,14 @@ export function circleCircle2dCollision(
     bY: number,
     bRadius: number,
 ): boolean {
-    return distance2dPointPoint(aX, aY, bX, bY) <= aRadius + bRadius;
+    const dx = bX - aX;
+    const dy = bY - aY;
+    const radius = aRadius + bRadius;
+
+    return dx * dx + dy * dy <= radius * radius;
 }
 
+/** Whether a point is inside or on an `x, y, w, h` rectangle. */
 export function pointRect2dCollision(
     pointX: number,
     pointY: number,
@@ -148,6 +191,7 @@ export function pointRect2dCollision(
         pointY <= rectY + rectH;
 }
 
+/** Whether a point is inside or on a min/max rectangle. */
 export function pointRectMinMax2dCollision(
     pointX: number,
     pointY: number,
@@ -162,6 +206,7 @@ export function pointRectMinMax2dCollision(
         pointY <= maxY;
 }
 
+/** Whether two min/max rectangles overlap or touch. */
 export function minMaxMinMax2dCollision(
     minAX: number,
     minAY: number,
@@ -180,6 +225,7 @@ export function minMaxMinMax2dCollision(
     );
 }
 
+/** Whether a point is inside or on a circle. */
 export function pointCircle2dCollision(
     pointX: number,
     pointY: number,
@@ -187,16 +233,21 @@ export function pointCircle2dCollision(
     circleY: number,
     circleRadius: number,
 ): boolean {
-    return distance2dPointPoint(pointX, pointY, circleX, circleY) <= circleRadius;
+    const dx = pointX - circleX;
+    const dy = pointY - circleY;
+
+    return dx * dx + dy * dy <= circleRadius * circleRadius;
 }
 
 /**
+ * Even-odd (ray casting) point in polygon test; the boundary is not handled specially.
+ *
  * @see https://github.com/excaliburjs/Excalibur/blob/57443406c943ceebc208d120ece978fc46297dc2/src/engine/Collision/Colliders/PolygonCollider.ts#L392
- * @param x
- * @param y
- * @param vs
+ * @param x - Point X.
+ * @param y - Point Y.
+ * @param vs - Polygon vertices.
  */
-export function pointPolygon2dCollision2(x: number, y: number, vs: ReadonlyPair<number>[]): boolean {
+export function pointPolygon2dCollision2(x: number, y: number, vs: readonly ReadonlyPair<number>[]): boolean {
     let inside = false;
     let i = 0;
     let j = vs.length - 1;
@@ -215,51 +266,51 @@ export function pointPolygon2dCollision2(x: number, y: number, vs: ReadonlyPair<
     return inside;
 }
 
+/**
+ * Point in polygon with holes.
+ *
+ * @param pointX - Point X.
+ * @param pointY - Point Y.
+ * @param polys - Rings of one polygon: the first ring is the outline, the other rings are holes.
+ * @param ignoreBoundary - When true, points on the outline are outside (and points on hole outlines inside).
+ * @returns Whether the point is inside the outline and outside all holes.
+ */
 export function pointMultiPolygon2dCollision(
     pointX: number,
     pointY: number,
-    polys: Pair<number>[][],
+    polys: readonly (readonly ReadonlyPair<number>[])[],
     ignoreBoundary = false,
 ): boolean {
-    const multipolygon = [polys];
-    const pt = [pointX, pointY];
-    let insidePoly = false;
-    for (let i = 0; i < multipolygon.length && !insidePoly; i++) {
-        // check if it is not in the outer ring first
-        // tslint:disable-next-line:early-exit
-        if (pointPolygon2dCollision(pt, multipolygon[i][0], ignoreBoundary)) {
-            let inHole = false;
-            // for(let k=1; k < k < multipolygon[i].length && !inHole; k++) {
-            //
-            // }
-            let k = 1;
-            while (k < multipolygon[i].length && !inHole) {
-                if (pointPolygon2dCollision(pt, multipolygon[i][k], !ignoreBoundary)) {
-                    inHole = true;
-                }
-                k++;
-            }
-            if (!inHole) {
-                insidePoly = true;
-            }
+    if (polys.length === 0) {
+        return false;
+    }
+    const pt = [pointX, pointY] as const;
+    if (!pointPolygon2dCollision(pt, polys[0], ignoreBoundary)) {
+        return false;
+    }
+    for (let k = 1; k < polys.length; k++) {
+        if (pointPolygon2dCollision(pt, polys[k], !ignoreBoundary)) {
+            return false;
         }
     }
 
-    return insidePoly;
+    return true;
 }
 
 /**
+ * Whether a ray hits a rectangle.
+ *
  * @see https://www.youtube.com/watch?v=8JJ-4JgR7Dg
  *
- * @param originX
- * @param originY
- * @param unitDirectionX
- * @param unitDirectionY
- * @param size
- * @param positionX
- * @param positionY
- * @param sizeX
- * @param sizeY
+ * @param originX - Ray origin X.
+ * @param originY - Ray origin Y.
+ * @param unitDirectionX - Ray direction X.
+ * @param unitDirectionY - Ray direction Y.
+ * @param size - Positive scale of the direction; it does not change the result of the (infinite) ray test.
+ * @param positionX - Rectangle left.
+ * @param positionY - Rectangle top.
+ * @param sizeX - Rectangle width.
+ * @param sizeY - Rectangle height.
  */
 export function rayRect2dCollision(
     originX: number,
@@ -272,62 +323,30 @@ export function rayRect2dCollision(
     sizeX: number,
     sizeY: number,
 ): boolean {
-    const directionX = unitDirectionX / size;
-    const directionY = unitDirectionY / size;
-    const tNear = {
-        x: (positionX - originX) / directionX,
-        y: (positionY - originY) / directionY,
-    };
-
-    const tFar = {
-        x: (positionX + sizeX - originX) / directionX,
-        y: (positionY + sizeY - originY) / directionY,
-    };
-
-    if (tNear.x > tFar.x) {
-        const temp = tNear.x;
-        tNear.x = tFar.x;
-        tFar.x = temp;
-    }
-    if (tNear.y > tFar.y) {
-        const temp = tNear.y;
-        tNear.y = tFar.y;
-        tFar.y = temp;
-    }
-
-    if (tNear.x > tFar.y || tNear.y > tFar.x) {
-        return false;
-    }
-
-    const tHitFar = Math.min(tFar.x, tFar.y);
-
-    if (tHitFar < 0) {
-        return false;
-    }
-    const tHitNear = Math.max(tNear.x, tNear.y);
-    const _contactPoint = {
-        x: originX + directionX * tHitNear,
-        y: originY + directionY * tHitNear,
-    };
-
-    const _getContactNormal = (): SimpleVector2 => {
-        if (tNear.x > tNear.y) {
-            if (directionX < 0) {
-                return SimpleVector.create(1, 0);
-            }
-
-            return SimpleVector.create(-1, 0);
-        }
-        if (directionY < 0) {
-            return SimpleVector.create(0, 1);
-        }
-
-        return SimpleVector.create(0, -1);
-    };
-
-    return true;
+    // the contact point and normal used to be computed here and thrown away
+    return rayRect2dCollisionRaw(
+        originX,
+        originY,
+        unitDirectionX / size,
+        unitDirectionY / size,
+        positionX,
+        positionY,
+        sizeX,
+        sizeY,
+    );
 }
 
+/**
+ * Whether a ray (`t >= 0`) hits an `x, y, w, h` rectangle (slab test).
+ *
+ * @example
+ * ```ts
+ * import { assert, assertFalse } from "@std/assert";
+ *
+ * assert(rayRect2dCollisionRaw(0, 5, 1, 0, 10, 0, 10, 10));
+ * assertFalse(rayRect2dCollisionRaw(0, 5, -1, 0, 10, 0, 10, 10));
+ * ```
+ */
 export function rayRect2dCollisionRaw(
     originX: number,
     originY: number,
@@ -364,47 +383,42 @@ export function rayRect2dCollisionRaw(
     if (tHitFar < 0) {
         return false;
     }
-    // const tHitNear = Math.max(tNearX, tNearY);
-    // const contactPoint = {
-    //     x: originX + directionX * tHitNear,
-    //     y: originY + directionY * tHitNear,
-    // };
-    //
-    // const getContactNormal = (): SimpleVector2 => {
-    //     if (tNearX > tNearY) {
-    //         if (directionX < 0) {
-    //             return SimpleVector.create(1, 0);
-    //         }
-    //
-    //         return SimpleVector.create(-1, 0);
-    //     }
-    //     if (directionY < 0) {
-    //         return SimpleVector.create(0, 1);
-    //     }
-    //
-    //     return SimpleVector.create(0, -1);
-    // };
-
     return true;
 }
 
 /**
- * pointPolygon2dCollision
+ * Point in polygon test with explicit boundary handling.
  *
- * @param pt [x,y]
- * @param ring [[x,y], [x,y],..]
- * @param ignoreBoundary ignoreBoundary
- * @returns inRing
+ * @param pt - `[x, y]`.
+ * @param ring - Polygon vertices `[[x, y], ...]` (may be closed, i.e. the last vertex equals the first one).
+ * @param ignoreBoundary - When true, points on the boundary are outside, otherwise inside.
+ * @returns Whether the point is inside.
+ *
+ * @example
+ * ```ts
+ * import { assert, assertFalse } from "@std/assert";
+ *
+ * const square = [[0, 0], [2, 0], [2, 2], [0, 2]];
+ * assert(pointPolygon2dCollision([1, 1], square, true));
+ * assert(pointPolygon2dCollision([2, 1], square, false));
+ * assertFalse(pointPolygon2dCollision([2, 1], square, true));
+ * ```
  */
-export function pointPolygon2dCollision(pt: number[], ring: number[][], ignoreBoundary: boolean): boolean {
+export function pointPolygon2dCollision(
+    pt: readonly number[],
+    ring: readonly (readonly number[])[],
+    ignoreBoundary: boolean,
+): boolean {
     let isInside = false;
+    if (ring.length === 0) {
+        return false;
+    }
     if (
         ring[0][0] === ring[ring.length - 1][0] &&
         ring[0][1] === ring[ring.length - 1][1]
     ) {
         ring = ring.slice(0, ring.length - 1);
     }
-    // tslint:disable-next-line:one-variable-per-declaration
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
         const xi = ring[i][0];
         const yi = ring[i][1];

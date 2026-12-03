@@ -13,7 +13,7 @@ export const normalCharacters = normalLowerCharacters + normalLowerCharacters.to
  */
 export const accentedCharacters = accentedLowerCharacters + accentedLowerCharacters.toUpperCase();
 
-const characterMap: { [key: string]: string } = {};
+const characterMap: Record<string, string | undefined> = {};
 
 for (let i = 0; i < accentedCharacters.length; i++) {
     characterMap[accentedCharacters[i]] = normalCharacters[i];
@@ -40,7 +40,22 @@ export function removeAccentedCharacters(word: string): string {
         return word;
     }
 
-    return word.split("").map((char) => characterMap[char] || char).join("");
+    // Scan char codes and only slice/concatenate around replaced characters.
+    // ASCII-only input is returned as-is without any allocation (see remove-accented-characters.bench.ts).
+    let result = "";
+    let last = 0;
+    for (let i = 0; i < word.length; i++) {
+        if (word.charCodeAt(i) < 128) {
+            continue;
+        }
+        const replacement = characterMap[word[i]];
+        if (replacement !== undefined) {
+            result += word.slice(last, i) + replacement;
+            last = i + 1;
+        }
+    }
+
+    return last === 0 ? word : result + word.slice(last);
 }
 
 export const removeAccentedCharactersAlt = (text: string) =>

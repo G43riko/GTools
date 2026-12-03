@@ -1,6 +1,11 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import { intersection2dCircleMinMax, intersection2dLineLine, intersectionCircleCircle } from "./intersects-2d.ts";
+import {
+    intersection2dCircleMinMax,
+    intersection2dLineLine,
+    intersection2dRectCenterRay,
+    intersectionCircleCircle,
+} from "./intersects-2d.ts";
 
 describe("Intersections2d", () => {
     describe("line-line", () => {
@@ -54,18 +59,14 @@ describe("Intersections2d", () => {
             }
         });
 
-        it("should find intersection points when circles touch at one point", () => {
+        it("should return a single point when circles touch", () => {
             const result = intersectionCircleCircle(0, 0, 10, 20, 0, 10);
 
-            expect(result).toBeDefined();
-            if (result && result.length === 2) {
-                // Note: The current implementation returns two identical points when circles touch
-                expect(result[0].x).toBeCloseTo(10);
-                expect(result[0].y).toBeCloseTo(0);
-                // Both points should be the same
-                expect(result[1].x).toBeCloseTo(10);
-                expect(result[1].y).toBeCloseTo(0);
-            }
+            expect(result).toEqual([{ x: 10, y: 0 }]);
+        });
+
+        it("should return undefined for concentric circles", () => {
+            expect(intersectionCircleCircle(1, 1, 5, 1, 1, 5)).toBeUndefined();
         });
 
         it("should return undefined when circles don't intersect", () => {
@@ -88,24 +89,32 @@ describe("Intersections2d", () => {
             expect(result).toEqual({ x: 5, y: 5 });
         });
 
-        it("should handle circle overlapping rectangle edge", () => {
-            // There's a bug in the implementation: closestX is set to clamp(cx, minX, minX) instead of clamp(cx, minX, maxX)
-            // This causes the function to always return minX for the x coordinate
-            // Let's test a case that works with the current implementation
-            const result = intersection2dCircleMinMax(5, 15, 10, 0, 0, 10, 10);
-
-            expect(result).toBeDefined();
-            if (result) {
-                // Due to the bug, x is always clamped to minX (0) instead of cx (5)
-                expect(result.x).toBeCloseTo(0);
-                expect(result.y).toBeCloseTo(10);
-            }
+        it("should return the closest rectangle point when circle overlaps an edge", () => {
+            expect(intersection2dCircleMinMax(5, 15, 10, 0, 0, 10, 10)).toEqual({ x: 5, y: 10 });
+            expect(intersection2dCircleMinMax(12, 13, 5, 0, 0, 10, 10)).toEqual({ x: 10, y: 10 });
+            expect(intersection2dCircleMinMax(-3, 5, 4, 0, 0, 10, 10)).toEqual({ x: 0, y: 5 });
         });
 
         it("should return undefined when circle doesn't overlap rectangle", () => {
             const result = intersection2dCircleMinMax(20, 20, 5, 0, 0, 10, 10);
 
             expect(result).toBeUndefined();
+        });
+    });
+
+    describe("rect-center-ray", () => {
+        it("should hit every side", () => {
+            expect(intersection2dRectCenterRay(20, 5, 0, 0, 10, 10)).toEqual({ x: 10, y: 5 });
+            expect(intersection2dRectCenterRay(-20, 5, 0, 0, 10, 10)).toEqual({ x: 0, y: 5 });
+            expect(intersection2dRectCenterRay(5, -20, 0, 0, 10, 10)).toEqual({ x: 5, y: 0 });
+            expect(intersection2dRectCenterRay(5, 30, 0, 0, 10, 10)).toEqual({ x: 5, y: 10 });
+            expect(intersection2dRectCenterRay(20, 20, 0, 0, 10, 10)).toEqual({ x: 10, y: 10 });
+        });
+
+        it("should project points inside the rectangle unless validated", () => {
+            expect(intersection2dRectCenterRay(7, 5, 0, 0, 10, 10)).toEqual({ x: 10, y: 5 });
+            expect(() => intersection2dRectCenterRay(7, 5, 0, 0, 10, 10, true)).toThrow();
+            expect(intersection2dRectCenterRay(5, 5, 0, 0, 10, 10)).toEqual({ x: 5, y: 5 });
         });
     });
 });
