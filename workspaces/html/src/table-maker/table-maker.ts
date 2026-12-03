@@ -1,10 +1,6 @@
 import { type ColumnConfig, FooterType, SortOrder, type TableConfig } from "./table-maker-config.ts";
 
-const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-
-function escapeHtml(value: string): string {
-    return value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
-}
+import { escapeHtml } from "../escape-html.ts";
 
 /** Class of every table rendered by {@link TableMaker} (without tailwind). */
 export const TABLE_CLASS = "g43-table";

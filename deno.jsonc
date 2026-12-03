@@ -23,8 +23,8 @@
         "doc": "deno doc --html --name=\"@g43/tools\" --output=docs workspaces/canvas/src/index.ts workspaces/math/src/index.ts workspaces/types/src/index.ts workspaces/tools/src/index.ts workspaces/core/src/index.ts workspaces/deno-server/src/index.ts workspaces/enums/src/index.ts workspaces/utils/src/index.ts workspaces/physics/src/index.ts workspaces/world-generation/src/index.ts workspaces/svg/src/index.ts workspaces/drawing/src/index.ts",
         "doc:lint": "deno doc --lint --html --name=\"@g43/tools\" --output=docs workspaces/canvas/src/index.ts workspaces/math/src/index.ts workspaces/types/src/index.ts workspaces/tools/src/index.ts workspaces/core/src/index.ts workspaces/deno-server/src/index.ts workspaces/enums/src/index.ts workspaces/utils/src/index.ts workspaces/physics/src/index.ts workspaces/world-generation/src/index.ts workspaces/svg/src/index.ts workspaces/drawing/src/index.ts",
         // `--doc` on all source files also runs the JSDoc `@example` blocks (bench files are excluded via `test.exclude`).
-        "test": "deno test --parallel --doc workspaces/**/src/**/*.ts",
-        "test:coverage": "deno test --doc --parallel --clean --coverage workspaces/**/src/**/*.ts",
+        "test": "deno test --parallel --allow-net=0.0.0.0,localhost --doc workspaces/**/src/**/*.ts",
+        "test:coverage": "deno test --doc --parallel --allow-net=0.0.0.0,localhost --clean --coverage workspaces/**/src/**/*.ts",
         "coverage": {
             "dependencies": ["test:coverage"],
             "command": "deno coverage --html --exclude=\"(spec|bench|baseline)\\.(js|mjs|ts|jsx|tsx)$\""
