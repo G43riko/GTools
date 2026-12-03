@@ -2,10 +2,6 @@ import { describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { createFilter, filterItemsString } from "./filter-utils.ts";
 
-/**
- * @module
- * TODO: add typeof tests
- */
 describe("createFilter", () => {
     const items = [
         { id: 1, name: "Alice", age: 20, nested: { score: 5 } },
@@ -183,5 +179,45 @@ describe("filterItemsString", () => {
         expect(result).toEqual([{ id: 2, age: 20 }]);
         // custom filters combine with other conditions
         expect(filterItemsString(items, "evenTens,age:>:25", custom)).toEqual([]);
+    });
+});
+
+describe("createFilter typeof", () => {
+    const items = [
+        { value: "text" },
+        { value: 42 },
+        { value: true },
+        { value: undefined },
+        { value: { nested: 1 } },
+        { value: () => 1 },
+        { value: 10n },
+    ];
+
+    it("TYPEOF matches the value type", () => {
+        expect(filterItemsString(items, "value:TYPEOF:string")).toEqual([items[0]]);
+        expect(filterItemsString(items, "value:TYPEOF:number")).toEqual([items[1]]);
+        expect(filterItemsString(items, "value:TO:boolean")).toEqual([items[2]]);
+        expect(filterItemsString(items, "value:TO:undefined")).toEqual([items[3]]);
+        expect(filterItemsString(items, "value:typeof:object")).toEqual([items[4]]);
+        expect(filterItemsString(items, "value:TYPEOF:function")).toEqual([items[5]]);
+        expect(filterItemsString(items, "value:TYPEOF:bigint")).toEqual([items[6]]);
+    });
+
+    it("TYPEOF works on array keys with match characters", () => {
+        const groups = [{ list: [{ v: 1 }, { v: "a" }] }, { list: [{ v: 2 }] }];
+        expect(filterItemsString(groups, "list.*.v:TYPEOF:number")).toEqual([groups[1]]);
+        expect(filterItemsString(groups, "list.*.v:*TYPEOF:string")).toEqual([groups[0]]);
+        expect(filterItemsString(groups, "list.*.v:!TYPEOF:string")).toEqual([groups[1]]);
+    });
+
+    it("throws for unknown typeof values", () => {
+        expect(() => createFilter("value:TYPEOF:array")).toThrow("Invalid value");
+    });
+
+    it("throws for unknown operators and malformed filters", () => {
+        expect(() => createFilter("value:XX:1")).toThrow("Invalid operator");
+        expect(() => createFilter("a:b:c:d")).toThrow("Invalid filter");
+        expect(() => createFilter("unknown")).toThrow("is not a custom filter");
+        expect(() => createFilter("value:>:abc")).toThrow("Invalid value");
     });
 });

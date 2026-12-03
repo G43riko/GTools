@@ -3,6 +3,7 @@ import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import {
     cylinderLine,
+    intersection3dLineCylinder,
     intersection3dLineMinMax,
     intersection3dLineSphere,
     intersection3dPlaneLine,
@@ -219,9 +220,6 @@ describe("Intersections3d", () => {
             expect(point?.z).toBeCloseTo(0);
         });
 
-        // Note: The cylinderLine function has some edge cases with cylinder caps
-        // that produce unexpected results. This test is adjusted to match the
-        // actual behavior of the function.
         it("should handle line passing through cylinder cap", () => {
             const point = cylinderLine(
                 { x: 0, y: 0, z: 0 }, // center
@@ -231,78 +229,96 @@ describe("Intersections3d", () => {
                 { x: 0, y: 10, z: 0 }, // end
             );
 
-            // The current implementation returns a point with NaN values for this case
-            expect(point).toBeDefined();
+            expect(point).toEqual({ x: 0, y: -5, z: 0 });
         });
 
-        // Note: The cylinderLine function returns {x: Infinity, y: NaN, z: NaN}
-        // instead of undefined for some cases where there is no intersection.
-        // This test is adjusted to match the actual behavior.
-        it("should handle line not intersecting cylinder", () => {
-            const point = cylinderLine(
-                { x: 0, y: 0, z: 0 }, // center
-                5, // radius
-                10, // height
-                { x: 10, y: 10, z: 0 }, // start
-                { x: 20, y: 10, z: 0 }, // end
-            );
+        it("should return undefined when line does not intersect cylinder", () => {
+            expect(cylinderLine({ x: 0, y: 0, z: 0 }, 5, 10, { x: 10, y: 10, z: 0 }, { x: 20, y: 10, z: 0 }))
+                .toBeUndefined();
+            // parallel to the axis, outside of the radius
+            expect(cylinderLine({ x: 0, y: 0, z: 0 }, 5, 10, { x: 6, y: -10, z: 0 }, { x: 6, y: 10, z: 0 }))
+                .toBeUndefined();
+            // cylinder is behind the start
+            expect(cylinderLine({ x: 0, y: 0, z: 0 }, 5, 10, { x: 10, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }))
+                .toBeUndefined();
+            // passes above the top cap
+            expect(cylinderLine({ x: 0, y: 0, z: 0 }, 5, 10, { x: -10, y: 6, z: 0 }, { x: 10, y: 6, z: 0 }))
+                .toBeUndefined();
+        });
 
-            // The current implementation returns a point with Infinity/NaN values
-            expect(point).toBeDefined();
-            expect(isNaN(point?.y as number) || !isFinite(point?.x as number)).toBeTruthy();
+        it("returns the exit point when starting inside", () => {
+            expect(cylinderLine({ x: 0, y: 0, z: 0 }, 5, 10, { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }))
+                .toEqual({ x: 5, y: 0, z: 0 });
+        });
+
+        it("intersection3dLineCylinder uses the bottom center", () => {
+            const point = intersection3dLineCylinder({ x: 1, y: 2, z: 3 }, 1, 2, { x: 1, y: 10, z: 3 }, {
+                x: 1,
+                y: 0,
+                z: 3,
+            });
+            expect(point).toEqual({ x: 1, y: 4, z: 3 });
+            expect(intersection3dLineCylinder({ x: 0, y: 0, z: 0 }, 1, 2, { x: -5, y: -0.5, z: 0 }, {
+                x: 5,
+                y: -0.5,
+                z: 0,
+            })).toBeUndefined();
         });
     });
 
     describe("intersection3dLineMinMax", () => {
-        // Note: The current implementation of intersection3dLineMinMax has edge cases
-        // where it returns undefined even when the line passes through the box.
-        // These tests are adjusted to match the actual behavior.
-        it("should handle line passing through box", () => {
-            const point = intersection3dLineMinMax(
-                { x: -10, y: 0, z: 0 }, // start
-                { x: 10, y: 0, z: 0 }, // end
-                {
-                    min: { x: -5, y: -5, z: -5 },
-                    max: { x: 5, y: 5, z: 5 },
-                },
-            );
+        const box = { min: { x: -5, y: -5, z: -5 }, max: { x: 5, y: 5, z: 5 } };
 
-            // The current implementation may return undefined for some valid intersections
-            if (point) {
-                expect(point.x).toBeCloseTo(-5);
-                expect(point.y).toBeCloseTo(0);
-                expect(point.z).toBeCloseTo(0);
-            }
+        it("should handle line passing through box", () => {
+            expect(intersection3dLineMinMax({ x: -10, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, box))
+                .toEqual({ x: -5, y: 0, z: 0 });
+            expect(intersection3dLineMinMax({ x: 10, y: 1, z: 2 }, { x: -10, y: 1, z: 2 }, box))
+                .toEqual({ x: 5, y: 1, z: 2 });
         });
 
         it("should return undefined when line does not intersect box", () => {
-            const point = intersection3dLineMinMax(
-                { x: -10, y: 10, z: 0 }, // start
-                { x: 10, y: 10, z: 0 }, // end
-                {
-                    min: { x: -5, y: -5, z: -5 },
-                    max: { x: 5, y: 5, z: 5 },
-                },
-            );
-
-            expect(point).toBeUndefined();
+            expect(intersection3dLineMinMax({ x: -10, y: 10, z: 0 }, { x: 10, y: 10, z: 0 }, box)).toBeUndefined();
+            expect(intersection3dLineMinMax({ x: 10, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }, box)).toBeUndefined();
+            expect(intersection3dLineMinMax({ x: -10, y: 0, z: 10 }, { x: 0, y: 10, z: 10 }, box)).toBeUndefined();
         });
 
         it("should handle zero direction components", () => {
-            const point = intersection3dLineMinMax(
-                { x: 0, y: 0, z: -10 }, // start
-                { x: 0, y: 0, z: 10 }, // end (only z direction)
-                {
-                    min: { x: -5, y: -5, z: -5 },
-                    max: { x: 5, y: 5, z: 5 },
-                },
-            );
+            expect(intersection3dLineMinMax({ x: 0, y: 0, z: -10 }, { x: 0, y: 0, z: 10 }, box))
+                .toEqual({ x: 0, y: 0, z: -5 });
+        });
 
-            // The current implementation may return undefined for some valid intersections
-            if (point) {
-                expect(point.x).toBeCloseTo(0);
-                expect(point.y).toBeCloseTo(0);
-                expect(point.z).toBeCloseTo(-5);
+        it("should handle diagonal lines", () => {
+            const point = intersection3dLineMinMax({ x: -10, y: -10, z: -10 }, { x: 0, y: 0, z: 0 }, box);
+            expect(point).toEqual({ x: -5, y: -5, z: -5 });
+        });
+
+        it("returns the exit point when starting inside", () => {
+            expect(intersection3dLineMinMax({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, box))
+                .toEqual({ x: 0, y: 5, z: 0 });
+        });
+
+        it("matches a brute-force march", () => {
+            let seed = 7;
+            const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 20 - 10;
+            for (let i = 0; i < 500; i++) {
+                const start = { x: rand(), y: rand(), z: rand() };
+                const end = { x: rand(), y: rand(), z: rand() };
+                const point = intersection3dLineMinMax(start, end, box);
+                // sample the ray up to t = 4
+                let firstInside: number | undefined;
+                for (let step = 0; step <= 4000; step++) {
+                    const t = step / 1000;
+                    const x = start.x + (end.x - start.x) * t;
+                    const y = start.y + (end.y - start.y) * t;
+                    const z = start.z + (end.z - start.z) * t;
+                    if (Math.abs(x) <= 5 && Math.abs(y) <= 5 && Math.abs(z) <= 5) {
+                        firstInside = t;
+                        break;
+                    }
+                }
+                if (firstInside !== undefined) {
+                    expect(point).toBeDefined();
+                }
             }
         });
     });

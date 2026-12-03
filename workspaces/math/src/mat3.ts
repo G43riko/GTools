@@ -6,17 +6,17 @@ import { SimpleMat3 } from "./simple-mat3.ts";
  */
 export class Mat3 extends SimpleMat3 {
     /**
-     * Multiplies two 3×3 matrices in `b × a` order.
+     * Multiplies two 3×3 matrices (`a × b`, so `b` is applied to a point first).
      *
-     * @param a - First matrix (right-hand operand).
-     * @param b - Second matrix (left-hand operand).
+     * @param a - Left-hand operand.
+     * @param b - Right-hand operand.
      * @param out - Optional output matrix. A new identity matrix is created when omitted.
      * @returns The product matrix stored in `out`.
      */
     public static mul(a: SimpleMat3, b: SimpleMat3): SimpleMat3;
     public static mul<T extends SimpleMat3>(a: SimpleMat3, b: SimpleMat3, out: T): T;
 
-    public static mul<T extends SimpleMat3>(a: SimpleMat3, b: SimpleMat3, out = SimpleMat3.create()): T {
+    public static mul<T extends SimpleMat3>(a: SimpleMat3, b: SimpleMat3, out: SimpleMat3 = SimpleMat3.create()): T {
         const a00 = a.data[0];
         const a01 = a.data[1];
         const a02 = a.data[2];
@@ -49,8 +49,7 @@ export class Mat3 extends SimpleMat3 {
     }
 
     /**
-     * Transforms a 2D vector by the upper-left 2×2 portion of the matrix plus
-     * the translation stored in column 2 (data indices 6 and 7).
+     * Transforms a 2D point by the matrix (upper-left 2×2 block plus the translation stored in `data[6]`, `data[7]`).
      *
      * @param a - The input vector to transform.
      * @param m - The transformation matrix.
