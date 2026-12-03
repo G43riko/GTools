@@ -1,22 +1,37 @@
 import { SimpleVector } from "@g43/math";
 import { Color } from "@g43/tools";
-import type { ReadonlySimpleVector2 } from "@g43/types";
+import type { ReadonlySimpleVector2, ShadowOptions } from "@g43/types";
 import { DrawingObjectType } from "../drawing-object-type.ts";
 import type { Polygon2d } from "./polygon-2d.ts";
 
+/**
+ * Polygon with fill, stroke and bounding box helpers.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * const polygon = new AdvancedPolygon2d([{ x: 1, y: 5 }, { x: 3, y: 2 }, { x: -1, y: 4 }]);
+ * assertEquals(polygon.getMin(), { x: -1, y: 2 });
+ * assertEquals(polygon.getMax(), { x: 3, y: 5 });
+ * ```
+ */
 export class AdvancedPolygon2d implements Polygon2d {
     public readonly type = DrawingObjectType.POLYGON;
-    public fillColor = Color.WHITE;
+    public fillColor: Color = Color.WHITE;
     public fillOpacity = 1;
-    public strokeColor = Color.BLACK;
+    public strokeColor: Color = Color.BLACK;
     public strokeOpacity = 1;
     public strokeWidth = 1;
+    public shadowOptions?: ShadowOptions;
     public readonly points: readonly ReadonlySimpleVector2[];
 
+    /** @param points - Polygon vertices. */
     public constructor(points: readonly ReadonlySimpleVector2[]) {
         this.points = points;
     }
 
+    /** @returns Minimal x and y of all points (`Infinity` for an empty polygon). */
     public getMin(): ReadonlySimpleVector2 {
         let minX = Infinity;
         let minY = Infinity;
@@ -28,9 +43,11 @@ export class AdvancedPolygon2d implements Polygon2d {
         return SimpleVector.createReadonly(minX, minY);
     }
 
+    /** @returns Maximal x and y of all points (`-Infinity` for an empty polygon). */
     public getMax(): ReadonlySimpleVector2 {
-        let maxX = Infinity;
-        let maxY = Infinity;
+        // used to start at `Infinity`, so the result was always `Infinity`
+        let maxX = -Infinity;
+        let maxY = -Infinity;
         for (const point of this.points) {
             maxX = Math.max(maxX, point.x);
             maxY = Math.max(maxY, point.y);
@@ -39,7 +56,16 @@ export class AdvancedPolygon2d implements Polygon2d {
         return SimpleVector.createReadonly(maxX, maxY);
     }
 
+    /** @returns Copy of the polygon including its styles. */
     public clone(): AdvancedPolygon2d {
-        return new AdvancedPolygon2d([...this.points]);
+        const result = new AdvancedPolygon2d([...this.points]);
+        result.fillColor = this.fillColor;
+        result.fillOpacity = this.fillOpacity;
+        result.strokeColor = this.strokeColor;
+        result.strokeOpacity = this.strokeOpacity;
+        result.strokeWidth = this.strokeWidth;
+        result.shadowOptions = this.shadowOptions;
+
+        return result;
     }
 }

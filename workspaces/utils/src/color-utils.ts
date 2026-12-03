@@ -371,30 +371,44 @@ export function rgb2hsl(r: number, g: number, b: number): ReadonlyTrinity<number
  * Computes the average color of interleaved pixel data (e.g. `ImageData.data`).
  *
  * @param data - Interleaved channel values (`RGBA RGBA ...`).
- * @param colors - Number of channels per pixel (default `4`).
+ * @param colors - Number of channels per pixel (default `4`); with `3` channels the alpha is `255`.
  * @returns Average `[red, green, blue, alpha]`.
+ *
+ * @example
+ * ```ts
+ * import { assertEquals } from "@std/assert";
+ *
+ * assertEquals(getAverageColorFromArrayData([0, 0, 0, 255, 255, 255, 255, 255]), [127.5, 127.5, 127.5, 255]);
+ * assertEquals(getAverageColorFromArrayData([10, 20, 30, 30, 40, 50], 3), [20, 30, 40, 255]);
+ * ```
  */
 export function getAverageColorFromArrayData(
-    data: number[] | Uint8ClampedArray | Uint8Array,
+    data: ArrayLike<number>,
     colors = 4,
 ): [red: number, green: number, blue: number, alpha: number] {
-    const resolution = data.length / colors;
+    const pixels = Math.floor(data.length / colors);
+    if (pixels === 0) {
+        return [0, 0, 0, 0];
+    }
     let r = 0;
     let g = 0;
     let b = 0;
     let a = 0;
-    for (let i = 0; i < data.length;) {
-        r += data[i++] || 0;
-        g += data[i++] || 0;
-        b += data[i++] || 0;
-        a += data[i++] || 0;
+    // the loop used to always step by 4 regardless of `colors`
+    for (let i = 0; i < pixels * colors; i += colors) {
+        r += data[i] || 0;
+        g += data[i + 1] || 0;
+        b += data[i + 2] || 0;
+        if (colors >= 4) {
+            a += data[i + 3] || 0;
+        }
     }
 
     return [
-        r / resolution,
-        g / resolution,
-        b / resolution,
-        a / resolution,
+        r / pixels,
+        g / pixels,
+        b / pixels,
+        colors >= 4 ? a / pixels : 255,
     ];
 }
 
