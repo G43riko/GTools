@@ -1,8 +1,9 @@
-import { makeNoise2D, PerlinNoise } from "@g43/world-generation";
+import { makeNoise2D } from "../../common/noise/make-noise-2d.ts";
+import { PerlinNoise } from "../../common/noise/perlin-noise.ts";
 import type { BiomeGenerator } from "./biome-generator.ts";
 
 /**
- * Generates random biome for every chunk
+ * Assigns a pseudo-random (seeded) biome to every chunk, so all columns of one chunk share a biome.
  */
 export class ChunkRandomBiomeGenerator<BIOME extends string | number> implements BiomeGenerator<BIOME> {
     private readonly noise: (x: number, y: number) => number;
@@ -10,11 +11,20 @@ export class ChunkRandomBiomeGenerator<BIOME extends string | number> implements
     private readonly seed: number;
     private readonly availableBiomes: readonly BIOME[];
     private readonly chunkSize: number;
+
+    /**
+     * @param seed - Noise seed.
+     * @param availableBiomes - Biomes to choose from (must not be empty).
+     * @param chunkSize - Size of a chunk in blocks.
+     */
     public constructor(
         seed: number,
         availableBiomes: readonly BIOME[],
         chunkSize = 16,
     ) {
+        if (availableBiomes.length === 0) {
+            throw new Error("At least one biome is required");
+        }
         this.seed = seed;
         this.availableBiomes = availableBiomes;
         this.chunkSize = chunkSize;
@@ -24,6 +34,7 @@ export class ChunkRandomBiomeGenerator<BIOME extends string | number> implements
         });
     }
 
+    /** @inheritdoc */
     public getBiomeFor(x: number, z: number): BIOME {
         const chunkX = Math.floor(x / this.chunkSize);
         const chunkZ = Math.floor(z / this.chunkSize);

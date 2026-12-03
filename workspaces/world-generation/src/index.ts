@@ -24,6 +24,7 @@ export * from "./common/noise/make-noise-4d.ts";
 export * from "./common/noise/perlin-noise.ts";
 export * from "./common/tiles/tilemap.ts";
 export * from "./common/tiles/tileset.ts";
+export * from "./common/voronoi/voronoi-data.ts";
 export * from "./common/voronoi/voronoi-texture-data.ts";
 export * from "./common/voronoi/voronoi-texture.ts";
 export * from "./common/voronoi/voronoi.ts";
@@ -33,3 +34,6 @@ export * from "./rendering/canvas/voronoi-canvas-renderer.ts";
 export * from "./rendering/canvas/voronoi-data-canvas-renderer.ts";
 
 export * from "./rendering/svg/voronoi-svg-renderer.ts";
+
+export * from "./static-world-generator.ts";
+export * from "./static-world-holder.ts";
