@@ -61,11 +61,13 @@ describe("createRequestHandler", () => {
 
     it("converts sync and async errors into a 500 response", async () => {
         const handler = createRequestHandler({ routes, defaultHandler });
-        for (const path of ["sync-error", "async-error"]) {
-            const response = await handler(new Request(`http://localhost/${path}`));
-            expect(response.status).toBe(500);
-            expect(await response.json()).toEqual({ success: false, error: path.split("-")[0] });
-        }
+        const paths = ["sync-error", "async-error"];
+        const responses = await Promise.all(paths.map((path) => handler(new Request(`http://localhost/${path}`))));
+        expect(responses.map((response) => response.status)).toEqual([500, 500]);
+        expect(await Promise.all(responses.map((response) => response.json()))).toEqual([
+            { success: false, error: "sync" },
+            { success: false, error: "async" },
+        ]);
     });
 
     it("uses a custom error handler", async () => {

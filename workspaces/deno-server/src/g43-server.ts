@@ -46,13 +46,9 @@ export function createRequestHandler(
             request,
         };
         try {
-            for (const { pattern, handler } of routes) {
-                if (pattern.test(request.url)) {
-                    return await handler(params);
-                }
-            }
+            const route = routes.find(({ pattern }) => pattern.test(request.url));
 
-            return await defaultHandler(params);
+            return await (route?.handler ?? defaultHandler)(params);
         } catch (error: any) {
             if (errorHandler) {
                 return errorHandler(error, params);
