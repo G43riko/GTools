@@ -52,11 +52,16 @@ export class TableMaker<T> {
         return typeof value === "number" ? value : escapeHtml(String(value));
     }
 
-    /** Creates a new `TableMaker`. */
+    /** Creates a table renderer for the given configuration. */
     public constructor(config: TableConfig<T>) {
         this.config = config;
     }
-    /** Renders the content. */
+    /**
+     * Renders the rows as an HTML `<table>` string.
+     *
+     * @param data - Rows to render.
+     * @param options.useTailwind - Use Tailwind classes instead of the embedded stylesheet.
+     */
     public render(
         data: readonly T[],
         {
