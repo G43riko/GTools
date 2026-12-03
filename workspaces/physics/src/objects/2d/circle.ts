@@ -34,9 +34,10 @@ export class Circle implements MassAble2D {
     }
 
     /**
-     * Creates a circle from a bounding box
-     * @param param0 The minimum and maximum coordinates of the bounding box
-     * @param chooseSize Whether to use the minimum or maximum dimension for the circle's diameter
+     * Creates a circle centered in a bounding box.
+     *
+     * @param minMax - The minimum and maximum coordinates of the bounding box.
+     * @param chooseSize - Whether the smaller (inscribed) or larger box dimension is used as the diameter.
      * @returns A new Circle instance
      */
     public static fromMinMax({ min, max }: MinMax2D, chooseSize: "min" | "max" = "max"): Circle {
@@ -48,9 +49,9 @@ export class Circle implements MassAble2D {
         const sizeX = max.x - min.x;
         const sizeY = max.y - min.y;
 
-        const radius = chooseSize === "min" ? Math.min(sizeX, sizeY) : Math.max(sizeX, sizeY);
+        const diameter = chooseSize === "min" ? Math.min(sizeX, sizeY) : Math.max(sizeX, sizeY);
 
-        return new Circle(radius, center);
+        return new Circle(diameter / 2, center);
     }
 
     /**
@@ -112,13 +113,17 @@ export class Circle implements MassAble2D {
             return;
         }
         if (delta === 0) {
-            // single intersection point
-            intersectionPoint.set(Vector2.lerp(from, to, delta));
+            // single (tangent) intersection point
+            const fraction = -b / (2 * a);
+            if (fraction < 0 || fraction > 1) {
+                return;
+            }
+            intersectionPoint.set(Vector2.lerp(from, to, fraction));
 
             Vector2.sub(intersectionPoint, position, normal);
             Vector2.normalize(normal, normal);
 
-            ray.reportIntersection(result, delta, normal, -1);
+            ray.reportIntersection(result, fraction, normal, -1);
         } else {
             const sqrtDelta = Math.sqrt(delta);
             const inv2a = 1 / (2 * a);

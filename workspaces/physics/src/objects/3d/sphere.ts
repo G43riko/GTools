@@ -80,16 +80,16 @@ export class Sphere
             return new Sphere(optionalCenter, maxRadius);
         }
 
+        // Center of the bounding box; the radius is the distance to the farthest point, so every point is inside
+        // (the previous implementation used the full box size, i.e. twice the needed radius on axis-aligned input).
         const minMax = Vector3.createOutlineMinMax(points);
-
-        const sizeX = minMax.max.x - minMax.min.x;
-        const sizeY = minMax.max.y - minMax.min.y;
-        const sizeZ = minMax.max.z - minMax.min.z;
-
         const center = Vector3.sum(minMax.min, minMax.max, new Vector3()).mulNum(0.5);
-        const maxSize = Math.max(sizeX, sizeY, sizeZ);
+        let maxRadiusSq = 0;
+        for (const point of points) {
+            maxRadiusSq = Math.max(maxRadiusSq, Vector3.distSqrt(center, point));
+        }
 
-        return new Sphere(center, maxSize);
+        return new Sphere(center, Math.sqrt(maxRadiusSq));
     }
 
     public constructor(
