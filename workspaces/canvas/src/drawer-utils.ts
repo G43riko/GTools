@@ -1,7 +1,9 @@
 import { Color } from "@g43/tools";
 import type { ReadonlyPair, ReadonlySimpleVector2, RoundData } from "@g43/types";
 
+/** CSS color string, {@link Color} or a canvas gradient. */
 export type ColorType = string | Color | CanvasGradient;
+/** Size as a vector or a single number used for both dimensions. */
 export type SizeType = ReadonlySimpleVector2 | number;
 
 function extractRoundData(radius: RoundData): { tr: number; tl: number; br: number; bl: number } {
@@ -30,10 +32,25 @@ function extractRoundData(radius: RoundData): { tr: number; tl: number; br: numb
     };
 }
 
+/** Low level path and style helpers shared by the canvas drawers. */
 export class DrawerUtils {
+    /** `2π` */
     public static readonly PI2 = Math.PI * 2;
+    /** `π / 2` */
     public static readonly PI05 = Math.PI * 0.5;
 
+    /**
+     * @param size - Size or single number.
+     * @returns `[width, height]`.
+     *
+     * @example
+     * ```ts
+     * import { assertEquals } from "@std/assert";
+     *
+     * assertEquals(DrawerUtils.extractSize(3), [3, 3]);
+     * assertEquals(DrawerUtils.extractSize({ x: 1, y: 2 }), [1, 2]);
+     * ```
+     */
     public static extractSize(size: SizeType): [x: number, y: number] {
         if (typeof size === "number") {
             return [size, size];
@@ -42,6 +59,12 @@ export class DrawerUtils {
         return [size.x, size.y];
     }
 
+    /**
+     * Converts a {@link Color} to its hex string, strings and gradients are returned as they are.
+     *
+     * @param color - Color to convert.
+     * @returns Value assignable to `fillStyle` / `strokeStyle`.
+     */
     public static extractColor(color: CanvasGradient): CanvasGradient;
     public static extractColor(color: Color | string): string;
     public static extractColor(color: ColorType): string | CanvasGradient | CanvasPattern;
@@ -56,6 +79,14 @@ export class DrawerUtils {
         return color;
     }
 
+    /**
+     * Creates an outline ("silhouette") of the non-transparent part of an image.
+     *
+     * @param image - Loaded image.
+     * @param size - Outline thickness in pixels.
+     * @param color - Outline color.
+     * @returns New canvas containing the outline.
+     */
     public static createSilhouetteFrom(image: HTMLImageElement, size: number, color?: ColorType): HTMLCanvasElement {
         if (!image.complete || !image.src) {
             throw new Error("Not valid image");
@@ -104,19 +135,25 @@ export class DrawerUtils {
         return canvas;
     }
 
+    /**
+     * Adds a polyline made of `[x, y]` pairs to the current path. Does nothing for an empty list.
+     */
     public static makePathFromNumbers(
         context: CanvasRenderingContext2D,
         points: readonly ReadonlyPair<number>[],
     ): void {
+        if (points.length === 0) {
+            return;
+        }
         context.moveTo(points[0][0], points[0][1]);
         for (let i = 1; i < points.length; i++) {
             context.lineTo(points[i][0], points[i][1]);
         }
     }
     /**
-     * @param context
-     * @param centerX
-     * @param centerY
+     * Draws text along a circle. Requires a DOM (`document`) to measure the font height.
+     *
+     * @param context - Target context.
      * @param texts The text to be displayed in circular fashion
      * @param diameter The diameter of the circle around which the text will be displayed (inside or outside)
      * @param startAngle In degrees, Where the text will be shown. 0 degrees if the top of the circle
@@ -125,6 +162,8 @@ export class DrawerUtils {
      * @param inwardFacing true for base of text facing inward. false for outward
      * @param fName name of font family. Make sure it is loaded
      * @param fSize size of font family. Don't forget to include units
+     * @param centerX - Center X of the circle (canvas center by default).
+     * @param centerY - Center Y of the circle (canvas center by default).
      * @param kerning 0 for normal gap between letters. positive or negative number to expand/compact gap in pixels
      */
     public static getCircularText(
@@ -215,12 +254,9 @@ export class DrawerUtils {
     }
 
     /**
-     * @param context
-     * @param x
-     * @param y
-     * @param w
-     * @param h
-     * @param angle in radians
+     * Adds a closed rectangle rotated around its center to the current path.
+     *
+     * @param angle - Rotation in radians.
      */
     public static makeRotatedRect(
         context: CanvasRenderingContext2D,
@@ -260,12 +296,9 @@ export class DrawerUtils {
     }
 
     /**
-     * @param context
-     * @param x
-     * @param y
-     * @param w
-     * @param h
-     * @param angle - angle in radians
+     * Adds an ellipse inscribed into the `x, y, w, h` box to the current path.
+     *
+     * @param angle - Rotation in radians (ignored for circles).
      */
     public static makeEllipse(
         context: CanvasRenderingContext2D,
@@ -298,6 +331,11 @@ export class DrawerUtils {
         }
     }
 
+    /**
+     * Starts a new path containing a rectangle with rounded corners.
+     *
+     * @param radius - Corner radius: number, `[tr, br, bl, tl]` or an object.
+     */
     public static makeRoundedRect(
         context: CanvasRenderingContext2D,
         x: number,
@@ -320,12 +358,19 @@ export class DrawerUtils {
         context.closePath();
     }
 
+    /**
+     * Adds a polyline to the current path; every point is transformed to `point * multiplier + offset`.
+     * Does nothing for an empty list.
+     */
     public static makePath(
         context: CanvasRenderingContext2D,
         points: readonly ReadonlySimpleVector2[],
         offset?: ReadonlySimpleVector2,
         multiplier?: number,
     ): void {
+        if (points.length === 0) {
+            return;
+        }
         if (offset && multiplier) {
             context.moveTo((points[0].x * multiplier) + offset.x, (points[0].y * multiplier) + offset.y);
             for (let i = 1; i < points.length; i++) {
