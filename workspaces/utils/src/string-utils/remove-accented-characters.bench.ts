@@ -1,4 +1,4 @@
-import { accentedCharacters, normalCharacters, removeAccentedCharacters } from "./remove-accented-characters.ts";
+import { accentedCharacters, normalCharacters, removeAccentedCharacters, removeAccentedCharactersAlt } from "./remove-accented-characters.ts";
 
 function removeAccentedCharactersOld(word: string): string {
     if (!word?.replace) {
@@ -18,4 +18,8 @@ Deno.bench("removeAccentedCharacters new", { group: "removeAccentedCharacters" }
 
 Deno.bench("removeAccentedCharacters old", { group: "removeAccentedCharacters" }, () => {
     removeAccentedCharactersOld(accentedCharacters);
+});
+
+Deno.bench("removeAccentedCharacters alt", { group: "removeAccentedCharacters" }, () => {
+    removeAccentedCharactersAlt(accentedCharacters);
 });

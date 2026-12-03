@@ -42,3 +42,6 @@ export function removeAccentedCharacters(word: string): string {
 
     return word.split("").map((char) => characterMap[char] || char).join("");
 }
+
+export const removeAccentedCharactersAlt = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "");

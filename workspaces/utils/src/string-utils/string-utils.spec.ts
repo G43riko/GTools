@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { expect } from "@std/expect";
 import { occurrences, removeAccentedCharacters } from "./index.ts";
-import { describe, it } from "@std/testing/bdd";
+import { describe, it } from "node:test";
 import { MockData } from "../mocks/mock-data.ts";
 import { jaroWinkler } from "./jaro-winkler.ts";
 import { levenshtein } from "./levenshtein.ts";
@@ -20,6 +20,7 @@ describe("StringUtils", () => {
         assertEquals(removeAccentedCharacters(finalTestString), finalResultString);
         assertEquals(removeAccentedCharacters(finalResultString), finalResultString);
         assertEquals(removeAccentedCharacters(MockData.charactersString), MockData.charactersString);
+        
     });
     describe("levenshtein", () => {
         it("identical strings return 0", () => {
