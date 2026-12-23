@@ -34,12 +34,12 @@ import { Color, GMap, Path2D, Random } from "@g43/tools";
 // Color manipulation
 const color = new Color(255, 0, 0); // Red
 const transparent = color.getTransparent(0.5); // Semi-transparent red
-console.log(color.hex); // "#ff0000"
+console.log(color.hex); // "#FF0000"
 
 // Random number generation
 const random = new Random(42); // Seeded random
 const value = random.nextIntBetween(1, 10); // Random integer between 1 and 9
-const item = Random.nextItem(["apple", "banana", "orange"]); // Random item from array
+const item = Random.item(["apple", "banana", "orange"]); // Random item from array
 
 // 2D Path handling
 const path = new Path2D([{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }]);
@@ -49,7 +49,7 @@ console.log(path.first); // { x: 0, y: 0 }
 // Extended Map
 const map = new GMap<string, number>();
 map.addIfMissing("key", 42);
-const value = map.getOrCreate("missing", 100); // 100
+const created = map.getOrCreate("missing", 100); // 100
 ```
 
 ## API Documentation

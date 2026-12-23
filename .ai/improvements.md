@@ -1,3 +1,6 @@
+> **Superseded by [TODO.md](../TODO.md).** Most points below are finished; the open ones were moved there. Kept only for
+> history.
+
 # Codebase Review: GTools Monorepo
 
 Analysis of `@g43/enums`, `@g43/math`, `@g43/tools`, `@g43/types`, and `@g43/utils`.
