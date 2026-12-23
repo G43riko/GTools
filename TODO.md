@@ -233,15 +233,8 @@ first. **(test)** an existing test asserts the current wrong behaviour and has t
 
 ## Infrastructure
 
-- [ ] **`deno fmt --check` fails on 13 committed files**, so `deno task check` and the CI Build job fail. Fix:
-      `deno task check:fix`. Files: `deno-server/src/deno-server.spec.ts`, `math/src/simple-vector.ts`,
-      `physics/src/collision-table-2d.ts`, `physics/src/distance-table-2d.ts`, `physics/src/intersects-2d.spec.ts`,
-      `physics/src/quad-tree/quad-tree.spec.ts`, `physics/src/spatial-hash/spatial-hash.spec.ts`,
-      `svg/src/factories/svg-factories.spec.ts`, `tools/src/range.ts`, `utils/src/image-utils.spec.ts`,
-      `utils/src/random-utils.spec.ts`, `utils/src/string-utils/remove-accented-characters.bench.ts`,
-      `utils/src/string-utils/string-utils.spec.ts`.
-- [ ] `.vscode/settings.json` sets prettier as the formatter of TypeScript, which probably caused the point above. Use
-      `denoland.vscode-deno`.
+- [ ] `.vscode/settings.json` sets prettier as the formatter of TypeScript, which formats differently from `deno fmt`
+      and can break the CI format check. Use `denoland.vscode-deno`.
 - [ ] `deno task release:patch` changes nothing, because `--dry-run` is on by default. Add `--dry-run=false`, or rename
       the task.
 - [ ] `deno task doc:lint` fails with two errors from the third-party `delaunator` types.

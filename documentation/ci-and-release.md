@@ -20,9 +20,6 @@ flowchart LR
 `deno task check` is a type check, `deno lint` and `deno fmt --check`, in that order. One badly formatted file (Markdown
 included) fails the job before the tests run.
 
-> **Current state:** `deno fmt --check` fails on 13 already committed files, so the Build job is expected to be red. See
-> [TODO.md](../TODO.md#infrastructure).
-
 [`release-npm.yml`](../.github/workflows/release-npm.yml) is a leftover from the time of the npm package. It calls `npm`
 scripts, but there is no `package.json`, so it cannot work.
 

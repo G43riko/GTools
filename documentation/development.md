@@ -219,12 +219,12 @@ sequenceDiagram
 
 ## Troubleshooting
 
-| Problem                                                    | Cause and solution                                                                                |
-| :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| `deno task check` ends with "Found 13 not formatted files" | Known, see [TODO.md](../TODO.md#infrastructure). Check your own files: `deno fmt --check <files>` |
-| `This syntax is not allowed when 'erasableSyntaxOnly'…`    | Used `enum`, `namespace` or a parameter property                                                  |
-| Lint `no-slow-types`                                       | Missing explicit type on something exported                                                       |
-| Lint `no-import-prefix`                                    | Add the package to `imports` in `deno.jsonc` and use its short name                               |
-| `document is not defined`                                  | Code for the browser. Pass a canvas or `createCanvas`, or use the string mode of `svg`            |
-| A test hangs or reports a leaking timer                    | `cleanUp()` was not called on `FpsCounter` or `NumberCounterTickable`                             |
-| An export is missing in another package                    | It is not in `src/index.ts`                                                                       |
+| Problem                                                   | Cause and solution                                                                     |
+| :-------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| `deno task check` ends with "Found … not formatted files" | Run `deno fmt <files>`. Editors set to prettier format differently                     |
+| `This syntax is not allowed when 'erasableSyntaxOnly'…`   | Used `enum`, `namespace` or a parameter property                                       |
+| Lint `no-slow-types`                                      | Missing explicit type on something exported                                            |
+| Lint `no-import-prefix`                                   | Add the package to `imports` in `deno.jsonc` and use its short name                    |
+| `document is not defined`                                 | Code for the browser. Pass a canvas or `createCanvas`, or use the string mode of `svg` |
+| A test hangs or reports a leaking timer                   | `cleanUp()` was not called on `FpsCounter` or `NumberCounterTickable`                  |
+| An export is missing in another package                   | It is not in `src/index.ts`                                                            |

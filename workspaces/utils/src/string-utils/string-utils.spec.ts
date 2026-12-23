@@ -2,7 +2,14 @@ import { assertEquals } from "@std/assert";
 import { expect } from "@std/expect";
 import { describe, it } from "node:test";
 import { MockData } from "../mocks/mock-data.ts";
-import { fuzzySearch, fuzzySearchCaseSensitive, hamming, occurrences, removeAccentedCharacters, truncate, } from "./index.ts";
+import {
+    fuzzySearch,
+    fuzzySearchCaseSensitive,
+    hamming,
+    occurrences,
+    removeAccentedCharacters,
+    truncate,
+} from "./index.ts";
 import { jaroWinkler } from "./jaro-winkler.ts";
 import { levenshtein } from "./levenshtein.ts";
 

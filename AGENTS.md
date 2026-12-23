@@ -52,9 +52,8 @@ deno task test
 deno lint && deno fmt --check <changed files>
 ```
 
-- `deno task check` is the CI step (types, lint, format). **Its format check currently fails on 13 old files**, listed
-  in [TODO.md](TODO.md#infrastructure). Check that you add no others.
-- Do not run `deno task check:fix` in an unrelated change: it reformats those files too. Use `deno fmt <your files>`.
+- `deno task check` is the CI step (types, lint, format) and has to pass.
+- `deno task check:fix` changes the whole repository. For a small change use `deno fmt <your files>`.
 - `deno task test` runs unit tests and all JSDoc `@example` blocks in about half a minute.
 - Markdown is formatted by `deno fmt` as well (120 columns).
 - More in [documentation/development.md](documentation/development.md).
