@@ -1,3 +1,6 @@
+> **Superseded by [TODO.md](../TODO.md).** Most points below are finished; the open ones were moved there. Kept only for
+> history.
+
 # Potential Improvements for GTools Project
 
 Based on a thorough analysis of the codebase, here are several areas where improvements, optimizations, or refactors

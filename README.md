@@ -11,134 +11,130 @@
 [![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=G43riko_GTools&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=G43riko_GTools)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=G43riko_GTools&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=G43riko_GTools)
 
-<!--
-[![npm version](https://badge.fury.io/js/gtools.svg)](https://badge.fury.io/js/gtools)
-[![GitHub version](https://badge.fury.io/gh/G43riko%2FGTools.svg)](https://badge.fury.io/gh/G43riko%2FGTools)
-[![JSR](https://jsr.io/badges/@g43/utils)](https://jsr.io/@g43/utils)
-[![JSR Score](https://jsr.io/badges/@g43/utils/score)](https://jsr.io/@g43/utils)
-[![Build Status](https://api.travis-ci.org/G43riko/GTools.svg?branch=master)](https://travis-ci.org/G43riko/GTools)
-[![Test Coverage](https://api.codeclimate.com/v1/badges/bbb0af52dcd730cdc422/test_coverage)](https://codeclimate.com/github/G43riko/GTools/test_coverage)
-[![Coverage Status](https://coveralls.io/repos/github/G43riko/GTools/badge.svg?branch=master)](https://coveralls.io/github/G43riko/GTools?branch=master)
-[![Dependency Status](https://david-dm.org/G43riko/GTools.svg)](https://david-dm.org/G43riko/GTools)
-[![Code Climate](https://codeclimate.com/github/G43riko/GTools.svg)](https://codeclimate.com/github/G43riko/GTools)
-[![devDependencies Status](https://david-dm.org/G43riko/GTools/dev-status.svg)](https://david-dm.org/G43riko/GTools?type=dev)
-[![HitCount](http://hits.dwyl.io/G43riko/GToools.svg)](http://hits.dwyl.io/G43riko/GToools)
--->
-
 # GTools
 
-[![NPM](https://nodei.co/npm/gtools.png)](https://www.npmjs.com/package/gtools)
+TypeScript libraries for games, graphics and everyday programming, published to [JSR](https://jsr.io/@g43) as `@g43/*`.
+They work in Deno, Node.js, Bun and browsers.
 
-[Documentation](https://g43riko.github.io/GTools/)
+[API documentation](https://g43riko.github.io/GTools/) · [Developer documentation](documentation/README.md) ·
+[TODO](TODO.md)
 
-## Scan docker
+## Packages
+
+| Package                                                          | Contents                                                                            | Version                                                                                     |
+| :--------------------------------------------------------------- | :---------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| [`@g43/types`](workspaces/types/README.md)                       | Types of vectors, boxes and sizes, helper types                                     | [![JSR](https://jsr.io/badges/@g43/types)](https://jsr.io/@g43/types)                       |
+| [`@g43/core`](workspaces/core/README.md)                         | A value or a function returning it (`ValueProvider`)                                | [![JSR](https://jsr.io/badges/@g43/core)](https://jsr.io/@g43/core)                         |
+| [`@g43/enums`](workspaces/enums/README.md)                       | Constants: keys, buttons, directions, units, HTTP codes                             | [![JSR](https://jsr.io/badges/@g43/enums)](https://jsr.io/@g43/enums)                       |
+| [`@g43/math`](workspaces/math/README.md)                         | Vectors, matrices, quaternion                                                       | [![JSR](https://jsr.io/badges/@g43/math)](https://jsr.io/@g43/math)                         |
+| [`@g43/utils`](workspaces/utils/README.md)                       | Functions for arrays, objects, strings, colors, random numbers, parsing, formatting | [![JSR](https://jsr.io/badges/@g43/utils)](https://jsr.io/@g43/utils)                       |
+| [`@g43/deno-server`](workspaces/deno-server/README.md)           | Small HTTP router for Deno                                                          | [![JSR](https://jsr.io/badges/@g43/deno-server)](https://jsr.io/@g43/deno-server)           |
+| [`@g43/html`](workspaces/html/README.md)                         | HTML tables and pages as strings                                                    | [![JSR](https://jsr.io/badges/@g43/html)](https://jsr.io/@g43/html)                         |
+| [`@g43/tools`](workspaces/tools/README.md)                       | Color, Random, 2D grids, Range, Observable, fuzzy search, statistics                | [![JSR](https://jsr.io/badges/@g43/tools)](https://jsr.io/@g43/tools)                       |
+| [`@g43/drawing`](workspaces/drawing/README.md)                   | Descriptions of shapes, independent of a renderer                                   | [![JSR](https://jsr.io/badges/@g43/drawing)](https://jsr.io/@g43/drawing)                   |
+| [`@g43/canvas`](workspaces/canvas/README.md)                     | Drawing on canvas 2D                                                                | [![JSR](https://jsr.io/badges/@g43/canvas)](https://jsr.io/@g43/canvas)                     |
+| [`@g43/svg`](workspaces/svg/README.md)                           | SVG images and charts, with or without a DOM                                        | [![JSR](https://jsr.io/badges/@g43/svg)](https://jsr.io/@g43/svg)                           |
+| [`@g43/physics`](workspaces/physics/README.md)                   | Collisions, distances, ray casting, curves, spatial indexes                         | [![JSR](https://jsr.io/badges/@g43/physics)](https://jsr.io/@g43/physics)                   |
+| [`@g43/world-generation`](workspaces/world-generation/README.md) | Noise, Voronoi diagrams, terrain, tile maps                                         | [![JSR](https://jsr.io/badges/@g43/world-generation)](https://jsr.io/@g43/world-generation) |
+
+`deno-server` works only in Deno. [`playground`](workspaces/playground) is a web application with demos.
+
+```mermaid
+flowchart BT
+    subgraph base["Foundation"]
+        types
+        core
+        enums
+        math
+        utils
+    end
+    subgraph domain["Tools and drawing"]
+        tools
+        drawing
+        canvas
+        svg
+    end
+    subgraph sim["Simulation"]
+        physics
+        wg["world-generation"]
+    end
+    subgraph web["Web, independent"]
+        html
+        ds["deno-server"]
+    end
+    math --> types
+    utils --> math
+    utils --> enums
+    tools --> utils
+    tools --> core
+    drawing --> tools
+    canvas --> drawing
+    svg --> drawing
+    physics --> utils
+    wg --> canvas
+    wg --> svg
+```
+
+The complete dependency graph and other diagrams are in [documentation/architecture.md](documentation/architecture.md).
+
+## Installation
+
+```bash
+deno add jsr:@g43/utils
+```
+
+```bash
+npx jsr add @g43/utils
+```
+
+```typescript
+import { chunk, clamp } from "@g43/utils";
+import { Vector2 } from "@g43/math";
+
+clamp(150, 0, 100); // 100
+chunk([1, 2, 3, 4, 5], 2); // [[1, 2], [3, 4], [5]]
+new Vector2(1, 2).add({ x: 3, y: 4 }); // Vector2 (4, 6)
+```
+
+## Development
+
+Only [Deno](https://deno.com) 2 is needed.
+
+| Command                                         | What it does                                 |
+| :---------------------------------------------- | :------------------------------------------- |
+| `deno task test`                                | unit tests and examples in the documentation |
+| `deno task check`                               | type check, lint, format check               |
+| `deno task bench`                               | benchmarks                                   |
+| `deno task test:coverage && deno task coverage` | HTML coverage report                         |
+| `deno task serve:doc`                           | API documentation in a browser               |
+| `deno task fresh:start`                         | playground                                   |
+
+| Document                                                | Contents                                          |
+| :------------------------------------------------------ | :------------------------------------------------ |
+| [Architecture](documentation/architecture.md)           | diagrams from the whole system to one package     |
+| [Package internals](documentation/package-internals.md) | class diagrams of every package                   |
+| [Data flows](documentation/data-flows.md)               | rendering, world generation, collisions, requests |
+| [Reuse guide](documentation/reuse-guide.md)             | "I need to…" → existing function                  |
+| [API index](documentation/api)                          | all exports with signatures                       |
+| [Development guide](documentation/development.md)       | conventions, tests, recipes, troubleshooting      |
+| [CI and release](documentation/ci-and-release.md)       | pipelines, versions, publishing                   |
+| [AGENTS.md](AGENTS.md)                                  | instructions for AI agents, also in every package |
+| [TODO.md](TODO.md)                                      | plans, known bugs, ideas                          |
+
+### Local SonarCloud scan
+
+Create the coverage first (`deno task test:coverage && deno task coverage:lcov`) and use your own token. Never commit
+it.
 
 ```bash
 docker run \
     --rm \
-    -e SONAR_SCANNER_OPTS="-Dsonar.projectKey=G43riko_GTools" \
-    -e SONAR_SCANNER_OPTS="-Dsonar.organization=g43riko" \
-    -e SONAR_SCANNER_OPTS="-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info" \
-    -e SONAR_TOKEN=35e611231b768d371f22e880a31bbada5f9359d3 \
+    -e SONAR_SCANNER_OPTS="-Dsonar.projectKey=G43riko_GTools -Dsonar.organization=g43riko -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info" \
+    -e SONAR_TOKEN="<your token>" \
     -v ".:/usr/src" \
     sonarsource/sonar-scanner-cli
 ```
 
-## Contents
+## License
 
-- [GTools](#gtools)
-  - [Scan docker](#scan-docker)
-  - [Contents](#contents)
-  - [Installation](#installation)
-    - [NodeJS](#nodejs)
-    - [Browser](#browser)
-  - [List of methods](#list-of-methods)
-  - [Structure of src directory](#structure-of-src-directory)
-  - [Release steps](#release-steps)
-
-## Installation
-
-### NodeJS
-
-run `npm install gtools`
-
-```javascript
-import { ArrayUtils } from "gtools";
-
-const min = ArrayUtils.min([1, 2, 3]);
-```
-
-### Browser
-
-```html
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Test</title>
-        <script type="text/javascript" src="gtools.web.js"></script>
-    </head>
-    <body>
-        <script type="text/javascript">
-        const min = G.array.min([1, 2, 3]);
-        </script>
-    </body>
-</html>
-```
-
-## List of methods
-
-**TODO** ##Implements https://github.com/G43riko/JavaUtils/blob/master/GLib2/src/main/java/org/utils/QuadIterator.java
-https://github.com/G43riko/JavaUtils/tree/master/GLib2/src/main/java/org/utils/noises
-https://github.com/G43riko/JavaUtils/blob/master/GLib2/src/test/java/org/glib2/math/Bresenhams3D.java
-https://github.com/G43riko/JavaUtils/blob/master/GLib2/src/main/java/org/utils/GeometryUtils.java
-
-## Structure of src directory
-
-- [index](src/index.html)
-- [MockData](src/MockData.ts)
-- _[components](src/components)_
-  - [FileManager](src/components/file-manager.ts)
-  - [paginator](src/components/paginator.ts)
-- _[dom](src/dom)_
-  - [CanvasManager](src/dom/canvas-manager.ts)
-  - [CanvasUtils](src/dom/canvas-utils.ts)
-  - [Checkers](src/dom/deprecated/Checkers.ts)
-  - [ElementBuilder](src/dom/element-builder.ts)
-  - [DomGet](src/dom/dom-get.ts)
-- _[enums](src/enums)_
-  - [encodings](src/enums/enodings.enum.ts)
-  - [file-types](src/enums/file-types.enum.ts)
-  - [http-status-codes](src/enums/http-status-codes.enum.ts)
-  - [keys](src/enums/keys.enum.ts)
-- _[errors](src/errors)_
-  - [GLogger](src/components/logger/g-logger.ts)
-  - [NotBrowserException](src/errors/not-browser.exception.ts)
-  - [NullPointerException](src/errors/null-pointer.exception.ts)
-  - [WrongParameterException](src/errors/wrong-parameter.exception.ts)
-  - [WrongTypeException](src/errors/wrong-type.exception.ts)
-- _[math](src/math)_
-  - [Vector2f](src/math/vector2f.ts)
-- _[models](src/models)_
-  - [gender](src/models/gender.ts)
-- _[utils](src/utils)_
-  - [ArrayUtils](src/utils/deprecated/ArrayUtils.ts)
-  - [DomUtils](src/utils/DomUtils.ts)
-  - [FileUtils](src/utils/FileUtils.ts)
-  - [MathUtils](src/utils/deprecated/MathUtils.ts)
-  - [MiscUtils](src/utils/deprecated/MiscUtils.ts)
-  - [ObjectUtils](src/utils/deprecated/ObjectUtils.ts)
-  - [ProcessUtils](src/utils/deprecated/ProcessUtils.ts)
-  - [Runtime](src/utils/Runtime.ts)
-  - [StringCheckers](src/utils/deprecated/StringCheckers.ts)
-  - [StringUtils](src/utils/deprecated/StringUtils.ts)
-  - [TimeUtils](src/utils/time-utils.ts)
-
-## Release steps
-
-1. change version in `package.json`
-2. run all tests with `npm test`
-3. run `npm run release`
-4. run `npm publish`
-5. commit and push data to [github](https://github.com/G43riko/GTools)
-6. wait for the build to complete on [travis](https://travis-ci.org/G43riko/GTools) and check for success
-7. create new release on [github](https://github.com/G43riko/GTools/releases)
+[MIT](LICENSE)

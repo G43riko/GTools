@@ -1,4 +1,10 @@
-import { type DrawerPolyline, DrawingObjectType, type Ellipse, type LinearGradient, type Polygon2d, } from "@g43/drawing";
+import {
+    type DrawerPolyline,
+    DrawingObjectType,
+    type Ellipse,
+    type LinearGradient,
+    type Polygon2d,
+} from "@g43/drawing";
 import { Color } from "@g43/tools";
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";

@@ -1,6 +1,16 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
-import { randomAngleInDegrees, randomAngleInRadians, randomBoolean, randomChance, randomFloatBetween, randomInt, randomIntBetween, randomItem, SeededRandom, } from "./random-utils.ts";
+import {
+    randomAngleInDegrees,
+    randomAngleInRadians,
+    randomBoolean,
+    randomChance,
+    randomFloatBetween,
+    randomInt,
+    randomIntBetween,
+    randomItem,
+    SeededRandom,
+} from "./random-utils.ts";
 
 describe("Random utils", () => {
     it("Should test randomIntBetween", () => {

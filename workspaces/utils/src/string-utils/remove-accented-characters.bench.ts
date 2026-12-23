@@ -1,4 +1,9 @@
-import { accentedCharacters, normalCharacters, removeAccentedCharacters, removeAccentedCharactersAlt, } from "./remove-accented-characters.ts";
+import {
+    accentedCharacters,
+    normalCharacters,
+    removeAccentedCharacters,
+    removeAccentedCharactersAlt,
+} from "./remove-accented-characters.ts";
 
 // ---------------------------------------------------------------------------
 // Previous implementations kept as baselines

@@ -33,8 +33,9 @@ import { Quaternion, Vector2, Vector3 } from "@g43/math";
 // 2D Vector operations
 const position = new Vector2(10, 20);
 const velocity = new Vector2(2, 3);
-const newPosition = position.add(velocity);
+const newPosition = Vector2.sum(position, velocity); // static methods return a new vector
 const distance = position.dist(newPosition);
+position.add(velocity); // instance methods change the vector itself
 
 // 3D Vector operations
 const point3D = new Vector3(1, 2, 3);
@@ -44,7 +45,7 @@ const dotProduct = point3D.dot(direction);
 
 // Rotation with quaternions
 const rotation = Quaternion.fromEuler(45, 30, 0); // degrees
-const eulerAngles = rotation.toEuler();
+const eulerAngles = rotation.toEuler(); // radians, use toEulerDegrees() for degrees
 ```
 
 ## API Documentation
