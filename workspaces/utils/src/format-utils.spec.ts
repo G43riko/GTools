@@ -82,6 +82,13 @@ describe("formatBytes", () => {
     it("formats using long units", () => {
         expect(formatBytes(1024, { long: true })).toBe("1 Kilobytes");
     });
+
+    it("uses the next unit when the value is rounded up to 1024", () => {
+        expect(formatBytes(1024 ** 2 - 1)).toBe("1 MB");
+        expect(formatBytes(1 - 1024 ** 2)).toBe("-1 MB");
+        expect(formatBytes(1023.5 * 1024, 0)).toBe("1 MB");
+        expect(formatBytes(1024 ** 9)).toBe("1024 YB");
+    });
 });
 
 describe("formatDateAgo", () => {

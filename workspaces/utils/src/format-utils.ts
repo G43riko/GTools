@@ -242,9 +242,13 @@ export function formatBytes(
     const exponent = Math.floor(Math.log(Math.abs(bytes)) / LOG_1024);
     // Clamp so sub-byte values and values above the largest unit still map to a valid unit.
     const i = exponent < 0 ? 0 : exponent >= sizes.length ? sizes.length - 1 : exponent;
-    const size = bytes / Math.pow(1024, i);
+    const size = parseFloat((bytes / Math.pow(1024, i)).toFixed(decimals));
+    // Rounding may reach the next unit: 1048575 bytes are "1 MB", not "1024 KB".
+    if (Math.abs(size) >= 1024 && i < sizes.length - 1) {
+        return `${size / 1024} ${sizes[i + 1]}`;
+    }
 
-    return `${parseFloat(size.toFixed(decimals))} ${sizes[i]}`;
+    return `${size} ${sizes[i]}`;
 }
 
 /**
