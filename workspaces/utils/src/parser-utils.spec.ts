@@ -140,6 +140,13 @@ describe("parserUtils", () => {
             expect(parseDuration("1d")).toBe(86_400_000);
         });
 
+        it("parses decimals", () => {
+            expect(parseDuration("1.5h")).toBe(5_400_000);
+            expect(parseDuration("2.5s")).toBe(2500);
+            expect(parseDuration(".5m")).toBe(30_000);
+            expect(parseDuration("1.5h 0.25ms")).toBe(5_400_000.25);
+        });
+
         it("parses combined durations", () => {
             const result = parseDuration("1h 30m 10s 500ms");
             expect(result).toBe(1 * 3_600_000 + 30 * 60_000 + 10 * 1000 + 500);
