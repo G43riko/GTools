@@ -30,13 +30,13 @@ export function parseBooleanValue(stringValue: unknown): boolean {
     }
 }
 
-/** Parses a duration like `1h 30m` (numbers are milliseconds) into `outputUnit`. */
+/** Parses a duration like `1h 30m` or `1.5h` (numbers are milliseconds) into `outputUnit`. */
 export function parseDuration(input: string | number, outputUnit = DurationUnit.MS): number {
     if (typeof input === "number") {
         return input;
     }
 
-    const pattern = /(\d+)\s*(d|h|m(?!s)|s|ms)/gi;
+    const pattern = /(\d+(?:\.\d+)?|\.\d+)\s*(d|h|m(?!s)|s|ms)/gi;
     let match: RegExpExecArray | null;
     let totalMs = 0;
 

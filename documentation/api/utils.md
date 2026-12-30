@@ -248,7 +248,7 @@ Options of `ping`.
 ## [`parser-utils.ts`](../../workspaces/utils/src/parser-utils.ts)
 
 - `parseBooleanValue(stringValue: unknown): boolean`: Parses `true`/`false`, `yes`/`no`, `1`/`0` and similar values.
-- `parseDuration(input: string | number, outputUnit): number`: Parses a duration like `1h 30m` (numbers are
+- `parseDuration(input: string | number, outputUnit): number`: Parses a duration like `1h 30m` or `1.5h` (numbers are
   milliseconds) into `outputUnit`.
 - `parseSize(input: string): number`: Parses a size like `10 KB` or `2MB` into bytes.
 

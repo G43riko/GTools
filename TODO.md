@@ -71,7 +71,6 @@ first. **(test)** an existing test asserts the current wrong behaviour and has t
 
 - [ ] **[run]** `convertDistance(1, M, CM)` returns 1000 instead of 100 (`distance-utils.ts` multiplies metres by 1000).
 - [ ] **[run]** `convertDistance` throws for every target except M, KM and CM, unless converting KM to MI.
-- [ ] **[run]** `parseDuration("1.5h")` returns 5 hours; the pattern matches only `5h`.
 - [ ] **[run]** `parseDuration(5000, DurationUnit.S)` returns 5000: numeric input is not converted to `outputUnit`.
 - [ ] **[run]** `extractButtonFromEvent` returns `UNKNOWN` for the back button (3) and throws for forward (4), although
       `Button.BACK` and `Button.FORWARD` exist.
